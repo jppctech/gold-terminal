@@ -1,0 +1,218 @@
+
+> aurum-terminal@4.0.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: broker quote updates forming candle immediately and preserves extremes
+ok 1 - broker quote updates forming candle immediately and preserves extremes
+  ---
+  duration_ms: 0.871101
+  type: 'test'
+  ...
+# Subtest: new intraday bar starts at native alignment without invented gap bars
+ok 2 - new intraday bar starts at native alignment without invented gap bars
+  ---
+  duration_ms: 0.185395
+  type: 'test'
+  ...
+# Subtest: stale, future, missing or previous-bar quotes cannot mutate chart
+ok 3 - stale, future, missing or previous-bar quotes cannot mutate chart
+  ---
+  duration_ms: 0.542233
+  type: 'test'
+  ...
+# Subtest: new session bars must come from broker history
+ok 4 - new session bars must come from broker history
+  ---
+  duration_ms: 0.104325
+  type: 'test'
+  ...
+# Subtest: countdown follows timeframe and stops on expired bars
+ok 5 - countdown follows timeframe and stops on expired bars
+  ---
+  duration_ms: 0.235008
+  type: 'test'
+  ...
+# Subtest: drawing style preferences are sanitized and retained on import
+ok 6 - drawing style preferences are sanitized and retained on import
+  ---
+  duration_ms: 0.441434
+  type: 'test'
+  ...
+# (node:2634) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all 22 frames have correct monotonic UTC boundaries
+ok 7 - all 22 frames have correct monotonic UTC boundaries
+  ---
+  duration_ms: 1.102905
+  type: 'test'
+  ...
+# Subtest: quote validation rejects malformed and future data
+ok 8 - quote validation rejects malformed and future data
+  ---
+  duration_ms: 0.664896
+  type: 'test'
+  ...
+# Subtest: duplicate and out-of-order observations preserve chronological OHLC
+ok 9 - duplicate and out-of-order observations preserve chronological OHLC
+  ---
+  duration_ms: 7.553503
+  type: 'test'
+  ...
+# Subtest: no empty intervals fabricated
+ok 10 - no empty intervals fabricated
+  ---
+  duration_ms: 5.103443
+  type: 'test'
+  ...
+# Subtest: provider 5m replaces overlapping snapshots but never contaminates 1m
+ok 11 - provider 5m replaces overlapping snapshots but never contaminates 1m
+  ---
+  duration_ms: 6.159548
+  type: 'test'
+  ...
+# Subtest: daily provider bars replace overlapping intraday rows in higher frames
+ok 12 - daily provider bars replace overlapping intraday rows in higher frames
+  ---
+  duration_ms: 5.240767
+  type: 'test'
+  ...
+# Subtest: quota is shared, rolling and persisted across reopen
+ok 13 - quota is shared, rolling and persisted across reopen
+  ---
+  duration_ms: 10.137524
+  type: 'test'
+  ...
+# Subtest: long and short risk math, invalid geometry
+ok 14 - long and short risk math, invalid geometry
+  ---
+  duration_ms: 0.185856
+  type: 'test'
+  ...
+# Subtest: indicator warmups and finite output
+ok 15 - indicator warmups and finite output
+  ---
+  duration_ms: 2.874599
+  type: 'test'
+  ...
+# Subtest: short indicator datasets never generate invalid values
+ok 16 - short indicator datasets never generate invalid values
+  ---
+  duration_ms: 0.697814
+  type: 'test'
+  ...
+# Subtest: mock live feed persists raw payload, broadcasts, never needs history key
+ok 17 - mock live feed persists raw payload, broadcasts, never needs history key
+  ---
+  duration_ms: 23.953007
+  type: 'test'
+  ...
+# Subtest: 1m provider bars replace local samples and are used in 2m and 3m
+ok 18 - 1m provider bars replace local samples and are used in 2m and 3m
+  ---
+  duration_ms: 5.842959
+  type: 'test'
+  ...
+# (node:2640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: MT5 native history has real pagination, gaps and forming-bar upserts
+ok 19 - MT5 native history has real pagination, gaps and forming-bar upserts
+  ---
+  duration_ms: 2.676756
+  type: 'test'
+  ...
+# Subtest: MT5 derived 45m uses native 15m and preserves true OHLC and volume
+ok 20 - MT5 derived 45m uses native 15m and preserves true OHLC and volume
+  ---
+  duration_ms: 0.705105
+  type: 'test'
+  ...
+# Subtest: MT5 monthly aggregation and native session timestamps
+ok 21 - MT5 monthly aggregation and native session timestamps
+  ---
+  duration_ms: 0.923348
+  type: 'test'
+  ...
+# Subtest: MT5 refuses broker mixing and invalid candles before any writes
+ok 22 - MT5 refuses broker mixing and invalid candles before any writes
+  ---
+  duration_ms: 0.523556
+  type: 'test'
+  ...
+# Subtest: millisecond quotes stay distinct and latest is ordered
+ok 23 - millisecond quotes stay distinct and latest is ordered
+  ---
+  duration_ms: 0.844031
+  type: 'test'
+  ...
+# Subtest: MT5 independent workers import candles and emit quotes without cross-lane restart
+ok 24 - MT5 independent workers import candles and emit quotes without cross-lane restart
+  ---
+  duration_ms: 306.641057
+  type: 'test'
+  ...
+# Subtest: history watchdog does not kill the live worker
+ok 25 - history watchdog does not kill the live worker
+  ---
+  duration_ms: 303.112694
+  type: 'test'
+  ...
+# (node:2666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: refresh and older pages merge without losing concurrent corrections
+ok 26 - refresh and older pages merge without losing concurrent corrections
+  ---
+  duration_ms: 1.73476
+  type: 'test'
+  ...
+# Subtest: tail append and replacement are distinct from historical corrections
+ok 27 - tail append and replacement are distinct from historical corrections
+  ---
+  duration_ms: 0.195881
+  type: 'test'
+  ...
+# Subtest: position presets produce correct long and short with month boundary support
+ok 28 - position presets produce correct long and short with month boundary support
+  ---
+  duration_ms: 0.337681
+  type: 'test'
+  ...
+# Subtest: replay never returns candles after the cursor and filters future drawings
+ok 29 - replay never returns candles after the cursor and filters future drawings
+  ---
+  duration_ms: 0.260356
+  type: 'test'
+  ...
+# Subtest: drawing undo redo and new edit invalidates redo
+ok 30 - drawing undo redo and new edit invalidates redo
+  ---
+  duration_ms: 0.182911
+  type: 'test'
+  ...
+# Subtest: workspace import rejects malformed drawing anchors
+ok 31 - workspace import rejects malformed drawing anchors
+  ---
+  duration_ms: 0.521633
+  type: 'test'
+  ...
+# Subtest: new indicators produce finite values and warm up correctly
+ok 32 - new indicators produce finite values and warm up correctly
+  ---
+  duration_ms: 1.984391
+  type: 'test'
+  ...
+# Subtest: seek skips empty weekends or sparse windows without fabricating candles
+ok 33 - seek skips empty weekends or sparse windows without fabricating candles
+  ---
+  duration_ms: 7.369532
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 676.602417
