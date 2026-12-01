@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {openStore} from '../server/db.mjs';import {bucket,nextBucket,FRAMES,mergeBars,parseQuote,position,validOHLC} from '../lib/market.mjs';import {sma,ema,rsi,indicator,heikin,INDICATORS} from '../lib/indicators.mjs';import {startFeed} from '../server/feed.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {openStore} from '../server/db.mjs';import {bucket,nextBucket,FRAMES,mergeBars,parseQuote,position,validOHLC} from '../lib/market.mjs';import {sma,ema,rsi,indicator,heikin,INDICATORS} from '../lib/indicators.mjs';import {startFeed,isClosedSpotTime} from '../server/feed.mjs';
 const sec=s=>Date.parse(s)/1000,base=sec('2026-11-23T12:00:00Z');
 const q=(time,price)=>({time,price,receivedAt:time*1000+100,raw:{symbol:'XAU',currency:'USD',price,updatedAt:new Date(time*1000).toISOString()}});
 function withStore(fn){const dir=mkdtempSync(join(tmpdir(),'aurum-'));const s=openStore(dir);try{return fn(s);}finally{s.db.close();rmSync(dir,{recursive:true,force:true});}}
@@ -14,3 +14,42 @@ test('indicator warmups and finite output',()=>{assert.deepEqual(sma([1,2,3,4],3
 test('short indicator datasets never generate invalid values',()=>{const b=[{time:base,open:1,high:2,low:1,close:2,samples:1,source:'sampled'}];for(const [id,,n] of INDICATORS)for(const s of indicator(id,b,n||14))assert.ok(s.data.every(x=>Number.isFinite(x.value)));});
 test('mock live feed persists raw payload, broadcasts, never needs history key',async()=>{const dir=mkdtempSync(join(tmpdir(),'aurum-'));const s=openStore(dir);let feed;try{const event=await new Promise(resolve=>{feed=startFeed(s,resolve,{key:'',fetcher:async(url)=>{assert.ok(url.endsWith('/price/XAU'));return new Response(JSON.stringify(q(base,4100).raw),{headers:{'cache-control':'max-age=30'}});}});});assert.equal(event.type,'quote');assert.equal(event.quote.price,4100);assert.equal(s.latest().raw.symbol,'XAU');}finally{feed.stop();s.db.close();rmSync(dir,{recursive:true,force:true});}});
 test('1m provider bars replace local samples and are used in 2m and 3m',()=>withStore(s=>{s.ingest(q(base,4100));s.saveOfficial('1m',base,{open:4099,high:4120,low:4080,close:4105});s.ingest(q(base+60,4112));const [b]=s.candles('2m',1,base+120);assert.equal(b.source,'mixed');assert.equal(b.high,4120);assert.equal(b.close,4112);assert.equal(b.parts,2);assert.equal(s.candles('30s',4,base+120)[0].high,4100);}));
+
+test('seek collects stored candles across multi-day weekend closures without fabricating intervals',()=>withStore(s=>{
+ const fri=sec('2026-11-27T20:00:00Z'),mon=sec('2026-11-30T10:00:00Z');
+ s.ingest(q(fri,4000));
+ s.ingest(q(fri+300,4005));
+ s.ingest(q(mon,4020));
+ const bars=s.candles('5m',3,mon+300,true);
+ assert.deepEqual(bars.map(b=>b.time),[fri,fri+300,mon]);
+}));
+
+test('workspace table persists and WAL checkpoint helper runs cleanly',()=>withStore(s=>{
+ s.workspace('mt5',{frame:'15m',drawings:[]});
+ assert.deepEqual(s.workspace('mt5').data,{frame:'15m',drawings:[]});
+ const cp=s.checkpoint('TRUNCATE');
+ assert.equal(cp.busy,0);
+}));
+
+test('spot closure heuristic skips Fri 22:00 UTC through Sun 21:59 UTC',()=>{
+ assert.equal(isClosedSpotTime(sec('2026-11-27T21:59:00Z')),false);
+ assert.equal(isClosedSpotTime(sec('2026-11-27T22:00:00Z')),true);
+ assert.equal(isClosedSpotTime(sec('2026-11-28T12:00:00Z')),true);
+ assert.equal(isClosedSpotTime(sec('2026-11-29T21:59:00Z')),true);
+ assert.equal(isClosedSpotTime(sec('2026-11-29T22:00:00Z')),false);
+});
+
+test('failed Gold API history request does not skip cursor timestamp',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'aurum-hist-'));const s=openStore(dir);let feed;
+ try{
+  let ohlcCalls=0;
+  feed=startFeed(s,()=>{},{key:'test-key',fetcher:async(url)=>{
+   if(url.includes('/price/XAU'))return new Response(JSON.stringify(q(base,4100).raw));
+   ohlcCalls++;
+   return new Response('err',{status:500});
+  }});
+  await new Promise(r=>setTimeout(r,1200));
+  assert.ok(ohlcCalls>=1);
+  assert.equal(s.meta('cursor:5m'),null);
+ }finally{feed.stop();s.db.close();rmSync(dir,{recursive:true,force:true});}
+});

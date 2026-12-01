@@ -18,3 +18,77 @@ test('history watchdog does not kill the live worker',async()=>{
  const feed=startMT5(s,()=>{},{liveTimeout:60000,historyTimeout:50,spawnProcess:(_p,args)=>{const c=new EventEmitter();c.stdout=new PassThrough();c.stderr=new PassThrough();c.kill=()=>{c.killed=true;};children[args.at(-1)]=c;return c;}});
  try{children.live.stdout.write(JSON.stringify({type:'hello',feed:'Demo|XAUUSD|bid'})+'\n');await new Promise(r=>setTimeout(r,300));assert.equal(children.history.killed,true);assert.equal(children.live.killed,undefined);assert.equal(feed.state.connected,true);assert.match(feed.state.historyBridgeError,/timed out/);}finally{feed.stop();for(const c of Object.values(children)){c.stdout.end();c.stderr.end();}db.close();}
 });
+
+test('offset-shifted monthly bars map to true calendar 3M and 1Y without 1-month skew or pagination loops',()=>{
+ const db=new DatabaseSync(':memory:'),s=openMT5Store(db);
+ s.bind('MetaQuotes-Demo|XAUUSD|bid|offset=7200');
+ try{
+  const m=(y,mo,c)=>({time:Date.UTC(y,mo,1)/1000-7200,open:c-1,high:c+2,low:c-2,close:c,tick_volume:10,spread:20,real_volume:0});
+  s.saveBars('1M',[m(2025,9,3900),m(2025,10,4000),m(2025,11,4100),m(2026,0,4300),m(2026,1,4500),m(2026,2,4600),m(2026,3,4700)]);
+  const q=s.candles('3M',10,Date.UTC(2026,5,1)/1000);
+  assert.deepEqual(q.map(x=>[x.time,x.open,x.close]),[
+   [Date.UTC(2025,9,1)/1000,3899,4100],
+   [Date.UTC(2026,0,1)/1000,4299,4600],
+   [Date.UTC(2026,3,1)/1000,4699,4700]
+  ]);
+  const prev=s.candles('3M',10,Date.UTC(2026,0,1)/1000);
+  assert.equal(prev.length,1);
+  assert.equal(prev[0].time,Date.UTC(2025,9,1)/1000);
+  const yr=s.candles('1Y',10,Date.UTC(2026,5,1)/1000);
+  assert.deepEqual(yr.map(x=>[x.time,x.open,x.close]),[
+   [Date.UTC(2025,0,1)/1000,3899,4100],
+   [Date.UTC(2026,0,1)/1000,4299,4700]
+  ]);
+ }finally{db.close();}
+});
+
+test('45m derived pagination never truncates boundary buckets or skips 15m bars',()=>{
+ const db=new DatabaseSync(':memory:'),s=openMT5Store(db);
+ s.bind('Demo|XAUUSD|bid');
+ try{
+  const base=Date.UTC(2026,0,1)/1000;
+  const rows=Array.from({length:9},(_,i)=>bar(base+i*900,2000+i));
+  s.saveBars('15m',rows);
+  const page1=s.candles('45m',2,base+9*900);
+  assert.equal(page1.length,2);
+  assert.deepEqual(page1.map(x=>x.time),[base+2700,base+5400]);
+  const page2=s.candles('45m',2,page1[0].time);
+  assert.equal(page2.length,1);
+  assert.equal(page2[0].time,base);
+  assert.equal(page2[0].close,2002);
+ }finally{db.close();}
+});
+
+test('mt5_quotes retention pruning keeps recent ticks and pre-2000 bars are accepted',()=>{
+ const db=new DatabaseSync(':memory:'),s=openMT5Store(db);
+ s.bind('Demo|XAUUSD|bid');
+ try{
+  const oldTime=Date.UTC(1998,5,1)/1000;
+  s.saveBars('1M',[bar(oldTime,2005)]);
+  assert.equal(s.candles('1M',5,oldTime+86400)[0].time,oldTime);
+  const nowMs=1796137260000;
+  s.ingest({time:Math.floor((nowMs-72*3600000)/1000),time_msc:nowMs-72*3600000,price:2000,bid:2000,ask:2000.2,receivedAt:nowMs});
+  s.ingest({time:Math.floor(nowMs/1000),time_msc:nowMs,price:2005,bid:2005,ask:2005.2,receivedAt:nowMs});
+  assert.equal(s.pruneQuotes(48),1);
+  assert.equal(s.latest().price,2005);
+  assert.equal(db.prepare('SELECT count(*) n FROM mt5_quotes').get().n,1);
+ }finally{db.close();}
+});
+
+test('history worker receives coverage, on-demand backfill commands, and exhausted state',async()=>{
+ const db=new DatabaseSync(':memory:'),s=openMT5Store(db),children={},written=[];
+ const fake=(_p,args)=>{const c=new EventEmitter();c.stdout=new PassThrough();c.stderr=new PassThrough();c.stdin=new PassThrough();c.stdin.on('data',d=>written.push(...d.toString().trim().split('\n').map(JSON.parse)));c.kill=()=>{c.killed=true;};children[args.at(-1)]=c;return c;};
+ const feed=startMT5(s,()=>{},{spawnProcess:fake,pruneIntervalMs:0});
+ try{
+  children.history.stdout.write(JSON.stringify({type:'hello',feed:'Demo|XAUUSD|bid'})+'\n');
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(written[0].type,'coverage');
+  assert.equal(feed.requestOlder('45m',t,2000),true);
+  await new Promise(r=>setTimeout(r,20));
+  assert.deepEqual(written.at(-1),{type:'backfill',frame:'15m',before:t,count:2000});
+  children.history.stdout.write(JSON.stringify({type:'exhausted',frame:'15m'})+'\n');
+  await new Promise(r=>setTimeout(r,20));
+  assert.equal(feed.isExhausted('45m'),true);
+  assert.equal(feed.requestOlder('45m',t-900,2000),false);
+ }finally{feed.stop();for(const c of Object.values(children)){c.stdout.end();c.stderr.end();c.stdin.end();}db.close();}
+});

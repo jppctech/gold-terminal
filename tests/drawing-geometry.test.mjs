@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {drawingHandles,resizeDrawing,moveDrawing,positionMetrics,pointsEqual} from '../lib/drawing-geometry.mjs';import {normalizeDrawings} from '../lib/workspace.mjs';
+const t=1704067200,p=(n,price)=>({time:t+n,price});
+const box={id:'box',type:'box',points:[p(0,2010),p(60,2000)]};
+const long={id:'long',type:'long',points:[p(0,2000),p(60,1997),p(60,2015)],riskBudget:30};
+const short={id:'short',type:'short',points:[p(0,2000),p(60,2003),p(60,1985)],riskBudget:30};
+test('rectangle exposes all eight edge and corner handles',()=>{assert.equal(drawingHandles(box).length,8);assert.deepEqual(drawingHandles(box).find(h=>h.key==='e'),{key:'e',...p(60,2005)});});
+test('rectangle edge resize changes only one dimension',()=>{assert.deepEqual(resizeDrawing(box,'e',p(120,2019)),[p(0,2010),p(120,2000)]);assert.deepEqual(resizeDrawing(box,'n',p(120,2019)),[p(0,2019),p(60,2000)]);});
+test('rectangle corner handles work even when anchors were drawn backwards',()=>{assert.deepEqual(resizeDrawing({...box,points:[...box.points].reverse()},'sw',p(-60,1999)),[p(-60,2010),p(60,1999)]);});
+test('position width handle keeps stop and target aligned without changing risk',()=>{const points=resizeDrawing(long,'width',p(180,2012));assert.deepEqual(points,[p(0,2000),p(180,1997),p(180,2015)]);assert.equal(positionMetrics({...long,points}).rr,5);});
+test('long and short stop and target handles keep valid direction',()=>{for(const d of [long,short]){for(const key of ['stop','target']){const points=resizeDrawing(d,key,p(600,d.type==='long'?2004:1996));assert.equal(points[1].time,points[2].time);assert.ok(positionMetrics({...d,points}));}}});
+test('entry handle preserves valid position geometry',()=>{const points=resizeDrawing(long,'entry',p(300,2040));assert.ok(points[0].time<points[1].time);assert.ok(points[0].price<points[2].price);assert.ok(positionMetrics({...long,points}));});
+test('whole object move preserves distances and time spans',()=>{for(const d of [long,short,box]){const points=moveDrawing(d,120,2.34);assert.deepEqual(points,d.points.map(x=>({time:x.time+120,price:Math.round((x.price+2.34)*100)/100})));if(d!==box)assert.ok(Math.abs(positionMetrics({...d,points}).rr-5)<1e-9);}});
+test('risk labels calculate risk-sized ounces and hypothetical PnL',()=>{for(const d of [long,short]){const v=positionMetrics(d);assert.equal(v.qty,10);assert.equal(v.loss,30);assert.equal(v.profit,150);assert.equal(v.rr,5);}});
+test('new style and risk fields survive workspace import with sanitization',()=>{const [d]=normalizeDrawings([{...long,fillColor:'#ffaa00',targetColor:'#008844',stopColor:'bad'}]);assert.equal(d.fillColor,'#ffaa00');assert.equal(d.targetColor,'#008844');assert.equal(d.stopColor,'#f23645');assert.equal(d.riskBudget,30);assert.ok(pointsEqual(d.points,long.points));});
