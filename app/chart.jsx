@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Copy, EyeOff, Lock, Settings2, Trash2, Type, Unlock } from 'lucide-react';
 import DrawingStyle from './drawing-style';
+import { TvIcon } from './tv-icons';
 import {
   AreaSeries, BarSeries, CandlestickSeries, createChart, CrosshairMode,
   HistogramSeries, LineSeries, PriceScaleMode
@@ -62,11 +62,21 @@ export default function MarketChart({
   useEffect(() => {
     const c = createChart(host.current, {
       autoSize: true,
-      layout: { background: { color: '#ffffff' }, textColor: '#536173', fontSize: 11, attributionLogo: true },
-      grid: { vertLines: { color: '#edf0f4' }, horzLines: { color: '#edf0f4' } },
-      crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { minimumWidth: 76, borderColor: '#272e38', scaleMargins: { top: 0.12, bottom: 0.12 } },
-      timeScale: { borderColor: '#272e38', timeVisible: true, secondsVisible: true, rightOffset: 8, barSpacing: 9 },
+      layout: {
+        background: { color: '#ffffff' },
+        textColor: '#131722',
+        fontFamily: "'Plus Jakarta Sans', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontSize: 11,
+        attributionLogo: true
+      },
+      grid: { vertLines: { color: '#f0f3fa' }, horzLines: { color: '#f0f3fa' } },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+        vertLine: { color: '#9598a1', style: 2, labelBackgroundColor: '#131722' },
+        horzLine: { color: '#9598a1', style: 2, labelBackgroundColor: '#131722' }
+      },
+      rightPriceScale: { minimumWidth: 74, borderColor: '#e0e3eb', scaleMargins: { top: 0.14, bottom: 0.1 } },
+      timeScale: { borderColor: '#e0e3eb', timeVisible: true, secondsVisible: true, rightOffset: 10, barSpacing: 9 },
       localization: { priceFormatter: (v) => v.toFixed(2) }
     });
     chart.current = c;
@@ -159,14 +169,18 @@ export default function MarketChart({
     const light = theme === 'light';
     c.applyOptions({
       localization: { priceFormatter: (v) => v.toFixed(Math.max(0, Math.min(6, priceDigits))) },
-      layout: { background: { color: light ? '#ffffff' : '#101318' }, textColor: light ? '#536173' : '#929ba9' },
-      grid: { vertLines: { visible: grid, color: light ? '#edf0f4' : '#1c222b' }, horzLines: { visible: grid, color: light ? '#edf0f4' : '#1c222b' } },
+      layout: { background: { color: light ? '#ffffff' : '#131722' }, textColor: light ? '#131722' : '#d1d4dc' },
+      grid: { vertLines: { visible: grid, color: light ? '#f0f3fa' : '#1e222d' }, horzLines: { visible: grid, color: light ? '#f0f3fa' : '#1e222d' } },
+      crosshair: {
+        vertLine: { color: light ? '#9598a1' : '#5d606b', labelBackgroundColor: light ? '#131722' : '#2a2e39' },
+        horzLine: { color: light ? '#9598a1' : '#5d606b', labelBackgroundColor: light ? '#131722' : '#2a2e39' }
+      },
       rightPriceScale: {
-        borderColor: light ? '#dfe3e9' : '#272e38',
+        borderColor: light ? '#e0e3eb' : '#2a2e39',
         invertScale,
         mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal
       },
-      timeScale: { borderColor: light ? '#dfe3e9' : '#272e38', secondsVisible: frame === '30s', rightOffset: 8 }
+      timeScale: { borderColor: light ? '#e0e3eb' : '#2a2e39', secondsVisible: frame === '30s', rightOffset: 10 }
     });
     scheduleRef.current();
   }, [theme, grid, frame, priceDigits, invertScale, logScale]);
@@ -585,47 +599,54 @@ export default function MarketChart({
 
       {active && (
         <div className="object-toolbar" role="toolbar" aria-label="Selected drawing">
+          <span className="obj-grip" aria-hidden="true">⋮⋮</span>
           <DrawingStyle drawing={active} compact onChange={(stylePatch) => patchActive({ stylePatch })} />
+          <span className="obj-sep" />
           {['text', 'note', 'callout', 'comment', 'price-note', 'pin', 'signpost'].includes(active.kind) && (
             <button
+              type="button"
               title="Edit text"
               aria-label="Edit text"
               disabled={active.locked}
               onClick={() => setEditingText({ id: active.id, text: active.text || '', x: plotWidth / 2 - 90, y: 60 })}
             >
-              <Type size={16} />
+              <TvIcon name="text" size={16} />
             </button>
           )}
           {canCreateAlert && onCreateAlert && (
             <button
+              type="button"
               title="Create price alert at line"
               aria-label="Create price alert"
               onClick={() => onCreateAlert(active.points[0].price)}
             >
-              <Bell size={16} />
+              <TvIcon name="alert-add" size={16} />
             </button>
           )}
-          <button title="Object settings" aria-label="Object settings" onClick={() => onOpenDrawing?.()}>
-            <Settings2 size={16} />
+          <button type="button" title="Object settings" aria-label="Object settings" onClick={() => onOpenDrawing?.()}>
+            <TvIcon name="settings" size={16} />
           </button>
-          <button title="Clone drawing (Ctrl+Drag)" aria-label="Clone drawing" onClick={cloneActive}>
-            <Copy size={16} />
+          <button type="button" title="Clone drawing (Ctrl+Drag)" aria-label="Clone drawing" onClick={cloneActive}>
+            <TvIcon name="copy" size={16} />
           </button>
           <button
+            type="button"
             title={active.hidden ? 'Show' : 'Hide'}
             aria-label={active.hidden ? 'Show' : 'Hide'}
             onClick={() => patchActive({ hidden: !active.hidden })}
           >
-            <EyeOff size={16} />
+            <TvIcon name={active.hidden ? 'eye' : 'eye-off'} size={16} />
           </button>
           <button
+            type="button"
             title={active.locked ? 'Unlock' : 'Lock'}
             aria-label={active.locked ? 'Unlock' : 'Lock'}
             onClick={() => patchActive({ locked: !active.locked })}
           >
-            {active.locked ? <Lock size={16} /> : <Unlock size={16} />}
+            <TvIcon name={active.locked ? 'lock' : 'unlock'} size={16} />
           </button>
           <button
+            type="button"
             title="Delete object (Del)"
             aria-label="Delete object"
             disabled={active.locked}
@@ -634,7 +655,7 @@ export default function MarketChart({
               dmRef.current.remove(active.id);
             }}
           >
-            <Trash2 size={16} />
+            <TvIcon name="trash" size={16} />
           </button>
         </div>
       )}

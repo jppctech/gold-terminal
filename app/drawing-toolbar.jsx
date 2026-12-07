@@ -1,87 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Activity, ArrowDownRight, ArrowUpRight, Brush, ChevronRight, Circle, Crosshair,
-  Eye, EyeOff, GitBranch, Highlighter, Layers, Lock, Magnet, MessageSquare, Minus,
-  MoveVertical, PenTool, Pin, Ruler, Shapes, Square, Star, Trash2, TrendingDown,
-  TrendingUp, Triangle, Type, Unlock, Waves
-} from 'lucide-react';
 import { TOOL_GROUPS, toolLabel } from '../lib/tv-drawings.mjs';
+import { TvIcon } from './tv-icons';
 
-const GROUP_ICONS = {
-  cursor: Crosshair,
-  lines: TrendingUp,
-  fib: Layers,
-  patterns: Waves,
-  positions: Ruler,
-  shapes: Shapes,
-  text: Type
-};
-
-export function ToolIcon({ id, size = 18 }) {
-  if (id === 'long-position') return <span className="longicon">L</span>;
-  if (id === 'short-position') return <span className="shorticon">S</span>;
-  const map = {
-    cursor: Crosshair,
-    'trend-line': TrendingUp,
-    ray: ArrowUpRight,
-    'info-line': Activity,
-    'extended-line': Minus,
-    'trend-angle': ArrowUpRight,
-    'horizontal-line': Minus,
-    'horizontal-ray': ArrowUpRight,
-    'vertical-line': MoveVertical,
-    'cross-line': Crosshair,
-    'parallel-channel': GitBranch,
-    'disjoint-channel': GitBranch,
-    'flat-top-bottom': GitBranch,
-    'regression-trend': TrendingUp,
-    'fib-retracement': Layers,
-    'trend-based-fib-extension': Layers,
-    'fib-channel': Layers,
-    'fib-time-zone': Layers,
-    'fib-speed-resistance-fan': Layers,
-    'fib-circles': Circle,
-    pitchfork: GitBranch,
-    'schiff-pitchfork': GitBranch,
-    'modified-schiff-pitchfork': GitBranch,
-    'inside-pitchfork': GitBranch,
-    'gann-box': Square,
-    'gann-fan': Layers,
-    rectangle: Square,
-    'rotated-rectangle': Square,
-    circle: Circle,
-    ellipse: Circle,
-    triangle: Triangle,
-    brush: Brush,
-    highlighter: Highlighter,
-    arrow: ArrowUpRight,
-    'arrow-marker': ArrowDownRight,
-    polyline: PenTool,
-    path: PenTool,
-    curve: Waves,
-    arc: Waves,
-    text: Type,
-    callout: MessageSquare,
-    note: MessageSquare,
-    comment: MessageSquare,
-    'price-label': MessageSquare,
-    'price-note': MessageSquare,
-    pin: Pin,
-    'flag-mark': Pin,
-    'arrow-mark-up': TrendingUp,
-    'arrow-mark-down': TrendingDown,
-    signpost: Pin,
-    'date-and-price-range': Ruler,
-    'price-range': Ruler,
-    'date-range': Ruler,
-    'position-forecast': TrendingUp,
-    'anchored-vwap': Activity,
-    'fixed-range-volume-profile': Activity,
-    'anchored-volume-profile': Activity
-  };
-  const Icon = map[id] || Waves;
-  return <Icon size={size} />;
+export function ToolIcon({ id, size = 19 }) {
+  return <TvIcon name={id || 'cursor'} size={size} />;
 }
 
 export default function DrawingToolbar({
@@ -103,11 +26,12 @@ export default function DrawingToolbar({
   onToggleFavTool,
   onClearDrawings,
   onClearIndicators,
+  onFitChart,
   hasSelection,
   onDeleteSelected
 }) {
   const [openMenu, setOpenMenu] = useState(null);
-  const [menuPos, setMenuPos] = useState({ left: 52, top: 100 });
+  const [menuPos, setMenuPos] = useState({ left: 54, top: 64 });
   const [lastUsed, setLastUsed] = useState(() =>
     Object.fromEntries(TOOL_GROUPS.map((g) => [g.id, g.items[0].id]))
   );
@@ -147,7 +71,7 @@ export default function DrawingToolbar({
     }
     const r = anchorEl?.closest('.drawgroup')?.getBoundingClientRect() || anchorEl?.getBoundingClientRect();
     if (r) {
-      const top = Math.max(56, Math.min((window.innerHeight || 700) - 340, r.top));
+      const top = Math.max(48, Math.min((window.innerHeight || 720) - 360, r.top));
       setMenuPos({ left: Math.round(r.right + 4), top: Math.round(top) });
     }
     setOpenMenu(id);
@@ -163,7 +87,6 @@ export default function DrawingToolbar({
       {TOOL_GROUPS.map((group) => {
         const activeId = lastUsed[group.id] || group.items[0].id;
         const isGroupActive = group.items.some((i) => i.id === tool);
-        const FallbackIcon = GROUP_ICONS[group.id] || Crosshair;
         const single = group.items.length === 1;
         const shortcutHint = group.items.find((i) => i.id === activeId)?.shortcut;
         return (
@@ -176,7 +99,7 @@ export default function DrawingToolbar({
               disabled={!!replay && activeId !== 'cursor'}
               onClick={() => pickTool(activeId)}
             >
-              {activeId ? <ToolIcon id={activeId} size={18} /> : <FallbackIcon size={18} />}
+              <ToolIcon id={activeId} size={19} />
             </button>
             {!single && (
               <button
@@ -191,7 +114,9 @@ export default function DrawingToolbar({
                   toggleFlyout(group.id, e.currentTarget);
                 }}
               >
-                <ChevronRight size={10} />
+                <svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true">
+                  <path d="M1.5 1.5L5.2 4.5L1.5 7.5" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             )}
             {openMenu === group.id && (
@@ -202,7 +127,7 @@ export default function DrawingToolbar({
                   return (
                     <div key={item.id} className={'draw-flyout-row' + (tool === item.id ? ' active' : '')}>
                       <button type="button" role="menuitem" className="draw-flyout-item" onClick={() => pickTool(item.id)}>
-                        <ToolIcon id={item.id} size={15} />
+                        <ToolIcon id={item.id} size={17} />
                         <span>{item.label}</span>
                         {item.shortcut && <kbd>{item.shortcut}</kbd>}
                       </button>
@@ -216,7 +141,7 @@ export default function DrawingToolbar({
                           onToggleFavTool(item.id);
                         }}
                       >
-                        <Star size={12} fill={starred ? 'currentColor' : 'none'} />
+                        <TvIcon name={starred ? 'star-filled' : 'star'} size={14} />
                       </button>
                     </div>
                   );
@@ -229,6 +154,30 @@ export default function DrawingToolbar({
 
       <div className="drawsep" />
 
+      <button
+        type="button"
+        title="Measure (Date & Price Range · R / Shift+Click)"
+        aria-label="Measure"
+        className={tool === 'date-and-price-range' ? 'chosen' : ''}
+        disabled={!!replay}
+        onClick={() => pickTool(tool === 'date-and-price-range' ? 'cursor' : 'date-and-price-range')}
+      >
+        <TvIcon name="ruler" size={19} />
+      </button>
+
+      {onFitChart && (
+        <button
+          type="button"
+          title="Fit chart content (F / Alt+R)"
+          aria-label="Fit chart content"
+          onClick={onFitChart}
+        >
+          <TvIcon name="zoom-fit" size={18} />
+        </button>
+      )}
+
+      <div className="drawsep" />
+
       <div className="drawgroup">
         <button
           type="button"
@@ -237,7 +186,7 @@ export default function DrawingToolbar({
           className={magnet !== 'off' ? 'chosen' : ''}
           onClick={onCycleMagnet}
         >
-          <Magnet size={17} />
+          <TvIcon name="magnet" size={19} />
           {magnet === 'strong' && <span className="drawbadge">S</span>}
           {magnet === 'weak' && <span className="drawbadge">W</span>}
         </button>
@@ -246,12 +195,15 @@ export default function DrawingToolbar({
           className={'drawgroup-arrow' + (openMenu === 'magnet' ? ' open' : '')}
           title="Magnet options"
           aria-label="Magnet options"
+          aria-expanded={openMenu === 'magnet'}
           onClick={(e) => {
             e.stopPropagation();
             toggleFlyout('magnet', e.currentTarget);
           }}
         >
-          <ChevronRight size={10} />
+          <svg width="7" height="9" viewBox="0 0 7 9" aria-hidden="true">
+            <path d="M1.5 1.5L5.2 4.5L1.5 7.5" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
         {openMenu === 'magnet' && (
           <div className="draw-flyout compact" role="menu" style={{ left: menuPos.left, top: menuPos.top }}>
@@ -286,7 +238,7 @@ export default function DrawingToolbar({
         disabled={!!replay}
         onClick={onToggleStayInDrawingMode}
       >
-        <Pin size={17} />
+        <TvIcon name="stay-drawing" size={19} />
       </button>
 
       <button
@@ -297,7 +249,7 @@ export default function DrawingToolbar({
         disabled={!!replay}
         onClick={onToggleLockAll}
       >
-        {lockAllDrawings ? <Lock size={17} /> : <Unlock size={17} />}
+        <TvIcon name={lockAllDrawings ? 'lock' : 'unlock'} size={18} />
       </button>
 
       <button
@@ -307,7 +259,7 @@ export default function DrawingToolbar({
         className={!showDrawings ? 'chosen' : ''}
         onClick={onToggleShowDrawings}
       >
-        {showDrawings ? <Eye size={17} /> : <EyeOff size={17} />}
+        <TvIcon name={showDrawings ? 'eye' : 'eye-off'} size={19} />
       </button>
 
       <button
@@ -317,8 +269,10 @@ export default function DrawingToolbar({
         className={showFavBar ? 'chosen' : ''}
         onClick={onToggleFavBar}
       >
-        <Star size={16} fill={showFavBar ? 'currentColor' : 'none'} />
+        <TvIcon name={showFavBar ? 'star-filled' : 'star'} size={17} />
       </button>
+
+      <div className="drawsep" />
 
       <div className="drawgroup">
         <button
@@ -331,7 +285,7 @@ export default function DrawingToolbar({
             toggleFlyout('trash', e.currentTarget);
           }}
         >
-          <Trash2 size={17} />
+          <TvIcon name="trash" size={18} />
         </button>
         {openMenu === 'trash' && (
           <div className="draw-flyout compact" role="menu" style={{ left: menuPos.left, top: menuPos.top }}>
