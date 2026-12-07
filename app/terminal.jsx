@@ -1,39 +1,28 @@
 'use client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, ChartCandlestick, Check, ChevronDown, Clock3,
-  Crosshair, Database, Download, Eye, EyeOff, GitBranch, History, Keyboard, Layers, LocateFixed,
-  Lock, Magnet, Maximize, Minus, MoveVertical, PanelRightClose, PanelRightOpen, Plus, Radio,
-  Redo2, Ruler, Search, Settings2, Square, Circle, Trash2, TrendingUp, Type, Undo2, Unlock, Upload, X
+  Activity, ArrowDown, ArrowUp, Bell, ChartCandlestick, Check, ChevronDown, Clock3,
+  Database, Download, Eye, EyeOff, History, Keyboard, LocateFixed, Lock, Maximize,
+  PanelRightClose, PanelRightOpen, Plus, Radio, Redo2, Search, Settings2, Trash2,
+  Undo2, Unlock, Upload, X
 } from 'lucide-react';
+import { defaultStyleFor } from 'lightweight-charts-drawing';
 import { FRAMES, nextBucket } from '../lib/market.mjs';
 import { INDICATORS } from '../lib/indicators.mjs';
 import MarketChart from './chart';
 import DrawingStyle from './drawing-style';
-import { positionMetrics, resizeDrawing } from '../lib/drawing-geometry.mjs';
+import DrawingToolbar, { ToolIcon } from './drawing-toolbar';
 import Replay from './replay';
 import Planner from './position-planner';
 import {
-  applyLiveQuote, candleCountdown, drawingHistory, drawingVisible, KINDS, MAX_BARS,
-  mergeCandles, normalizeDrawings, parseWorkspace, quickPosition, replayBars
+  applyLiveQuote, candleCountdown, drawingHistory, KINDS, MAX_BARS,
+  mergeCandles, parseWorkspace
 } from '../lib/workspace.mjs';
-
-const tools = [
-  ['cursor', Crosshair, 'Crosshair'],
-  ['trend', TrendingUp, 'Trend line'],
-  ['ray', ArrowUpRight, 'Ray'],
-  ['horizontal', Minus, 'Horizontal line'],
-  ['vertical', MoveVertical, 'Vertical line'],
-  ['box', Square, 'Rectangle / zone'],
-  ['ellipse', Circle, 'Ellipse'],
-  ['channel', GitBranch, 'Parallel channel'],
-  ['fib', Layers, 'Fibonacci retracement'],
-  ['arrow', ArrowDownRight, 'Arrow'],
-  ['range', Ruler, 'Price & time range'],
-  ['text', Type, 'Text note'],
-  ['long', TrendingUp, 'Long position'],
-  ['short', ArrowDownRight, 'Short position']
-];
+import {
+  DEFAULT_FAVORITE_TOOLS, frameOnlyToVisibility, normalizeToTvDrawings,
+  nudgeTvDrawing, resolveQuickFrame, toolHint, toolLabel,
+  tvDrawingVisible, tvPositionMetrics, visibilityToFrameOnly
+} from '../lib/tv-drawings.mjs';
 
 const DERIVED_BASE = { '45m': '15m', '3M': '1M', '6M': '1M', '1Y': '1M' };
 const money = (x) => (Number.isFinite(x) ? x.toFixed(2) : '—');
@@ -50,6 +39,55 @@ function saveFile(name, content, mime) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const SHORTCUT_GROUPS = [
+  [
+    'Drawing Tools',
+    [
+      ['Alt + T', 'Trend line'],
+      ['Alt + H', 'Horizontal line'],
+      ['Alt + J', 'Horizontal ray'],
+      ['Alt + V', 'Vertical line'],
+      ['Alt + C', 'Cross line'],
+      ['Alt + F', 'Fibonacci retracement'],
+      ['Alt + Shift + R', 'Rectangle'],
+      ['Alt + N', 'Note'],
+      ['L / S / B / R / T / C', 'Quick Long / Short / Box / Range / Trend / Crosshair']
+    ]
+  ],
+  [
+    'Pointer & Editing',
+    [
+      ['Shift + Draw / Drag', 'Snap 45° angles / lock square & circle'],
+      ['Ctrl (hold)', 'Temporarily invert Magnet OHLC snap'],
+      ['Ctrl + Drag (body)', 'Clone drawing'],
+      ['Ctrl + Click', 'Multi-select drawings'],
+      ['Shift + Click (cursor)', 'Quick measure ruler'],
+      ['Arrow / Shift+Arrow', 'Nudge selected drawing (1× / 10×)'],
+      ['Ctrl + Z', 'Undo drawing'],
+      ['Ctrl + Shift + Z / Ctrl + Y', 'Redo drawing'],
+      ['Del / Backspace', 'Delete selected unlocked drawing(s)'],
+      ['Esc', 'Cancel point → disarm tool → deselect']
+    ]
+  ],
+  [
+    'Chart, Scales & Replay',
+    [
+      ['Ctrl + Alt + H', 'Hide / show all drawings'],
+      ['M', 'Cycle Magnet (Off / Weak / Strong)'],
+      ['Alt + I', 'Invert price scale'],
+      ['Alt + L', 'Toggle Logarithmic scale'],
+      ['Alt + A', 'Create price alert at line / cursor'],
+      ['Alt + S', 'Save PNG screenshot with drawings'],
+      ['Alt + R / F', 'Reset / Fit chart'],
+      ['Alt + G / G', 'Jump to Latest candle'],
+      ['/', 'Search & add indicators'],
+      ['0–9 or ,', 'Quick timeframe jump (e.g. 15, 1h, 1D)'],
+      ['Space / Shift+Space', 'Replay: Step forward / Play-Pause'],
+      ['? / Ctrl + /', 'Open shortcuts reference']
+    ]
+  ]
+];
+
 export default function Terminal() {
   const [frame, setFrame] = useState('5m');
   const [kind, setKind] = useState('Candles');
@@ -62,9 +100,16 @@ export default function Terminal() {
   const [now, setNow] = useState(0);
   const [hover, setHover] = useState(null);
   const [tool, setTool] = useState('cursor');
-  const [selected, setSelected] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [indicators, setIndicators] = useState([]);
-  const [magnet, setMagnet] = useState(false);
+  const [magnet, setMagnet] = useState('off');
+  const [stayInDrawingMode, setStayInDrawingMode] = useState(false);
+  const [lockAllDrawings, setLockAllDrawings] = useState(false);
+  const [showFavBar, setShowFavBar] = useState(true);
+  const [favTools, setFavTools] = useState(DEFAULT_FAVORITE_TOOLS);
+  const [tvShortcutsOnly, setTvShortcutsOnly] = useState(false);
+  const [invertScale, setInvertScale] = useState(false);
+  const [logScale, setLogScale] = useState(false);
   const [grid, setGrid] = useState(true);
   const [theme, setTheme] = useState('light');
   const [showDrawings, setShowDrawings] = useState(true);
@@ -72,6 +117,7 @@ export default function Terminal() {
   const [panel, setPanel] = useState(true);
   const [tab, setTab] = useState('Market');
   const [modal, setModal] = useState('');
+  const [quickFrame, setQuickFrame] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const [ready, setReady] = useState(false);
   const [workspaceKey, setWorkspaceKey] = useState('mt5');
@@ -100,6 +146,7 @@ export default function Terminal() {
 
   const latestQuote = useRef(null);
   const fileInput = useRef(null);
+  const alertInputRef = useRef(null);
   const resize = useRef(null);
   const generation = useRef(0);
   const olderBusy = useRef(false);
@@ -110,17 +157,34 @@ export default function Terminal() {
   const serverCheckedKey = useRef('');
   const replayRef = useRef(null);
   replayRef.current = replay;
-  const chartShot = useRef(null);
+  const chartApi = useRef(null);
   const currentFrame = useRef(frame);
   const lastBars = useRef(bars);
+  const selectedIdsRef = useRef(selectedIds);
+  const digitsRef = useRef(2);
+  const tvShortcutsOnlyRef = useRef(tvShortcutsOnly);
+  const modalRef = useRef(modal);
+  const quickFrameRef = useRef(quickFrame);
+  const hoverPriceRef = useRef(null);
   currentFrame.current = frame;
   lastBars.current = bars;
+  selectedIdsRef.current = selectedIds;
+  digitsRef.current = status.digits ?? 2;
+  tvShortcutsOnlyRef.current = tvShortcutsOnly;
+  modalRef.current = modal;
+  quickFrameRef.current = quickFrame;
 
   const applyParsedWorkspace = useCallback((parsed) => {
     const d = parsed.data;
     if (d.frame) setFrame(d.frame);
     if (d.kind) setKind(d.kind);
-    if (Array.isArray(d.drawings)) dispatchDraw({ type: 'init', value: d.drawings });
+    if (Array.isArray(d.drawings)) {
+      const migrated = normalizeToTvDrawings(d.drawings, d.account || 1000);
+      dispatchDraw({ type: 'init', value: migrated.drawings });
+      if (migrated.dropped > 0) setNotice(`Recovered workspace; skipped ${migrated.dropped} invalid drawing(s).`);
+    } else if (parsed.droppedDrawings > 0) {
+      setNotice(`Recovered workspace; skipped ${parsed.droppedDrawings} invalid drawing(s).`);
+    }
     if (Array.isArray(d.favorites) && d.favorites.length) setFavorites(d.favorites);
     if (Number.isFinite(d.sideWidth)) setSideWidth(d.sideWidth);
     if (Array.isArray(d.indicators)) setIndicators(d.indicators);
@@ -128,14 +192,16 @@ export default function Terminal() {
     if (d.theme) setTheme(d.theme);
     if (d.zone) setZone(d.zone);
     if (typeof d.grid === 'boolean') setGrid(d.grid);
-    if (typeof d.magnet === 'boolean') setMagnet(d.magnet);
+    if (['off', 'weak', 'strong'].includes(d.magnet)) setMagnet(d.magnet);
+    if (typeof d.stayInDrawingMode === 'boolean') setStayInDrawingMode(d.stayInDrawingMode);
+    if (typeof d.lockAllDrawings === 'boolean') setLockAllDrawings(d.lockAllDrawings);
+    if (typeof d.showFavBar === 'boolean') setShowFavBar(d.showFavBar);
+    if (typeof d.tvShortcutsOnly === 'boolean') setTvShortcutsOnly(d.tvShortcutsOnly);
+    if (Array.isArray(d.favTools) && d.favTools.length) setFavTools(d.favTools);
     if (typeof d.showDrawings === 'boolean') setShowDrawings(d.showDrawings);
     if (typeof d.panel === 'boolean' && window.innerWidth > 700) setPanel(d.panel);
     if (Number.isFinite(d.account)) setAccount(d.account);
     if (Number.isFinite(d.riskPct)) setRiskPct(d.riskPct);
-    if (parsed.droppedDrawings > 0) {
-      setNotice(`Recovered workspace; skipped ${parsed.droppedDrawings} invalid drawing(s).`);
-    }
   }, []);
 
   useEffect(() => {
@@ -184,6 +250,7 @@ export default function Terminal() {
     if (!ready) return;
     const payload = {
       frame, kind, drawings, indicators, alerts, theme, zone, grid, magnet,
+      stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly,
       showDrawings, panel, account, riskPct, favorites, sideWidth
     };
     try {
@@ -199,7 +266,11 @@ export default function Terminal() {
       }).catch(() => {});
     }, 800);
     return () => clearTimeout(timer);
-  }, [ready, workspaceKey, frame, kind, drawings, indicators, alerts, theme, zone, grid, magnet, showDrawings, panel, account, riskPct, favorites, sideWidth]);
+  }, [
+    ready, workspaceKey, frame, kind, drawings, indicators, alerts, theme, zone, grid, magnet,
+    stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly, showDrawings,
+    panel, account, riskPct, favorites, sideWidth
+  ]);
 
   const load = useCallback(async function fetchBars(f, mode = 'refresh', before) {
     const gen = generation.current;
@@ -371,22 +442,34 @@ export default function Terminal() {
   }, [quote, fresh, alerts, replay]);
 
   const displayBars = useMemo(() => (replay ? replayBars(replay.bars, replay.bars[replay.index]?.time) : bars), [replay, bars]);
+  const replayCutoff = replay ? replay.bars[replay.index]?.time ?? null : null;
   const visibleDrawings = useMemo(
-    () => drawings.filter((d) => drawingVisible(d, frame, replay ? replay.bars[replay.index]?.time : null)),
-    [drawings, frame, replay]
+    () => (replay ? drawings.filter((d) => tvDrawingVisible(d, replayCutoff)) : drawings),
+    [drawings, replay, replayCutoff]
   );
   const chartPrice = replay ? displayBars.at(-1)?.close : quote?.price ?? displayBars.at(-1)?.close;
+  hoverPriceRef.current = hover?.close ?? chartPrice ?? null;
   const remaining = !replay && now && displayBars.length ? Math.max(0, nextBucket(displayBars.at(-1).time, frame) - Math.floor(now / 1000)) : 0;
   const bar = hover || displayBars.at(-1);
-  const selectedDrawing = drawings.find((x) => x.id === selected);
-  const pos = selectedDrawing && ['long', 'short'].includes(selectedDrawing.type) ? positionMetrics(selectedDrawing, (account * riskPct) / 100) : null;
+  const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
+  const selectedDrawing = selectedId ? drawings.find((x) => x.id === selectedId) : null;
+  const pos = selectedDrawing ? tvPositionMetrics(selectedDrawing, (account * riskPct) / 100, isMT5 ? status.contractSize || 100 : 100) : null;
   const change = displayBars.length > 1 ? displayBars.at(-1).close - displayBars.at(-2).close : null;
-  const activeTool = tools.find((x) => x[0] === tool)?.[2];
 
   const toggleIndicator = (id, p) =>
     setIndicators((old) => (old.some((i) => i.id === id) ? old.filter((i) => i.id !== id) : [...old, { id, period: p || 14 }]));
-  const onReady = useCallback((fn) => {
-    chartShot.current = fn;
+  const onReady = useCallback((api) => {
+    chartApi.current = api;
+  }, []);
+
+  const exportPng = useCallback(() => {
+    const img = chartApi.current?.screenshot?.();
+    if (img) {
+      const a = document.createElement('a');
+      a.download = `XAUUSD-${currentFrame.current}.png`;
+      a.href = img.toDataURL('image/png');
+      a.click();
+    }
   }, []);
 
   const jumpToLatest = useCallback(() => {
@@ -398,19 +481,40 @@ export default function Terminal() {
     setLiveKey((x) => x + 1);
   }, [load]);
 
+  const cycleMagnet = useCallback(() => {
+    setMagnet((m) => (m === 'off' ? 'weak' : m === 'weak' ? 'strong' : 'off'));
+  }, []);
+
+  const toggleFavTool = useCallback((id) => {
+    setFavTools((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id].slice(0, 16)));
+  }, []);
+
+  const openQuickAlert = useCallback((prefillPrice) => {
+    const price = prefillPrice ?? hoverPriceRef.current;
+    if (Number.isFinite(price) && price > 0) setAlertPrice(price.toFixed(digitsRef.current));
+    setTab('Alerts');
+    setPanel(true);
+    setTimeout(() => alertInputRef.current?.focus(), 40);
+  }, []);
+
+  const patchDrawing = useCallback(
+    (id, patch) => {
+      setDrawings((old) =>
+        old.map((d) => {
+          if (d.id !== id) return d;
+          return patch.stylePatch ? { ...d, style: { ...d.style, ...patch.stylePatch } } : { ...d, ...patch };
+        })
+      );
+    },
+    [setDrawings]
+  );
+
   const updatePoint = (i, k, value) => {
     const v = Number(value);
-    if (selectedDrawing?.locked || !Number.isFinite(v) || v <= 0 || (k === 'time' && !Number.isSafeInteger(v))) return;
-    setDrawings((old) =>
-      old.map((d) => {
-        if (d.id !== selected) return d;
-        if (['long', 'short'].includes(d.type)) {
-          const key = k === 'time' && i > 0 ? 'width' : ['entry', 'stop', 'target'][i];
-          return { ...d, points: resizeDrawing(d, key, { ...d.points[i], [k]: v }, 10 ** -(status.digits ?? 2)) };
-        }
-        return { ...d, points: d.points.map((p, j) => (j === i ? { ...p, [k]: v } : p)) };
-      })
-    );
+    if (!selectedDrawing || selectedDrawing.locked || !Number.isFinite(v) || v <= 0 || (k === 'time' && !Number.isSafeInteger(v))) return;
+    patchDrawing(selectedDrawing.id, {
+      points: selectedDrawing.points.map((p, j) => (j === i ? { ...p, [k]: v } : p))
+    });
   };
 
   const setDataTab = () => setTab('Data');
@@ -436,7 +540,7 @@ export default function Terminal() {
     if (bars.length < 2) return;
     setReplay({ bars: [...bars], index: Math.max(0, bars.length - 101) });
     setTool('cursor');
-    setSelected(null);
+    setSelectedIds([]);
     setTab('Market');
     setPlaying(false);
     setHover(null);
@@ -464,56 +568,199 @@ export default function Terminal() {
   }, [playing, replay, speed]);
 
   useEffect(() => {
-    if (selected && !replay && window.innerWidth > 700) {
+    if (selectedIds.length && !replay && window.innerWidth > 700) {
       setTab('Draw');
       setPanel(true);
     }
-  }, [selected, replay]);
+  }, [selectedIds, replay]);
 
   const createPosition = (side, entry, distance, rr) => {
     const t = displayBars.at(-1)?.time;
     if (!t || replay) return;
-    const points = quickPosition(side, entry, distance, rr, t, frame);
-    if (!points) return;
+    let endTime = t;
+    for (let i = 0; i < 12; i++) endTime = nextBucket(endTime, frame);
+    const kindName = side === 'long' ? 'long-position' : 'short-position';
     const id = crypto.randomUUID();
-    setDrawings((old) => [...old, { id, type: side, points, color: '#2962ff', riskBudget: (account * riskPct) / 100, fillOpacity: 0.2, text: '' }]);
-    setSelected(id);
+    const item = {
+      id,
+      kind: kindName,
+      points: [
+        { time: t, price: entry },
+        { time: endTime, price: entry }
+      ],
+      style: {
+        ...defaultStyleFor(kindName),
+        stopLevel: distance,
+        profitLevel: distance * rr,
+        accountSize: account,
+        lotSize: 1,
+        qtyPrecision: '2',
+        riskDisplayMode: 'money',
+        riskAmount: (account * riskPct) / 100
+      }
+    };
+    setDrawings((old) => [...old, item]);
+    setSelectedIds([id]);
     setTab('Draw');
     setPanel(true);
   };
-  const patchDrawing = (id, patch) => setDrawings((old) => old.map((d) => (d.id === id ? { ...d, ...patch } : d)));
 
+  // Global TradingView keyboard shortcuts & arrow-key nudging.
   useEffect(() => {
     const fn = (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName) || e.target?.isContentEditable) return;
       const k = e.key.toLowerCase();
-      if (!replayRef.current && (e.ctrlKey || e.metaKey) && k === 'z') {
-        e.preventDefault();
-        dispatchDraw({ type: e.shiftKey ? 'redo' : 'undo' });
+
+      if (e.key === 'Escape') {
+        if (modalRef.current) {
+          e.stopPropagation();
+          setModal('');
+          return;
+        }
+        if (quickFrameRef.current !== null) {
+          e.stopPropagation();
+          setQuickFrame(null);
+          return;
+        }
         return;
       }
-      if (!replayRef.current && (e.ctrlKey || e.metaKey) && k === 'y') {
+
+      if ((e.ctrlKey || e.metaKey) && e.altKey && k === 'h') {
         e.preventDefault();
-        dispatchDraw({ type: 'redo' });
+        setShowDrawings((v) => !v);
         return;
       }
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        if (!replayRef.current && k === 'z') {
+          e.preventDefault();
+          dispatchDraw({ type: e.shiftKey ? 'redo' : 'undo' });
+          return;
+        }
+        if (!replayRef.current && k === 'y') {
+          e.preventDefault();
+          dispatchDraw({ type: 'redo' });
+          return;
+        }
+        if (e.key === '/') {
+          e.preventDefault();
+          setModal((m) => (m === 'shortcuts' ? '' : 'shortcuts'));
+          return;
+        }
+        return;
+      }
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const altTools = { t: 'trend-line', h: 'horizontal-line', j: 'horizontal-ray', v: 'vertical-line', c: 'cross-line', f: 'fib-retracement', n: 'note' };
+        if (e.shiftKey && k === 'r' && !replayRef.current) {
+          e.preventDefault();
+          setTool('rectangle');
+          setSelectedIds([]);
+          return;
+        }
+        if (!e.shiftKey && altTools[k] && !replayRef.current) {
+          e.preventDefault();
+          setTool(altTools[k]);
+          setSelectedIds([]);
+          return;
+        }
+        if (k === 'r') {
+          e.preventDefault();
+          setResetKey((x) => x + 1);
+          return;
+        }
+        if (k === 'g') {
+          e.preventDefault();
+          jumpToLatest();
+          return;
+        }
+        if (k === 'i') {
+          e.preventDefault();
+          setInvertScale((v) => !v);
+          return;
+        }
+        if (k === 'l') {
+          e.preventDefault();
+          setLogScale((v) => !v);
+          return;
+        }
+        if (k === 'a') {
+          e.preventDefault();
+          openQuickAlert();
+          return;
+        }
+        if (k === 's') {
+          e.preventDefault();
+          exportPng();
+          return;
+        }
+        return;
+      }
+
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (k === 'escape') {
-        setModal('');
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setModal('shortcuts');
         return;
       }
-      const keys = { h: 'horizontal', v: 'vertical', t: 'trend', b: 'box', l: 'long', s: 'short', r: 'range', c: 'cursor' };
-      if (keys[k] && !replayRef.current) {
-        setTool(keys[k]);
-        setSelected(null);
+      if (e.key === '/') {
+        e.preventDefault();
+        setSearch('');
+        setModal('indicators');
+        return;
       }
-      if (k === 'm') setMagnet((m) => !m);
+      if (/^[0-9,]$/.test(e.key)) {
+        e.preventDefault();
+        setQuickFrame(e.key === ',' ? '' : e.key);
+        return;
+      }
+
+      if (e.key === ' ' && replayRef.current) {
+        e.preventDefault();
+        if (e.shiftKey) setPlaying((p) => !p);
+        else setReplay((r) => (r ? { ...r, index: Math.min(r.bars.length - 1, r.index + 1) } : null));
+        return;
+      }
+
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && selectedIdsRef.current.length && !replayRef.current) {
+        e.preventDefault();
+        const mult = e.shiftKey ? 10 : 1;
+        const barDelta = e.key === 'ArrowLeft' ? -mult : e.key === 'ArrowRight' ? mult : 0;
+        const tick = 10 ** -Math.max(0, Math.min(6, digitsRef.current));
+        const priceDelta = e.key === 'ArrowUp' ? mult * tick : e.key === 'ArrowDown' ? -mult * tick : 0;
+        const coords = chartApi.current?.getCoords?.();
+        const selSet = new Set(selectedIdsRef.current);
+        setDrawings((old) =>
+          old.map((d) => (selSet.has(d.id) && !d.locked ? nudgeTvDrawing(d, barDelta, priceDelta, coords, digitsRef.current) : d))
+        );
+        return;
+      }
+
+      if (tvShortcutsOnlyRef.current) return;
+
+      const quickKeys = {
+        h: 'horizontal-line',
+        v: 'vertical-line',
+        t: 'trend-line',
+        b: 'rectangle',
+        l: 'long-position',
+        s: 'short-position',
+        r: 'date-and-price-range',
+        c: 'cursor'
+      };
+      if (quickKeys[k] && !replayRef.current) {
+        setTool(quickKeys[k]);
+        setSelectedIds([]);
+        return;
+      }
+      if (k === 'm') cycleMagnet();
       if (k === 'f') setResetKey((x) => x + 1);
       if (k === 'g') jumpToLatest();
     };
-    window.addEventListener('keydown', fn);
-    return () => window.removeEventListener('keydown', fn);
-  }, [jumpToLatest]);
+    window.addEventListener('keydown', fn, true);
+    return () => window.removeEventListener('keydown', fn, true);
+  }, [jumpToLatest, cycleMagnet, openQuickAlert, exportPng, setDrawings]);
 
   const importWorkspace = async (e) => {
     try {
@@ -521,9 +768,9 @@ export default function Terminal() {
       if (!file) return;
       if (file.size > 2e6) throw Error('Workspace file too large');
       const x = JSON.parse(await file.text());
-      const ds = normalizeDrawings(x.drawings || []);
-      setDrawings(ds);
-      setSelected(null);
+      const { drawings: migrated, dropped } = normalizeToTvDrawings(x.drawings || [], account);
+      setDrawings(migrated);
+      setSelectedIds([]);
       if (FRAMES.includes(x.frame)) setFrame(x.frame);
       if (KINDS.includes(x.kind)) setKind(x.kind);
       if (Array.isArray(x.indicators)) {
@@ -534,7 +781,7 @@ export default function Terminal() {
             .map((i) => ({ id: i.id, period: Math.min(500, Math.max(2, Number(i.period) || 14)) }))
         );
       }
-      setNotice('Workspace imported');
+      setNotice(dropped ? `Workspace imported (${dropped} invalid drawings skipped)` : 'Workspace imported');
       setModal('');
     } catch (e) {
       setNotice(e.message);
@@ -542,6 +789,9 @@ export default function Terminal() {
       e.target.value = '';
     }
   };
+
+  const hintText = toolHint(tool);
+  const selectedFrameOnly = selectedDrawing ? visibilityToFrameOnly(selectedDrawing.visibility, frame) : null;
 
   return (
     <div className={'terminal ' + theme}>
@@ -577,7 +827,7 @@ export default function Terminal() {
           <Radio size={13} />
           {replay ? 'REPLAY' : fresh ? (isMT5 ? 'LIVE · MT5' : 'LIVE · 30s') : quote ? 'STALE / IDLE' : 'WAITING'}
         </span>
-        <button className="plain" title="Keyboard shortcuts" onClick={() => setModal('shortcuts')}>
+        <button className="plain" title="Keyboard shortcuts (?)" onClick={() => setModal('shortcuts')}>
           <Keyboard size={18} />
         </button>
         <button className="plain" onClick={() => setModal('settings')} title="Settings">
@@ -613,6 +863,7 @@ export default function Terminal() {
         </select>
         <span className="sep" />
         <button
+          title="Indicators (/)"
           onClick={() => {
             setSearch('');
             setModal('indicators');
@@ -620,7 +871,7 @@ export default function Terminal() {
         >
           <Activity size={17} /> Indicators <span className="count">{indicators.length}</span>
         </button>
-        <button onClick={() => setResetKey((x) => x + 1)} title="Fit chart">
+        <button onClick={() => setResetKey((x) => x + 1)} title="Fit chart (F / Alt+R)">
           <Maximize size={15} />
           <span className="desktop">Fit</span>
         </button>
@@ -636,11 +887,19 @@ export default function Terminal() {
           <History size={16} />
           <span className="desktop">Replay</span>
         </button>
-        <button className={detached ? 'toolbar-active' : ''} title="Go to latest candle (G)" onClick={jumpToLatest}>
+        <button className={detached ? 'toolbar-active' : ''} title="Go to latest candle (G / Alt+G)" onClick={jumpToLatest}>
           <LocateFixed size={16} />
           <span className="desktop">{detached ? 'Live' : 'Latest'}</span>
         </button>
         <div className="topspacer" />
+        <div className="scale-toggles">
+          <button className={logScale ? 'toolbar-active' : ''} title="Logarithmic scale (Alt+L)" onClick={() => setLogScale((v) => !v)}>
+            Log
+          </button>
+          <button className={invertScale ? 'toolbar-active' : ''} title="Invert scale (Alt+I)" onClick={() => setInvertScale((v) => !v)}>
+            Inv
+          </button>
+        </div>
         <button
           onClick={() => {
             const csv = [
@@ -656,65 +915,42 @@ export default function Terminal() {
           <Download size={16} />
           <span className="desktop">CSV</span>
         </button>
-        <button
-          title="Save chart image with drawings"
-          onClick={async () => {
-            const img = await chartShot.current?.();
-            if (img) {
-              const a = document.createElement('a');
-              a.download = `XAUUSD-${frame}.png`;
-              a.href = img.toDataURL('image/png');
-              a.click();
-            }
-          }}
-        >
+        <button title="Save chart image with drawings (Alt+S)" onClick={exportPng}>
           PNG
         </button>
       </div>
 
       <main className="workspace">
-        <aside className="drawbar">
-          {tools.map(([id, Icon, label]) => (
-            <button
-              key={id}
-              title={label}
-              aria-label={label}
-              className={tool === id ? 'chosen' : ''}
-              disabled={!!replay && id !== 'cursor'}
-              onClick={() => {
-                setTool(id);
-                setSelected(null);
-              }}
-            >
-              {id === 'long' ? <span className="longicon">L</span> : id === 'short' ? <span className="shorticon">S</span> : <Icon size={19} />}
-            </button>
-          ))}
-          <div className="drawsep" />
-          <button title="Snap to OHLC" className={magnet ? 'chosen' : ''} onClick={() => setMagnet(!magnet)}>
-            <Magnet size={18} />
-          </button>
-          <button title="Toggle drawings" onClick={() => setShowDrawings(!showDrawings)}>
-            {showDrawings ? <Eye size={18} /> : <EyeOff size={18} />}
-          </button>
-          <button title="Undo (Ctrl+Z)" disabled={!!replay || !drawingState.past.length} onClick={() => dispatchDraw({ type: 'undo' })}>
-            <Undo2 size={18} />
-          </button>
-          <button title="Redo (Ctrl+Shift+Z)" disabled={!!replay || !drawingState.future.length} onClick={() => dispatchDraw({ type: 'redo' })}>
-            <Redo2 size={18} />
-          </button>
-          <button
-            disabled={!!replay}
-            title="Clear all drawings"
-            onClick={() => {
-              if (confirm('Delete all drawings?')) {
-                setDrawings([]);
-                setSelected(null);
-              }
-            }}
-          >
-            <Trash2 size={18} />
-          </button>
-        </aside>
+        <DrawingToolbar
+          tool={tool}
+          onSelectTool={(id) => {
+            setTool(id);
+            setSelectedIds([]);
+          }}
+          replay={replay}
+          magnet={magnet}
+          onCycleMagnet={cycleMagnet}
+          onSetMagnet={setMagnet}
+          stayInDrawingMode={stayInDrawingMode}
+          onToggleStayInDrawingMode={() => setStayInDrawingMode((v) => !v)}
+          lockAllDrawings={lockAllDrawings}
+          onToggleLockAll={() => setLockAllDrawings((v) => !v)}
+          showDrawings={showDrawings}
+          onToggleShowDrawings={() => setShowDrawings((v) => !v)}
+          showFavBar={showFavBar}
+          onToggleFavBar={() => setShowFavBar((v) => !v)}
+          favTools={favTools}
+          onToggleFavTool={toggleFavTool}
+          hasSelection={selectedIds.length > 0}
+          onDeleteSelected={() => chartApi.current?.removeSelected?.()}
+          onClearDrawings={() => {
+            if (confirm('Delete all drawings?')) {
+              setDrawings([]);
+              setSelectedIds([]);
+            }
+          }}
+          onClearIndicators={() => setIndicators([])}
+        />
 
         <section className="chart-area">
           <div className="chart-info">
@@ -745,38 +981,73 @@ export default function Terminal() {
           </div>
 
           <div className="chartwrap">
+            {showFavBar && !replay && favTools.length > 0 && (
+              <div className="favbar" role="toolbar" aria-label="Favorite drawing tools">
+                {favTools.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={tool === id ? 'chosen' : ''}
+                    title={toolLabel(id)}
+                    aria-label={toolLabel(id)}
+                    onClick={() => {
+                      setTool((cur) => (cur === id ? 'cursor' : id));
+                      setSelectedIds([]);
+                    }}
+                  >
+                    <ToolIcon id={id} size={14} />
+                  </button>
+                ))}
+                <span className="favbar-sep" />
+                <button type="button" title="Undo (Ctrl+Z)" disabled={!drawingState.past.length} onClick={() => dispatchDraw({ type: 'undo' })}>
+                  <Undo2 size={14} />
+                </button>
+                <button type="button" title="Redo (Ctrl+Shift+Z)" disabled={!drawingState.future.length} onClick={() => dispatchDraw({ type: 'redo' })}>
+                  <Redo2 size={14} />
+                </button>
+              </div>
+            )}
+
             <MarketChart
-              {...{
-                bars: displayBars,
-                frame,
-                kind,
-                indicators,
-                drawings: visibleDrawings,
-                setDrawings,
-                tool,
-                setTool,
-                selected,
-                setSelected,
-                magnet,
-                grid,
-                theme,
-                onHover: setHover,
-                onReady,
-                resetKey,
-                showDrawings,
-                liveKey,
-                replayMode: !!replay,
-                livePrice: !replay && fresh ? quote?.price : null,
-                countdown: !replay && fresh ? candleCountdown(displayBars.at(-1), frame, now) : null,
-                riskBudget: (account * riskPct) / 100,
-                onOpenDrawing: () => {
-                  setTab('Draw');
-                  setPanel(true);
-                },
-                priceDigits: status.digits ?? 2,
-                stale: !replay && !fresh
+              bars={displayBars}
+              frame={frame}
+              kind={kind}
+              indicators={indicators}
+              drawings={drawings}
+              onCommitDrawings={setDrawings}
+              tool={tool}
+              onToolChange={setTool}
+              selectedIds={selectedIds}
+              onSelectionChange={setSelectedIds}
+              magnet={magnet}
+              stayInDrawingMode={stayInDrawingMode}
+              lockAllDrawings={lockAllDrawings}
+              grid={grid}
+              theme={theme}
+              zone={zone}
+              invertScale={invertScale}
+              logScale={logScale}
+              onHover={setHover}
+              onReady={onReady}
+              resetKey={resetKey}
+              showDrawings={showDrawings}
+              onShowDrawingsChange={setShowDrawings}
+              liveKey={liveKey}
+              replayMode={!!replay}
+              replayCutoff={replayCutoff}
+              livePrice={!replay && fresh ? quote?.price : null}
+              countdown={!replay && fresh ? candleCountdown(displayBars.at(-1), frame, now) : null}
+              riskBudget={(account * riskPct) / 100}
+              account={account}
+              onOpenDrawing={() => {
+                setTab('Draw');
+                setPanel(true);
               }}
+              onCreateAlert={openQuickAlert}
+              priceDigits={status.digits ?? 2}
+              stale={!replay && !fresh}
             />
+
             {!displayBars.length && (
               <div className="empty">
                 <div className="empty-icon">
@@ -796,25 +1067,14 @@ export default function Terminal() {
                 <button onClick={() => load(frame, 'initial')}>Retry local data</button>
               </div>
             )}
-            {tool !== 'cursor' && (
-              <div className="toolhint">
-                {activeTool} ·{' '}
-                {['long', 'short'].includes(tool)
-                  ? 'Click entry → stop distance (1:5)'
-                  : tool === 'box'
-                    ? 'Click two corners or drag to draw'
-                    : tool === 'channel'
-                      ? 'Click start → end → width'
-                      : ['horizontal', 'vertical', 'text'].includes(tool)
-                        ? 'Click to place'
-                        : 'Click start → end'}{' '}
-                · Esc to cancel
-              </div>
-            )}
+
+            {tool !== 'cursor' && hintText && <div className="toolhint">{hintText}</div>}
           </div>
+
           {replay && (
             <Replay bars={replay.bars} index={replay.index} {...{ playing, setPlaying, speed, setSpeed }} setIndex={setReplayIndex} onClose={stopReplay} />
           )}
+
           <div className="bottomline">
             <span>
               <Clock3 size={12} /> {dt(now / 1000, zone)} {zone}
@@ -830,7 +1090,7 @@ export default function Terminal() {
                     : 'awaiting next candle'}
             </span>
             <span className={fresh ? 'up' : 'muted'}>
-              {replay ? 'Replay · stored candles' : age === null ? 'No quote' : age < -5 ? 'Check broker time offset' : `Quote age ${Math.max(0, age)}s`}
+              {replay ? 'Replay · Space step' : age === null ? 'No quote' : age < -5 ? 'Check broker time offset' : `Quote age ${Math.max(0, age)}s`}
             </span>
           </div>
         </section>
@@ -970,15 +1230,20 @@ export default function Terminal() {
               {tab === 'Draw' && (
                 <>
                   <div className="sectionlabel">
-                    OBJECTS <span>{drawings.length}</span>
+                    OBJECTS <span>{visibleDrawings.length}</span>
                   </div>
-                  {drawings.length === 0 && <p className="sub">Choose a tool from the left toolbar to draw.</p>}
-                  {drawings.map((d) => (
-                    <div className={'object-row ' + (selected === d.id ? 'on' : '')} key={d.id}>
-                      <button className="object-name" onClick={() => setSelected(d.id)}>
-                        <i style={{ background: d.color }} />
-                        <span>{tools.find((t) => t[0] === d.type)?.[2] || d.type}</span>
-                        <small>{money(d.points[0]?.price)}</small>
+                  {visibleDrawings.length === 0 && <p className="sub">Choose a tool from the left toolbar or use Alt+T / Alt+H / L / S to draw.</p>}
+                  {visibleDrawings.map((d) => (
+                    <div className={'object-row ' + (selectedIds.includes(d.id) ? 'on' : '')} key={d.id}>
+                      <button
+                        className="object-name"
+                        onClick={(e) =>
+                          setSelectedIds((prev) => (e.ctrlKey || e.metaKey ? (prev.includes(d.id) ? prev.filter((x) => x !== d.id) : [...prev, d.id]) : [d.id]))
+                        }
+                      >
+                        <i style={{ background: d.style?.color || '#2962ff' }} />
+                        <span>{toolLabel(d.kind)}</span>
+                        <small>{money(d.points?.[0]?.price)}</small>
                       </button>
                       <button title={d.hidden ? 'Show' : 'Hide'} onClick={() => patchDrawing(d.id, { hidden: !d.hidden })}>
                         {d.hidden ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -988,43 +1253,113 @@ export default function Terminal() {
                       </button>
                     </div>
                   ))}
+
+                  {selectedIds.length > 1 && (
+                    <>
+                      <div className="sectionlabel">MULTI-SELECTED ({selectedIds.length})</div>
+                      <div className="twobuttons">
+                        <button
+                          onClick={() => {
+                            const s = new Set(selectedIds);
+                            setDrawings((old) => old.map((d) => (s.has(d.id) ? { ...d, locked: true } : d)));
+                          }}
+                        >
+                          <Lock size={14} /> Lock all
+                        </button>
+                        <button
+                          onClick={() => {
+                            const s = new Set(selectedIds);
+                            setDrawings((old) => old.filter((d) => !s.has(d.id) || d.locked));
+                            setSelectedIds([]);
+                          }}
+                        >
+                          <Trash2 size={14} /> Delete
+                        </button>
+                      </div>
+                    </>
+                  )}
+
                   {selectedDrawing && (
                     <>
-                      <div className="sectionlabel">EDIT {selectedDrawing.type.toUpperCase()}</div>
+                      <div className="sectionlabel">
+                        EDIT {toolLabel(selectedDrawing.kind).toUpperCase()}
+                        <span>
+                          <button title="Bring to front" onClick={() => chartApi.current?.bringToFront?.(selectedDrawing.id)}>
+                            <ArrowUp size={13} />
+                          </button>
+                          <button title="Send to back" onClick={() => chartApi.current?.sendToBack?.(selectedDrawing.id)}>
+                            <ArrowDown size={13} />
+                          </button>
+                        </span>
+                      </div>
                       <label className="check">
                         <input
                           type="checkbox"
-                          checked={selectedDrawing.frameOnly === frame}
-                          onChange={(e) => patchDrawing(selected, { frameOnly: e.target.checked ? frame : null })}
+                          checked={selectedFrameOnly === frame}
+                          onChange={(e) => patchDrawing(selectedDrawing.id, { visibility: e.target.checked ? frameOnlyToVisibility(frame) : undefined })}
                         />{' '}
                         Only show on {frame}
                       </label>
-                      {selectedDrawing.points.map((p, i) => (
+
+                      {selectedDrawing.points.slice(0, 4).map((p, i) => (
                         <label key={i}>
-                          {['long', 'short'].includes(selectedDrawing.type) ? ['Entry', 'Stop loss', 'Take profit'][i] : `Point ${i + 1} price`}
-                          <input type="number" step=".01" disabled={selectedDrawing.locked} value={p.price} onChange={(e) => updatePoint(i, 'price', e.target.value)} />
+                          {['long-position', 'short-position'].includes(selectedDrawing.kind) ? (i === 0 ? 'Entry' : 'End time') : `Point ${i + 1}`}
+                          {!(i === 1 && ['long-position', 'short-position'].includes(selectedDrawing.kind)) && (
+                            <input type="number" step=".01" disabled={selectedDrawing.locked} value={p.price} onChange={(e) => updatePoint(i, 'price', e.target.value)} />
+                          )}
                           <input
                             aria-label={`Point ${i + 1} UTC time`}
                             type="datetime-local"
                             disabled={selectedDrawing.locked}
-                            value={new Date(p.time * 1000).toISOString().slice(0, 16)}
+                            value={new Date(Number(p.time) * 1000).toISOString().slice(0, 16)}
                             onChange={(e) => updatePoint(i, 'time', Date.parse(e.target.value + 'Z') / 1000)}
                           />
                         </label>
                       ))}
-                      <DrawingStyle drawing={selectedDrawing} onChange={(patch) => patchDrawing(selected, patch)} />
-                      {['text', 'box'].includes(selectedDrawing.type) && (
+
+                      <DrawingStyle drawing={selectedDrawing} onChange={(stylePatch) => patchDrawing(selectedDrawing.id, { stylePatch })} />
+
+                      {typeof selectedDrawing.text === 'string' || ['text', 'note', 'callout', 'comment', 'price-note', 'pin', 'signpost'].includes(selectedDrawing.kind) ? (
                         <label>
-                          Note
+                          Note / Text
                           <input
                             disabled={selectedDrawing.locked}
-                            value={selectedDrawing.text}
-                            onChange={(e) => setDrawings((old) => old.map((d) => (d.id === selected ? { ...d, text: e.target.value } : d)))}
+                            value={selectedDrawing.text || ''}
+                            onChange={(e) => patchDrawing(selectedDrawing.id, { text: e.target.value.slice(0, 200) })}
                           />
                         </label>
-                      )}
-                      {['long', 'short'].includes(selectedDrawing.type) && (
+                      ) : null}
+
+                      {['long-position', 'short-position'].includes(selectedDrawing.kind) && (
                         <>
+                          <label>
+                            Stop distance (USD/oz)
+                            <input
+                              type="number"
+                              min=".01"
+                              step=".01"
+                              disabled={selectedDrawing.locked}
+                              value={selectedDrawing.style?.stopLevel ?? ''}
+                              onChange={(e) => {
+                                const n = Number(e.target.value);
+                                if (n > 0) patchDrawing(selectedDrawing.id, { stylePatch: { stopLevel: n } });
+                              }}
+                            />
+                          </label>
+                          <label>
+                            Target distance (USD/oz)
+                            <input
+                              type="number"
+                              min=".01"
+                              step=".01"
+                              disabled={selectedDrawing.locked}
+                              value={selectedDrawing.style?.profitLevel ?? ''}
+                              onChange={(e) => {
+                                const n = Number(e.target.value);
+                                if (n > 0) patchDrawing(selectedDrawing.id, { stylePatch: { profitLevel: n } });
+                              }}
+                            />
+                          </label>
                           <label>
                             Risk budget (USD)
                             <input
@@ -1032,10 +1367,14 @@ export default function Terminal() {
                               min=".01"
                               step=".01"
                               disabled={selectedDrawing.locked}
-                              value={selectedDrawing.riskBudget ?? (account * riskPct) / 100}
+                              value={selectedDrawing.style?.riskAmount ?? (account * riskPct) / 100}
                               onChange={(e) => {
                                 const n = Number(e.target.value);
-                                if (n > 0) patchDrawing(selected, { riskBudget: n });
+                                if (n > 0) {
+                                  patchDrawing(selectedDrawing.id, {
+                                    stylePatch: { riskDisplayMode: 'money', riskAmount: n, accountSize: account, lotSize: 1, qtyPrecision: '2' }
+                                  });
+                                }
                               }}
                             />
                           </label>
@@ -1063,12 +1402,13 @@ export default function Terminal() {
                           )}
                         </>
                       )}
+
                       <button
                         className="wide"
                         disabled={selectedDrawing.locked}
                         onClick={() => {
-                          setDrawings((old) => old.filter((d) => d.id !== selected));
-                          setSelected(null);
+                          setDrawings((old) => old.filter((d) => d.id !== selectedDrawing.id));
+                          setSelectedIds([]);
                         }}
                       >
                         <Trash2 size={15} /> Delete object
@@ -1091,7 +1431,7 @@ export default function Terminal() {
                   </label>
                   <label>
                     Price (USD)
-                    <input type="number" value={alertPrice} onChange={(e) => setAlertPrice(e.target.value)} />
+                    <input ref={alertInputRef} type="number" value={alertPrice} onChange={(e) => setAlertPrice(e.target.value)} />
                   </label>
                   <button
                     className="wide"
@@ -1204,6 +1544,38 @@ export default function Terminal() {
         </div>
       )}
 
+      {quickFrame !== null && (
+        <div className="modalback" onClick={() => setQuickFrame(null)}>
+          <form
+            className="modal quick-frame-modal"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const target = resolveQuickFrame(quickFrame);
+              if (target) setFrame(target);
+              setQuickFrame(null);
+            }}
+          >
+            <div className="modalhead">
+              <b>Change Timeframe</b>
+              <button type="button" onClick={() => setQuickFrame(null)}>
+                <X size={18} />
+              </button>
+            </div>
+            <input
+              autoFocus
+              aria-label="Timeframe interval"
+              placeholder="e.g. 5, 15, 1h, 4h, 1D, 1W, 30s"
+              value={quickFrame}
+              onChange={(e) => setQuickFrame(e.target.value)}
+            />
+            <p className="sub">
+              Matched: <b>{resolveQuickFrame(quickFrame) || '—'}</b> · Press Enter to apply
+            </p>
+          </form>
+        </div>
+      )}
+
       {modal && (
         <div className="modalback" onClick={() => setModal('')}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -1214,25 +1586,18 @@ export default function Terminal() {
               </button>
             </div>
             {modal === 'shortcuts' ? (
-              <div className="shortcut-list">
-                {[
-                  ['H', 'Horizontal line'],
-                  ['V', 'Vertical line'],
-                  ['T', 'Trend line'],
-                  ['B', 'Rectangle'],
-                  ['L / S', 'Long / short'],
-                  ['R', 'Measure'],
-                  ['C', 'Crosshair'],
-                  ['M', 'Magnet'],
-                  ['F', 'Fit chart'],
-                  ['G', 'Latest candle'],
-                  ['Ctrl+Z', 'Undo'],
-                  ['Ctrl+Shift+Z', 'Redo'],
-                  ['Esc', 'Cancel drawing']
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <span>{v}</span>
-                    <kbd>{k}</kbd>
+              <div className="shortcut-groups">
+                {SHORTCUT_GROUPS.map(([title, rows]) => (
+                  <div key={title} className="shortcut-group">
+                    <div className="sectionlabel">{title}</div>
+                    <div className="shortcut-list">
+                      {rows.map(([k, v]) => (
+                        <div key={k}>
+                          <span>{v}</span>
+                          <kbd>{k}</kbd>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1296,7 +1661,16 @@ export default function Terminal() {
                   <input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} /> Show grid
                 </label>
                 <label className="check">
-                  <input type="checkbox" checked={magnet} onChange={(e) => setMagnet(e.target.checked)} /> Magnet to OHLC
+                  <input type="checkbox" checked={magnet !== 'off'} onChange={(e) => setMagnet(e.target.checked ? 'weak' : 'off')} /> Magnet to OHLC ({magnet})
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={stayInDrawingMode} onChange={(e) => setStayInDrawingMode(e.target.checked)} /> Stay in drawing mode
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={showFavBar} onChange={(e) => setShowFavBar(e.target.checked)} /> Show favorite drawings toolbar
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={tvShortcutsOnly} onChange={(e) => setTvShortcutsOnly(e.target.checked)} /> Strict TradingView Alt-only tool shortcuts
                 </label>
                 <button
                   className="wide"

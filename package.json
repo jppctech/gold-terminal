@@ -14,10 +14,11 @@
     "backup": "node server/backup.mjs"
   },
   "dependencies": {
+    "lightweight-charts": "^5.0.9",
+    "lightweight-charts-drawing": "^0.11.2",
+    "lucide-react": "^0.468.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lightweight-charts": "^5.0.9",
-    "lucide-react": "^0.468.0"
+    "react-dom": "^19.2.0"
   }
 }
