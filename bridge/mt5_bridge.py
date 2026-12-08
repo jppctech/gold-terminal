@@ -55,9 +55,9 @@ FRAME_SECONDS = {
 OFFSET = int(os.environ.get('MT5_TIME_OFFSET_MINUTES', '0')) * 60
 BROKER_TZ_NAME = os.environ.get('MT5_BROKER_TZ', '').strip()
 BROKER_TZ = load_broker_tz(BROKER_TZ_NAME)
-QUICK_BARS = max(100, min(2000, int(os.environ.get('MT5_QUICK_BARS', '600'))))
+QUICK_BARS = max(100, min(5000, int(os.environ.get('MT5_QUICK_BARS', '2000'))))
 BATCH_BARS = max(200, min(10000, int(os.environ.get('MT5_HISTORY_BARS', '5000'))))
-MAX_HISTORY = max(0, int(os.environ.get('MT5_MAX_HISTORY_BARS', '100000')))
+MAX_HISTORY = max(0, int(os.environ.get('MT5_MAX_HISTORY_BARS', '250000')))
 POLL = max(.05, min(2, float(os.environ.get('MT5_POLL_MS', '100')) / 1000))
 TICK_HOURS = max(0, min(24, int(os.environ.get('MT5_TICK_HISTORY_HOURS', '2'))))
 TICK_CATCHUP_HOURS = max(TICK_HOURS, min(720, int(os.environ.get('MT5_TICK_BACKFILL_HOURS', '168'))))
@@ -149,9 +149,27 @@ def rates(symbol, frame, count):
 
 
 def rates_before(symbol, frame, before_utc, count):
-    data = mt5.copy_rates_from(symbol, getattr(mt5, 'TIMEFRAME_' + FRAMES[frame]), to_broker_dt(before_utc), count)
+    tf = getattr(mt5, 'TIMEFRAME_' + FRAMES[frame])
+    step = FRAME_SECONDS.get(frame, 60)
+    data = mt5.copy_rates_from(symbol, tf, to_broker_dt(before_utc), count)
     err = None if (data is not None and len(data)) else mt5.last_error()
     rows = [r for r in format_rates(data) if r['time'] < before_utc]
+    # Fallback 1: step back by one bar in case before_utc lands exactly on a session/bar boundary.
+    if not rows and before_utc > step:
+        data2 = mt5.copy_rates_from(symbol, tf, to_broker_dt(before_utc - step), count)
+        if data2 is not None and len(data2):
+            rows = [r for r in format_rates(data2) if r['time'] < before_utc]
+            if rows:
+                err = None
+    # Fallback 2: explicit range query stepping back across weekend/holiday closures.
+    if not rows:
+        lookback = max(count * step, 7 * 86400)
+        start_utc = max(0, before_utc - lookback)
+        data3 = mt5.copy_rates_range(symbol, tf, to_broker_dt(start_utc), to_broker_dt(max(0, before_utc - 1)))
+        if data3 is not None and len(data3):
+            rows = [r for r in format_rates(data3) if r['time'] < before_utc][-count:]
+            if rows:
+                err = None
     return rows, err
 
 
@@ -328,7 +346,9 @@ def run(role, cmd_queue):
                 elif ctype == 'backfill':
                     f = cmd.get('frame')
                     before = int(cmd.get('before') or 0)
-                    cnt = max(200, min(BATCH_BARS, int(cmd.get('count') or 2000)))
+                    cnt = max(200, min(BATCH_BARS, int(cmd.get('count') or 3000)))
+                    if cmd.get('force') and f:
+                        exhausted.discard(f)
                     if f == '30s' and before > 0 and '30s' not in exhausted:
                         jobs.insert(0, ('older_30s', before, cnt))
                     elif f in FRAMES and before > 0 and f not in exhausted:
@@ -377,9 +397,12 @@ def run(role, cmd_queue):
                             cov = coverage.setdefault(frame, {'frame': frame, 'n': 0, 'first': rows[0]['time'], 'last': rows[-1]['time']})
                             cov['first'] = min(int(cov.get('first') or rows[0]['time']), rows[0]['time'])
                             cov['n'] = int(cov.get('n') or 0) + len(rows)
-                        elif is_transient_error(err) and retry.get(('older', frame, before_utc), (0, 0))[1] < 3:
+                        elif retry.get(('older', frame, before_utc), (0, 0))[1] < 4:
+                            # MT5 downloads older broker history asynchronously even when last_error() is (1, 'Success').
+                            # Retry with short backoff so newly synced broker bars are picked up instead of locking exhausted.
                             tries = retry.get(('older', frame, before_utc), (0, 0))[1] + 1
-                            retry[('older', frame, before_utc)] = (time.monotonic() + 15 * tries, tries, count, 0)
+                            delay = (3, 6, 10, 15)[min(tries - 1, 3)] if not is_transient_error(err) else 15 * tries
+                            retry[('older', frame, before_utc)] = (time.monotonic() + delay, tries, count, 0)
                         else:
                             exhausted.add(frame)
                             emit('exhausted', frame=frame)
@@ -424,8 +447,16 @@ def run(role, cmd_queue):
                         rows, err = rates_before(symbol, frame, before_utc, count)
                         if rows:
                             emit('bars', frame=frame, rows=rows, bulk=True)
-                        elif is_transient_error(err) and tries < 3:
-                            retry[ready_key] = (time.monotonic() + 20 * (tries + 1), tries + 1, count, 0)
+                            cov = coverage.setdefault(frame, {'frame': frame, 'n': 0, 'first': rows[0]['time'], 'last': rows[-1]['time']})
+                            cov['first'] = min(int(cov.get('first') or rows[0]['time']), rows[0]['time'])
+                            cov['n'] = int(cov.get('n') or 0) + len(rows)
+                            # Resume deep queue if history continues further back.
+                            oldest = rows[0]['time']
+                            if oldest < before_utc and (MAX_HISTORY == 0 or cov['n'] < MAX_HISTORY):
+                                deep_queue.append((frame, oldest, cov['n']))
+                        elif tries < 4:
+                            delay = (3, 6, 10, 15)[min(tries, 3)] if not is_transient_error(err) else 20 * (tries + 1)
+                            retry[ready_key] = (time.monotonic() + delay, tries + 1, count, 0)
                         else:
                             exhausted.add(frame)
                             emit('exhausted', frame=frame)
@@ -445,9 +476,10 @@ def run(role, cmd_queue):
                         else:
                             exhausted.add(frame)
                             emit('exhausted', frame=frame)
-                    elif is_transient_error(err) and retry.get(('older', frame, cursor_utc), (0, 0))[1] < 3:
+                    elif retry.get(('older', frame, cursor_utc), (0, 0))[1] < 4:
                         tries = retry.get(('older', frame, cursor_utc), (0, 0))[1] + 1
-                        retry[('older', frame, cursor_utc)] = (time.monotonic() + 20 * tries, tries, step_count, 0)
+                        delay = (3, 6, 10, 15)[min(tries - 1, 3)] if not is_transient_error(err) else 20 * tries
+                        retry[('older', frame, cursor_utc)] = (time.monotonic() + delay, tries, step_count, 0)
                     else:
                         exhausted.add(frame)
                         emit('exhausted', frame=frame)

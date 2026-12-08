@@ -120,17 +120,7 @@ export function openMT5Store(db) {
     return r ? JSON.parse(r.raw) : null;
   }
 
-  function candles(frame, limit = 600, before = Math.floor(Date.now() / 1000) + 1) {
-    if (!FRAMES.includes(frame)) throw Error('Invalid timeframe');
-    limit = Math.max(1, Math.min(2000, Math.trunc(limit)));
-    const base = DERIVED[frame] || frame;
-    const isDerived = Boolean(DERIVED[frame]);
-    const isMonthlyDerived = MONTHLY_DERIVED.has(frame);
-    const mult = DERIVED_MULT[frame] || 1;
-    // Pad query window for derived frames so edge buckets can be trimmed without truncating complete bars.
-    const queryLimit = isDerived ? limit * mult + mult * 2 + (isMonthlyDerived ? 2 : 0) : limit;
-    const bound = isMonthlyDerived ? before + 86400 : before;
-    const rows = barsBeforeStmt.all(base, bound, queryLimit).reverse();
+  function formatBars(frame, rows, isDerived, isMonthlyDerived, before, limit, queryLimit) {
     if (!isDerived) {
       return rows.map((r) => ({
         ...r,
@@ -145,8 +135,6 @@ export function openMT5Store(db) {
     const offsetSeconds = offsetSecondsFromIdentity();
     const out = [];
     for (const r of rows) {
-      // Broker monthly bars at midnight broker time shift into the prior UTC month under positive offsets;
-      // restoring offset + 6h DST cushion preserves the true broker calendar month across quarters and years.
       const time = isMonthlyDerived
         ? bucket(offsetSeconds ? r.time + offsetSeconds + 21600 : r.time + 43200, frame)
         : bucket(r.time, frame);
@@ -173,11 +161,36 @@ export function openMT5Store(db) {
     }
 
     const filtered = isMonthlyDerived ? out.filter((b) => b.time < before) : out;
-    // If SQL hit queryLimit, older base bars exist; drop the oldest derived bucket in case LIMIT split it mid-bucket.
-    if (rows.length === queryLimit && filtered.length > 1) {
+    if (queryLimit && rows.length === queryLimit && filtered.length > 1) {
       filtered.shift();
     }
-    return filtered.slice(-limit);
+    return limit ? filtered.slice(-limit) : filtered;
+  }
+
+  function candles(frame, limit = 600, before = Math.floor(Date.now() / 1000) + 1) {
+    if (!FRAMES.includes(frame)) throw Error('Invalid timeframe');
+    limit = Math.max(1, Math.min(5000, Math.trunc(limit)));
+    const base = DERIVED[frame] || frame;
+    const isDerived = Boolean(DERIVED[frame]);
+    const isMonthlyDerived = MONTHLY_DERIVED.has(frame);
+    const mult = DERIVED_MULT[frame] || 1;
+    const queryLimit = isDerived ? limit * mult + mult * 2 + (isMonthlyDerived ? 2 : 0) : limit;
+    const bound = isMonthlyDerived ? before + 86400 : before;
+    const rows = barsBeforeStmt.all(base, bound, queryLimit).reverse();
+    return formatBars(frame, rows, isDerived, isMonthlyDerived, before, limit, queryLimit);
+  }
+
+  function allCandles(frame, max = 100000) {
+    if (!FRAMES.includes(frame)) throw Error('Invalid timeframe');
+    const cap = Math.max(1, Math.min(200000, Math.trunc(Number(max) || 100000)));
+    const base = DERIVED[frame] || frame;
+    const isDerived = Boolean(DERIVED[frame]);
+    const isMonthlyDerived = MONTHLY_DERIVED.has(frame);
+    const mult = DERIVED_MULT[frame] || 1;
+    const baseCap = Math.min(250000, isDerived ? cap * mult + mult * 2 : cap);
+    const before = Math.floor(Date.now() / 1000) + 86400;
+    const rows = barsBeforeStmt.all(base, before, baseCap).reverse();
+    return formatBars(frame, rows, isDerived, isMonthlyDerived, before, cap, 0);
   }
 
   function hasOlder(frame, before) {
@@ -197,5 +210,5 @@ export function openMT5Store(db) {
     return Number(pruneQuotesStmt.run(cutoff).changes || 0);
   }
 
-  return { bind, saveBars, ingest, latest, candles, hasOlder, coverage, identity, pruneQuotes };
+  return { bind, saveBars, ingest, latest, candles, allCandles, hasOlder, coverage, identity, pruneQuotes };
 }

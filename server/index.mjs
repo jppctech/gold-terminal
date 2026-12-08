@@ -139,14 +139,15 @@ const server = createServer(async (req, res) => {
 
       if (url.pathname === '/api/candles') {
         const f = url.searchParams.get('frame') || '5m';
-        const limit = Number(url.searchParams.get('limit') || 600);
+        const limit = Number(url.searchParams.get('limit') || 1500);
         const before = Number(url.searchParams.get('before') || Math.floor(Date.now() / 1000) + 1);
         const seek = url.searchParams.get('seek') === '1';
+        const force = url.searchParams.get('force') === '1';
         if (
           !FRAMES.includes(f) ||
           !Number.isInteger(limit) ||
           limit < 1 ||
-          limit > 2000 ||
+          limit > 5000 ||
           !Number.isInteger(before) ||
           before < 0 ||
           before > Math.floor(Date.now() / 1000) + 86400
@@ -158,15 +159,32 @@ const server = createServer(async (req, res) => {
         let backfilling = false;
         if (source === 'mt5') {
           hasMore = bars.length ? mt5.hasOlder(f, bars[0].time) : false;
-          if (seek && bars.length < limit && !feed.isExhausted?.(f)) {
+          if (seek && (bars.length < limit || force) && (force || !feed.isExhausted?.(f))) {
             const olderBefore = bars[0]?.time ?? before;
-            backfilling = !!feed.requestOlder?.(f, olderBefore, 2000);
+            backfilling = !!feed.requestOlder?.(f, olderBefore, Math.max(3000, limit), force);
             if (!feed.isExhausted?.(f)) hasMore = true;
           }
         } else {
           hasMore = bars.length ? store.candles(f, 1, bars[0].time, true).length > 0 : false;
         }
         return json(res, { frame: f, bars, quote: market.latest(), status: feed.state, hasMore, backfilling });
+      }
+
+      if (url.pathname === '/api/candles/all') {
+        const f = url.searchParams.get('frame') || '5m';
+        const max = Number(url.searchParams.get('max') || 100000);
+        if (!FRAMES.includes(f) || !Number.isInteger(max) || max < 1 || max > 200000) {
+          return json(res, { error: 'Invalid query' }, 400);
+        }
+        const bars = market.allCandles ? market.allCandles(f, max) : market.candles(f, Math.min(5000, max));
+        return json(res, {
+          frame: f,
+          bars,
+          total: bars.length,
+          truncated: bars.length >= max,
+          quote: market.latest(),
+          status: feed.state
+        });
       }
 
       if (url.pathname === '/api/status') {

@@ -189,15 +189,20 @@ export function startMT5(
     });
   }
 
-  function requestOlder(frame, before, count = 2000) {
+  function requestOlder(frame, before, count = 3000, force = false) {
     const base = DERIVED_BASE[frame] || frame;
-    if (stopped || !lanes.history.bound || exhausted.has(base)) return false;
+    if (stopped || !lanes.history.bound) return false;
+    if (force && exhausted.has(base)) {
+      exhausted.delete(base);
+      state.exhaustedFrames = [...exhausted];
+    }
+    if (exhausted.has(base)) return false;
     const key = `${base}:${Math.floor(before / 60)}`;
     const now = Date.now();
-    if (now - (recentBackfills.get(key) || 0) < 10000) return false;
+    if (!force && now - (recentBackfills.get(key) || 0) < 3500) return false;
     recentBackfills.set(key, now);
-    if (recentBackfills.size > 200) recentBackfills.clear();
-    sendHistory({ type: 'backfill', frame: base, before, count });
+    if (recentBackfills.size > 400) recentBackfills.clear();
+    sendHistory({ type: 'backfill', frame: base, before, count, ...(force ? { force: true } : {}) });
     return true;
   }
 

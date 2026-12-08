@@ -92,21 +92,55 @@ test('resolveQuickFrame maps TradingView interval shorthands and TOOL_GROUPS cov
   }
 });
 
-test('parseWorkspace preserves TradingView drawings and toolbar preferences', () => {
+import { readFileSync } from 'node:fs';
+import { OVERLAY_SPECS } from 'lightweight-charts-drawing';
+import { EMOJI_CATEGORIES, VECTOR_GLYPH_ICONS, toolHint } from '../lib/tv-drawings.mjs';
+
+test('parseWorkspace preserves TradingView drawings, Pine scripts, and toolbar preferences', () => {
   const raw = JSON.stringify({
     magnet: 'weak',
     stayInDrawingMode: true,
     lockAllDrawings: false,
     showFavBar: true,
+    showIndicators: false,
     tvShortcutsOnly: true,
     favTools: ['long-position', 'short-position', 'trend-line'],
+    pineScripts: [{ id: 'p1', name: 'Test Script', code: '//@version=5\nindicator("T")\nplot(close)', enabled: true, inputs: { len: 14 } }],
     drawings: [{ id: 'tv1', kind: 'horizontal-ray', points: [{ time: base, price: 2050 }], style: { color: '#2962ff', width: 2, lineStyle: 'solid' } }]
   });
   const parsed = parseWorkspace(raw);
   assert.equal(parsed.droppedDrawings, 0);
   assert.equal(parsed.data.magnet, 'weak');
   assert.equal(parsed.data.stayInDrawingMode, true);
+  assert.equal(parsed.data.showIndicators, false);
   assert.equal(parsed.data.tvShortcutsOnly, true);
   assert.deepEqual(parsed.data.favTools, ['long-position', 'short-position', 'trend-line']);
   assert.equal(parsed.data.drawings[0].kind, 'horizontal-ray');
+  assert.equal(parsed.data.pineScripts.length, 1);
+  assert.equal(parsed.data.pineScripts[0].name, 'Test Script');
 });
+
+test('TOOL_GROUPS covers all 86 lightweight-charts-drawing OVERLAY_SPECS tools and every tool has a dedicated SVG icon', () => {
+  const specIds = Object.keys(OVERLAY_SPECS);
+  assert.ok(specIds.length >= 86, `expected >= 86 OVERLAY_SPECS, got ${specIds.length}`);
+  const groupedIds = new Set(TOOL_GROUPS.flatMap((g) => g.items.map((i) => i.id)));
+  const missingFromGroups = specIds.filter((id) => !groupedIds.has(id));
+  assert.deepEqual(missingFromGroups, [], `Missing tools in TOOL_GROUPS: ${missingFromGroups.join(', ')}`);
+
+  // Every group must preserve both .sections and flattened .items
+  for (const g of TOOL_GROUPS) {
+    assert.ok(Array.isArray(g.items) && g.items.length > 0, g.id);
+    assert.ok(Array.isArray(g.sections) && g.sections.length > 0, g.id);
+  }
+
+  // Every tool must have an explicit icon definition in app/tv-icons.jsx
+  const iconSrc = readFileSync(new URL('../app/tv-icons.jsx', import.meta.url), 'utf8');
+  const missingIcons = specIds.filter((id) => !iconSrc.includes(`'${id}':`) && !iconSrc.includes(`"${id}":`) && !iconSrc.includes(` ${id}:`));
+  assert.deepEqual(missingIcons, [], `Missing SVG icons in tv-icons.jsx: ${missingIcons.join(', ')}`);
+
+  assert.ok(EMOJI_CATEGORIES.length >= 4);
+  assert.ok(VECTOR_GLYPH_ICONS.length >= 20);
+  assert.ok(toolHint('zoom-in').toLowerCase().includes('zoom'));
+  assert.ok(toolHint('font-icon').length > 0);
+});
+

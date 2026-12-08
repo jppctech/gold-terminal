@@ -143,7 +143,7 @@ export function openStore(dir = process.env.DATA_DIR || './data') {
 
   function candles(f, limit = 600, before = Math.floor(Date.now() / 1000) + 1, seek = false) {
     if (!FRAMES.includes(f)) throw Error('Invalid timeframe');
-    limit = Math.max(1, Math.min(2000, Math.trunc(limit)));
+    limit = Math.max(1, Math.min(5000, Math.trunc(limit)));
     if (!seek) return readWindow(f, limit, before).bars;
 
     // Seek backwards across market closures/gaps to gather up to `limit` real bars without inventing empty ones.
@@ -165,6 +165,23 @@ export function openStore(dir = process.env.DATA_DIR || './data') {
       cursor = start;
     }
     return collected.slice(-limit);
+  }
+
+  function allCandles(f, max = 50000) {
+    if (!FRAMES.includes(f)) throw Error('Invalid timeframe');
+    const cap = Math.max(1, Math.min(100000, Math.trunc(Number(max) || 50000)));
+    const collected = [];
+    let cursor = Math.floor(Date.now() / 1000) + 1;
+    for (let i = 0; i < 40 && collected.length < cap; i++) {
+      const chunk = candles(f, Math.min(5000, cap - collected.length), cursor, true);
+      if (!chunk.length) break;
+      const earliest = collected[0]?.time ?? Infinity;
+      const earlier = chunk.filter((b) => b.time < earliest);
+      if (!earlier.length) break;
+      collected.unshift(...earlier);
+      cursor = earlier[0].time;
+    }
+    return collected.slice(-cap);
   }
 
   function reserve(endpoint, now = Date.now()) {
@@ -215,5 +232,5 @@ export function openStore(dir = process.env.DATA_DIR || './data') {
     };
   }
 
-  return { db, ingest, latest, saveOfficial, candles, reserve, meta, workspace, checkpoint, stats };
+  return { db, ingest, latest, saveOfficial, candles, allCandles, reserve, meta, workspace, checkpoint, stats };
 }

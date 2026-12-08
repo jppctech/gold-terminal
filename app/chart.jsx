@@ -3,38 +3,214 @@ import { useEffect, useRef, useState } from 'react';
 import DrawingStyle from './drawing-style';
 import { TvIcon } from './tv-icons';
 import {
-  AreaSeries, BarSeries, CandlestickSeries, createChart, CrosshairMode,
-  HistogramSeries, LineSeries, PriceScaleMode
+  AreaSeries, BarSeries, BaselineSeries, CandlestickSeries, createChart, createSeriesMarkers, CrosshairMode,
+  HistogramSeries, LineSeries, LineType, PriceScaleMode
 } from 'lightweight-charts';
-import { DrawingManager, makeCoords } from 'lightweight-charts-drawing';
+import {
+  cacheImage, decodeImage, DrawingManager, IMAGE_MAX_BYTES, makeCoords, setImageReader
+} from 'lightweight-charts-drawing';
 import { seriesChange } from '../lib/workspace.mjs';
-import { heikin, indicator } from '../lib/indicators.mjs';
+import { indicator } from '../lib/indicators.mjs';
+import { transformBarsForKind } from '../lib/chart-styles.mjs';
+import {
+  createHighLowSeries, createHlcAreaSeries, createKagiSeries, createPointAndFigureSeries,
+  createSessionVolumeProfileSeries, createTpoSeries, createVolumeCandlesSeries, createVolumeFootprintSeries
+} from './chart-custom-series';
 import { frameToInterval, tvDrawingVisible } from '../lib/tv-drawings.mjs';
 
-const TYPE = {
-  Candles: CandlestickSeries,
-  Bars: BarSeries,
-  Line: LineSeries,
-  Area: AreaSeries,
-  'Heikin Ashi': CandlestickSeries
+const CUSTOM_SERIES_FACTORIES = {
+  'Volume candles': createVolumeCandlesSeries,
+  'HLC area': createHlcAreaSeries,
+  'High-low': createHighLowSeries,
+  'Volume footprint': createVolumeFootprintSeries,
+  'Time price opportunity': createTpoSeries,
+  'Session volume profile': createSessionVolumeProfileSeries,
+  Kagi: createKagiSeries,
+  'Point & figure': createPointAndFigureSeries
 };
+
 const green = '#089981';
 const red = '#f23645';
 
+function createMainSeriesForKind(c, kind, theme) {
+  const customFactory = CUSTOM_SERIES_FACTORIES[kind];
+  if (customFactory) {
+    return c.addCustomSeries(
+      customFactory(),
+      {
+        upColor: green,
+        downColor: red,
+        textColor: theme === 'light' ? '#434651' : '#b2b5be',
+        lastValueVisible: false,
+        priceLineVisible: false
+      },
+      0
+    );
+  }
+
+  switch (kind) {
+    case 'Bars':
+    case 'Range':
+      return c.addSeries(BarSeries, { upColor: green, downColor: red, lastValueVisible: false, priceLineVisible: false }, 0);
+    case 'Hollow candles':
+      return c.addSeries(
+        CandlestickSeries,
+        {
+          upColor: 'transparent',
+          downColor: red,
+          borderVisible: true,
+          borderUpColor: green,
+          borderDownColor: red,
+          wickUpColor: green,
+          wickDownColor: red,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Line':
+      return c.addSeries(LineSeries, { color: '#2962ff', lineWidth: 2, lastValueVisible: false, priceLineVisible: false }, 0);
+    case 'Line with markers':
+      return c.addSeries(
+        LineSeries,
+        {
+          color: '#2962ff',
+          lineWidth: 2,
+          pointMarkersVisible: true,
+          pointMarkersRadius: 3,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Step line':
+      return c.addSeries(
+        LineSeries,
+        {
+          color: '#2962ff',
+          lineWidth: 2,
+          lineType: LineType.WithSteps,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Area':
+      return c.addSeries(
+        AreaSeries,
+        {
+          lineColor: '#2962ff',
+          topColor: 'rgba(41, 98, 255, 0.28)',
+          bottomColor: 'rgba(41, 98, 255, 0.02)',
+          lineWidth: 2,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Baseline':
+      return c.addSeries(
+        BaselineSeries,
+        {
+          baseValue: { type: 'price', price: 0 },
+          topLineColor: green,
+          topFillColor1: 'rgba(8, 153, 129, 0.28)',
+          topFillColor2: 'rgba(8, 153, 129, 0.02)',
+          bottomLineColor: red,
+          bottomFillColor1: 'rgba(242, 54, 69, 0.02)',
+          bottomFillColor2: 'rgba(242, 54, 69, 0.28)',
+          lineWidth: 2,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Columns':
+      return c.addSeries(
+        HistogramSeries,
+        {
+          color: green,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Renko':
+    case 'Line break':
+      return c.addSeries(
+        CandlestickSeries,
+        {
+          upColor: green,
+          downColor: red,
+          borderVisible: true,
+          borderUpColor: green,
+          borderDownColor: red,
+          wickVisible: false,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+    case 'Heikin Ashi':
+    case 'Candles':
+    default:
+      return c.addSeries(
+        CandlestickSeries,
+        {
+          upColor: green,
+          downColor: red,
+          borderVisible: false,
+          wickUpColor: green,
+          wickDownColor: red,
+          lastValueVisible: false,
+          priceLineVisible: false
+        },
+        0
+      );
+  }
+}
+
+const IMG_STORAGE_PREFIX = 'aurum.img.v1:';
+let imageReaderInstalled = false;
+
+function ensureImageReader() {
+  if (imageReaderInstalled || typeof window === 'undefined') return;
+  imageReaderInstalled = true;
+  setImageReader(async (name) => {
+    const dataUrl = localStorage.getItem(IMG_STORAGE_PREFIX + name);
+    if (!dataUrl) throw new Error('Image not found in local cache');
+    const res = await fetch(dataUrl);
+    return await res.blob();
+  });
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function MarketChart({
-  bars, frame, kind, indicators, drawings, onCommitDrawings, tool, onToolChange,
+  bars, frame, kind, indicators, showIndicators = true, pineOutputs = [],
+  drawings, onCommitDrawings, tool, onToolChange, activeGlyph = null,
   selectedIds, onSelectionChange, magnet, stayInDrawingMode, lockAllDrawings,
   grid, theme, zone = 'UTC', invertScale = false, logScale = false,
   onHover, onReady, resetKey, showDrawings, onShowDrawingsChange, liveKey,
   replayMode, replayCutoff = null, livePrice, countdown, priceDigits = 2,
-  stale = false, riskBudget = 10, account = 1000, onOpenDrawing, onCreateAlert
+  stale = false, riskBudget = 10, account = 1000, onOpenDrawing, onCreateAlert,
+  onReachLeftEdge, onZoomChange, onOpenTester
 }) {
   const host = useRef(null);
   const chart = useRef(null);
   const main = useRef(null);
+  const markersApiRef = useRef(null);
   const dmRef = useRef(null);
   const coordsRef = useRef(null);
   const series = useRef(new Map());
+  const hlinesRef = useRef([]);
   const latest = useRef({});
   const previous = useRef([]);
   const lastFrame = useRef(null);
@@ -42,16 +218,21 @@ export default function MarketChart({
   const suppressRef = useRef(false);
   const lastSyncedJson = useRef('[]');
   const scheduleRef = useRef(() => {});
+  const leftEdgeCooldown = useRef(0);
 
   const [render, setRender] = useState(0);
   const [editingText, setEditingText] = useState(null);
+  const [editingCell, setEditingCell] = useState(null);
   const [ruler, setRuler] = useState(null);
+  const [zoomBox, setZoomBox] = useState(null);
   const rulerStartRef = useRef(null);
+  const zoomStartRef = useRef(null);
 
   latest.current = {
-    bars, frame, zone, onHover, tool, onToolChange, onSelectionChange,
+    bars, frame, zone, onHover, tool, onToolChange, activeGlyph, onSelectionChange,
     onShowDrawingsChange, onCommitDrawings, drawings, replayMode, replayCutoff,
-    lockAllDrawings, magnet, stayInDrawingMode, riskBudget, account, showDrawings
+    lockAllDrawings, magnet, stayInDrawingMode, riskBudget, account, showDrawings,
+    onReachLeftEdge, onZoomChange
   };
 
   useEffect(() => {
@@ -60,6 +241,7 @@ export default function MarketChart({
 
   // Mount chart instance and lifecycle listeners.
   useEffect(() => {
+    ensureImageReader();
     const c = createChart(host.current, {
       autoSize: true,
       layout: {
@@ -104,9 +286,34 @@ export default function MarketChart({
       });
     };
     scheduleRef.current = schedule;
-    c.timeScale().subscribeVisibleLogicalRangeChange(schedule);
+
+    const onRangeChange = (range) => {
+      schedule();
+      if (
+        range &&
+        range.from < 80 &&
+        latest.current.bars.length > 0 &&
+        !latest.current.replayMode &&
+        typeof latest.current.onReachLeftEdge === 'function'
+      ) {
+        const nowMs = Date.now();
+        if (nowMs - leftEdgeCooldown.current > 1200) {
+          leftEdgeCooldown.current = nowMs;
+          latest.current.onReachLeftEdge();
+        }
+      }
+    };
+    c.timeScale().subscribeVisibleLogicalRangeChange(onRangeChange);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
     if (ro && host.current) ro.observe(host.current);
+
+    const commitManagerNow = () => {
+      const dm = dmRef.current;
+      if (!dm) return;
+      const next = JSON.parse(dm.exportJSON());
+      lastSyncedJson.current = JSON.stringify(next);
+      latest.current.onCommitDrawings(next);
+    };
 
     onReady({
       screenshot: () => c.takeScreenshot(),
@@ -117,25 +324,19 @@ export default function MarketChart({
         const dm = dmRef.current;
         if (!dm) return;
         dm.update(d);
-        const next = JSON.parse(dm.exportJSON());
-        lastSyncedJson.current = JSON.stringify(next);
-        latest.current.onCommitDrawings(next);
+        commitManagerNow();
       },
       bringToFront: (id) => {
         const dm = dmRef.current;
         if (!dm) return;
         dm.bringToFront(id);
-        const next = JSON.parse(dm.exportJSON());
-        lastSyncedJson.current = JSON.stringify(next);
-        latest.current.onCommitDrawings(next);
+        commitManagerNow();
       },
       sendToBack: (id) => {
         const dm = dmRef.current;
         if (!dm) return;
         dm.sendToBack(id);
-        const next = JSON.parse(dm.exportJSON());
-        lastSyncedJson.current = JSON.stringify(next);
-        latest.current.onCommitDrawings(next);
+        commitManagerNow();
       },
       removeSelected: () => {
         const dm = dmRef.current;
@@ -145,13 +346,63 @@ export default function MarketChart({
           const item = dm.get(id);
           if (item && !item.locked) dm.remove(id);
         }
+      },
+      zoomOut: () => {
+        const cur = c.timeScale().getVisibleLogicalRange();
+        const total = latest.current.bars.length;
+        if (!cur || !total) {
+          c.timeScale().fitContent();
+          latest.current.onZoomChange?.(false);
+          return;
+        }
+        const span = Math.max(20, cur.to - cur.from);
+        const center = (cur.from + cur.to) / 2;
+        const nextSpan = Math.min(Math.max(total + 16, 120), span * 1.8);
+        c.timeScale().setVisibleLogicalRange({
+          from: Math.max(-5, center - nextSpan / 2),
+          to: Math.min(total + 12, center + nextSpan / 2)
+        });
+        if (nextSpan >= total * 0.9) latest.current.onZoomChange?.(false);
+      },
+      scrollToTime: (targetTime) => {
+        const list = latest.current.bars;
+        if (!list.length || !Number.isFinite(targetTime)) return;
+        let idx = list.findIndex((b) => b.time >= targetTime);
+        if (idx < 0) idx = list.length - 1;
+        const half = 45;
+        c.timeScale().setVisibleLogicalRange({
+          from: Math.max(0, idx - half),
+          to: Math.min(list.length + 8, idx + half)
+        });
+      },
+      addImageFile: async (file) => {
+        const dm = dmRef.current;
+        if (!dm || !file) return false;
+        if (file.size > IMAGE_MAX_BYTES) {
+          throw new Error(`Image exceeds ${(IMAGE_MAX_BYTES / 1e6).toFixed(1)} MB limit.`);
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        const decoded = await decodeImage(dataUrl);
+        const ext = (file.name.split('.').pop() || 'png').replace(/[^a-z0-9]/gi, '').slice(0, 6) || 'png';
+        const name = `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        try {
+          localStorage.setItem(IMG_STORAGE_PREFIX + name, dataUrl);
+        } catch {
+          // Best-effort persistence across reloads; in-memory cache still works for this session.
+        }
+        cacheImage(name, decoded);
+        dm.addImage({ name, width: decoded.width, height: decoded.height });
+        commitManagerNow();
+        return true;
       }
     });
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
-      c.timeScale().unsubscribeVisibleLogicalRangeChange(schedule);
+      c.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);
+      markersApiRef.current?.detach?.();
+      markersApiRef.current = null;
       dmRef.current?.destroy();
       dmRef.current = null;
       c.remove();
@@ -159,6 +410,7 @@ export default function MarketChart({
       main.current = null;
       series.current.clear();
       series.current.signature = undefined;
+      hlinesRef.current = [];
     };
   }, [onReady]);
 
@@ -189,24 +441,15 @@ export default function MarketChart({
   useEffect(() => {
     const c = chart.current;
     if (!c) return;
+    markersApiRef.current?.detach?.();
+    markersApiRef.current = null;
     dmRef.current?.destroy();
     dmRef.current = null;
     if (main.current) c.removeSeries(main.current);
     previous.current = [];
-    const s = c.addSeries(
-      TYPE[kind],
-      {
-        ...(kind === 'Line'
-          ? { color: green, lineWidth: 2 }
-          : kind === 'Area'
-            ? { lineColor: green, topColor: '#27b99a55', bottomColor: '#27b99a05', lineWidth: 2 }
-            : { upColor: green, downColor: red, borderVisible: false, wickUpColor: green, wickDownColor: red }),
-        lastValueVisible: false,
-        priceLineVisible: false
-      },
-      0
-    );
+    const s = createMainSeriesForKind(c, kind, theme);
     main.current = s;
+    markersApiRef.current = createSeriesMarkers(s, []);
     coordsRef.current = makeCoords(c, s, () => latest.current.bars);
 
     const dm = new DrawingManager(c, s, {
@@ -259,7 +502,15 @@ export default function MarketChart({
       }),
       dm.on('textEdit', (d, pt) => {
         if (!d.locked && !latest.current.replayMode) {
+          setEditingCell(null);
           setEditingText({ id: d.id, text: d.text || '', x: pt.x, y: pt.y });
+        }
+      }),
+      dm.on('tableEdit', (d, cell, rect) => {
+        if (!d.locked && !latest.current.replayMode && Array.isArray(cell)) {
+          setEditingText(null);
+          const curVal = d.style?.tableCells?.[cell[0]]?.[cell[1]] ?? '';
+          setEditingCell({ id: d.id, cell, rect, text: String(curVal) });
         }
       }),
       dm.on('add', (d) => {
@@ -301,8 +552,11 @@ export default function MarketChart({
       dm.importJSON(activeList);
       lastSyncedJson.current = dm.exportJSON();
       dm.setDrawingsVisible(latest.current.showDrawings);
-      if (latest.current.tool && latest.current.tool !== 'cursor' && !latest.current.replayMode) {
-        dm.setTool(latest.current.tool);
+      if (latest.current.tool && latest.current.tool !== 'cursor' && latest.current.tool !== 'zoom-in' && !latest.current.replayMode) {
+        dm.setTool(
+          latest.current.tool,
+          latest.current.tool === 'font-icon' && latest.current.activeGlyph ? { glyph: latest.current.activeGlyph } : undefined
+        );
       }
     } finally {
       suppressRef.current = false;
@@ -311,6 +565,8 @@ export default function MarketChart({
     scheduleRef.current();
     return () => {
       for (const off of offs) off();
+      markersApiRef.current?.detach?.();
+      markersApiRef.current = null;
       dm.destroy();
       if (dmRef.current === dm) dmRef.current = null;
     };
@@ -323,29 +579,30 @@ export default function MarketChart({
     dm.setMagnet(magnet || 'off');
     dm.setStayInDrawingMode(!!stayInDrawingMode);
     dm.setInterval(frameToInterval(frame));
-    dm.setInteractive(!replayMode && !lockAllDrawings);
+    dm.setInteractive(!replayMode && !lockAllDrawings && tool !== 'zoom-in');
     suppressRef.current = true;
     try {
       if (dm.drawingsVisible() !== showDrawings) dm.setDrawingsVisible(showDrawings);
     } finally {
       suppressRef.current = false;
     }
-  }, [magnet, stayInDrawingMode, frame, replayMode, lockAllDrawings, showDrawings]);
+  }, [magnet, stayInDrawingMode, frame, replayMode, lockAllDrawings, showDrawings, tool]);
 
-  // Sync armed tool from React toolbar/shortcuts -> DrawingManager.
+  // Sync armed tool & active glyph from React toolbar/shortcuts -> DrawingManager.
   useEffect(() => {
     const dm = dmRef.current;
     if (!dm) return;
-    const desired = !replayMode && tool && tool !== 'cursor' ? tool : null;
-    if (dm.tool() !== desired) {
+    const desired = !replayMode && tool && tool !== 'cursor' && tool !== 'zoom-in' ? tool : null;
+    const needsGlyphUpdate = desired === 'font-icon' && activeGlyph;
+    if (dm.tool() !== desired || needsGlyphUpdate) {
       suppressRef.current = true;
       try {
-        dm.setTool(desired);
+        dm.setTool(desired, needsGlyphUpdate ? { glyph: activeGlyph } : undefined);
       } finally {
         suppressRef.current = false;
       }
     }
-  }, [tool, replayMode]);
+  }, [tool, activeGlyph, replayMode]);
 
   // Sync external drawing state (mount hydration, undo/redo, sidebar edits, replay cutoff) -> DrawingManager.
   useEffect(() => {
@@ -382,25 +639,27 @@ export default function MarketChart({
     }
   }, [selectedIds, replayMode]);
 
-  // Update candle series data.
+  // Update candle/bar series data across all 21 chart styles.
   const lastFit = useRef('');
   useEffect(() => {
     const c = chart.current;
     const s = main.current;
     if (!c || !s) return;
-    const b = kind === 'Heikin Ashi' ? heikin(bars) : bars;
-    const data =
-      kind === 'Line' || kind === 'Area'
-        ? b.map((x) => ({ time: x.time, value: x.close }))
-        : b.map(({ time, open, high, low, close }) => ({ time, open, high, low, close }));
+    const data = transformBarsForKind(kind, bars);
+    if (kind === 'Baseline' && data.length) {
+      const midPrice = (data[0].value + data.at(-1).value) / 2;
+      s.applyOptions({ baseValue: { type: 'price', price: midPrice } });
+    }
     const old = previous.current;
     const ts = c.timeScale();
     const range = ts.getVisibleLogicalRange();
-    const fit = frame + ':' + resetKey;
+    const nonTimeKind = ['Renko', 'Line break', 'Kagi', 'Point & figure', 'Range'].includes(kind);
+    const fit = frame + ':' + resetKey + ':' + (nonTimeKind ? kind : 'time');
     const changedFrame = lastFrame.current !== frame;
     const following = range && range.to >= old.length - 2;
     const sameFrame = !changedFrame && old.length;
-    const tail = sameFrame && seriesChange(old, data) === 'tail';
+    const isComplex = Boolean(CUSTOM_SERIES_FACTORIES[kind]) || ['Hollow candles', 'Columns', 'Renko', 'Line break', 'Range'].includes(kind);
+    const tail = !isComplex && sameFrame && seriesChange(old, data) === 'tail';
     if (tail) {
       for (const item of data.slice(old.length - 1)) s.update(item);
     } else {
@@ -417,7 +676,7 @@ export default function MarketChart({
       }
     }
     if (data.length && lastFit.current !== fit) {
-      if (!changedFrame && lastFit.current && !replayMode) ts.fitContent();
+      if (nonTimeKind || (!changedFrame && lastFit.current && !replayMode)) ts.fitContent();
       else ts.setVisibleLogicalRange({ from: Math.max(0, data.length - 120), to: data.length + 8 });
       lastFit.current = fit;
     } else if (replayMode && data.length && following && data.length > old.length) {
@@ -433,59 +692,226 @@ export default function MarketChart({
     if (liveKey) chart.current?.timeScale().scrollToRealTime();
   }, [liveKey]);
 
-  // Update indicator series.
+  // Update built-in indicators + Pine Script plots, hlines, and series markers.
   useEffect(() => {
     const c = chart.current;
     if (!c) return;
     const desired = new Map();
+    const hlinesToAttach = [];
     let pane = 0;
-    for (const i of indicators) {
-      const items = indicator(i.id, bars, i.period);
-      if (items.some((x) => x.pane)) pane++;
-      for (const v of items) {
-        desired.set(i.id + ':' + v.name, { ...v, paneIndex: v.pane ? pane : 0 });
+
+    if (showIndicators) {
+      for (const i of indicators) {
+        const items = indicator(i.id, bars, i.period);
+        if (items.some((x) => x.pane)) pane++;
+        for (const v of items) {
+          desired.set('ind:' + i.id + ':' + v.name, { ...v, lineWidth: 1, paneIndex: v.pane ? pane : 0 });
+        }
+      }
+
+      for (const pOut of pineOutputs) {
+        if (!pOut || !pOut.plots) continue;
+        const hasPanePlots = pOut.plots.some((pl) => pl.pane);
+        if (hasPanePlots) pane++;
+        const scriptPane = hasPanePlots ? pane : 0;
+        let firstPaneKey = null;
+
+        for (const pl of pOut.plots) {
+          if (!pl.data?.length) continue;
+          const key = `pine:${pOut.scriptId}:${pl.id}`;
+          const pIdx = pl.pane ? scriptPane : 0;
+          if (pl.pane && !firstPaneKey) firstPaneKey = key;
+          desired.set(key, {
+            name: pl.title || 'Pine',
+            color: pl.color || '#2962ff',
+            hist: Boolean(pl.hist),
+            lineWidth: Math.max(1, Math.min(4, Number(pl.lineWidth) || 2)),
+            data: pl.data,
+            paneIndex: pIdx
+          });
+        }
+
+        if (Array.isArray(pOut.hlines)) {
+          for (const hl of pOut.hlines) {
+            if (!Number.isFinite(hl.price)) continue;
+            hlinesToAttach.push({
+              targetKey: hasPanePlots ? firstPaneKey : '__main__',
+              price: hl.price,
+              color: hl.color || '#787b86',
+              title: hl.title || ''
+            });
+          }
+        }
       }
     }
-    const signature = [...desired].map(([k, v]) => k + ':' + v.paneIndex).join('|');
+
+    const signature = [...desired]
+      .map(([k, v]) => `${k}:${v.paneIndex}:${v.hist ? 1 : 0}:${v.color}:${v.lineWidth}`)
+      .join('|');
+
     if (series.current.signature !== signature) {
-      for (const s of [...series.current.values()].reverse()) c.removeSeries(s);
+      // Remove existing hlines first
+      for (const { target, line } of hlinesRef.current) {
+        try {
+          target.removePriceLine(line);
+        } catch {}
+      }
+      hlinesRef.current = [];
+      for (const s of [...series.current.values()].reverse()) {
+        try {
+          c.removeSeries(s);
+        } catch {}
+      }
       series.current.clear();
       for (const [key, v] of desired) {
         const s = c.addSeries(
           v.hist ? HistogramSeries : LineSeries,
-          { color: v.color, title: v.name, priceLineVisible: false, lastValueVisible: false, ...(!v.hist ? { lineWidth: 1 } : {}) },
+          {
+            color: v.color,
+            title: v.name,
+            priceLineVisible: false,
+            lastValueVisible: false,
+            ...(!v.hist ? { lineWidth: v.lineWidth || 1 } : {})
+          },
           v.paneIndex
         );
         series.current.set(key, s);
       }
       series.current.signature = signature;
     }
-    for (const [k, v] of desired) series.current.get(k)?.setData(v.data);
-    scheduleRef.current();
-  }, [bars, indicators]);
 
-  // Clear inline text editor & ruler on Escape / frame change.
+    for (const [k, v] of desired) {
+      series.current.get(k)?.setData(v.data);
+    }
+
+    // Re-attach hlines cleanly
+    for (const { target, line } of hlinesRef.current) {
+      try {
+        target.removePriceLine(line);
+      } catch {}
+    }
+    hlinesRef.current = [];
+    for (const hl of hlinesToAttach) {
+      const target = hl.targetKey === '__main__' ? main.current : series.current.get(hl.targetKey);
+      if (!target) continue;
+      try {
+        const line = target.createPriceLine({
+          price: hl.price,
+          color: hl.color,
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: true,
+          title: hl.title
+        });
+        hlinesRef.current.push({ target, line });
+      } catch {}
+    }
+
+    // Merge and sort Pine markers onto main series (skip unmatched bar timestamps on non-time derived charts)
+    if (markersApiRef.current) {
+      const nonTimeKind = ['Renko', 'Line break', 'Kagi', 'Point & figure', 'Range'].includes(kind);
+      if (!showIndicators || !bars.length || nonTimeKind) {
+        markersApiRef.current.setMarkers([]);
+      } else {
+        const mergedMarkers = [];
+        for (const pOut of pineOutputs) {
+          if (Array.isArray(pOut?.markers)) {
+            for (const m of pOut.markers) {
+              if (Number.isFinite(m.time)) mergedMarkers.push(m);
+            }
+          }
+        }
+        mergedMarkers.sort((a, b) => a.time - b.time);
+        markersApiRef.current.setMarkers(mergedMarkers);
+      }
+    }
+
+    scheduleRef.current();
+  }, [bars, indicators, showIndicators, pineOutputs, kind]);
+
+  // Clear inline editors, ruler, and zoom drag on Escape / frame / tool change.
   useEffect(() => {
     setEditingText(null);
+    setEditingCell(null);
     rulerStartRef.current = null;
     setRuler(null);
+    zoomStartRef.current = null;
+    setZoomBox(null);
   }, [frame, tool]);
 
   useEffect(() => {
     const fn = (e) => {
-      if (e.key === 'Escape' && (editingText || rulerStartRef.current || ruler)) {
+      if (e.key === 'Escape' && (editingText || editingCell || rulerStartRef.current || ruler || zoomStartRef.current || zoomBox)) {
         setEditingText(null);
+        if (editingCell) {
+          dmRef.current?.endTableEdit?.();
+          setEditingCell(null);
+        }
         rulerStartRef.current = null;
         setRuler(null);
+        zoomStartRef.current = null;
+        setZoomBox(null);
       }
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);
-  }, [editingText, ruler]);
+  }, [editingText, editingCell, ruler, zoomBox]);
 
-  // TradingView Shift+Click quick measure ruler in cursor mode.
+  // Interactive Zoom In drag-box & TradingView Shift+Click quick measure ruler.
   function handleHostPointerDownCapture(e) {
-    if (replayMode || tool !== 'cursor' || e.button !== 0) return;
+    if (e.button !== 0 || !host.current || !chart.current || !main.current) return;
+
+    if (tool === 'zoom-in') {
+      e.stopPropagation();
+      e.preventDefault();
+      const rect = host.current.getBoundingClientRect();
+      const startX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const startY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      zoomStartRef.current = { x: startX, y: startY };
+      setZoomBox({ left: startX, top: startY, w: 1, h: 1 });
+
+      const onMove = (ev) => {
+        if (!zoomStartRef.current || !host.current) return;
+        const r = host.current.getBoundingClientRect();
+        const curX = Math.max(0, Math.min(r.width, ev.clientX - r.left));
+        const curY = Math.max(0, Math.min(r.height, ev.clientY - r.top));
+        setZoomBox({
+          left: Math.min(zoomStartRef.current.x, curX),
+          top: Math.min(zoomStartRef.current.y, curY),
+          w: Math.max(1, Math.abs(curX - zoomStartRef.current.x)),
+          h: Math.max(1, Math.abs(curY - zoomStartRef.current.y))
+        });
+      };
+
+      const onUp = (ev) => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        const start = zoomStartRef.current;
+        zoomStartRef.current = null;
+        setZoomBox(null);
+        if (!start || !host.current || !chart.current) return;
+        const r = host.current.getBoundingClientRect();
+        const endX = Math.max(0, Math.min(r.width, ev.clientX - r.left));
+        if (Math.abs(endX - start.x) >= 12) {
+          const ts = chart.current.timeScale();
+          const l1 = ts.coordinateToLogical(Math.min(start.x, endX));
+          const l2 = ts.coordinateToLogical(Math.max(start.x, endX));
+          if (l1 != null && l2 != null && l2 - l1 >= 2) {
+            ts.setVisibleLogicalRange({ from: l1, to: l2 });
+            latest.current.onZoomChange?.(true);
+          }
+        }
+        if (!latest.current.stayInDrawingMode) {
+          latest.current.onToolChange?.('cursor');
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      return;
+    }
+
+    if (replayMode || tool !== 'cursor') return;
     if (rulerStartRef.current) {
       e.stopPropagation();
       rulerStartRef.current = null;
@@ -496,7 +922,7 @@ export default function MarketChart({
       setRuler(null);
       return;
     }
-    if (!e.shiftKey || !host.current || !chart.current || !main.current) return;
+    if (!e.shiftKey) return;
     const rect = host.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -531,6 +957,14 @@ export default function MarketChart({
     onCommitDrawings(list);
   }
 
+  function runTableOp(op) {
+    if (!active || active.kind !== 'table' || !dmRef.current) return;
+    dmRef.current.tableOp(active.id, op);
+    const list = JSON.parse(dmRef.current.exportJSON());
+    lastSyncedJson.current = JSON.stringify(list);
+    onCommitDrawings(list);
+  }
+
   function cloneActive() {
     if (!active || !dmRef.current) return;
     const copy = {
@@ -559,6 +993,17 @@ export default function MarketChart({
     setEditingText(null);
   }
 
+  function commitTableCell() {
+    if (editingCell && dmRef.current) {
+      dmRef.current.setTableCellText(editingCell.id, editingCell.cell, editingCell.text.slice(0, 120));
+      dmRef.current.endTableEdit?.();
+      const list = JSON.parse(dmRef.current.exportJSON());
+      lastSyncedJson.current = JSON.stringify(list);
+      onCommitDrawings(list);
+    }
+    setEditingCell(null);
+  }
+
   const labelPrice = livePrice ?? bars.at(-1)?.close;
   const labelY = Number.isFinite(labelPrice) ? s?.priceToCoordinate(labelPrice) : null;
   const labelColor = stale ? '#64748b' : bars.at(-1)?.close >= bars.at(-1)?.open ? green : red;
@@ -584,10 +1029,220 @@ export default function MarketChart({
     };
   })();
 
+  // On-chart Strategy P&L Trade Segments + Max Drawdown Shaded Window + Performance HUD
+  const primaryStrategy = showIndicators
+    ? pineOutputs.find((p) => p?.backtest?.summary && (p.backtest.trades?.length > 0 || p.backtest.summary.maxDrawdown > 0))
+    : null;
+
+  const strategyOverlay = (() => {
+    const nonTimeKind = ['Renko', 'Line break', 'Kagi', 'Point & figure', 'Range'].includes(kind);
+    if (!primaryStrategy || !coordsRef.current || !plotWidth || !height) return null;
+    const { summary, trades } = primaryStrategy.backtest;
+    const tradeLines = [];
+    if (!nonTimeKind) {
+      const maxVisibleTrades = 120;
+      const recentTrades = trades.slice(-maxVisibleTrades);
+      for (const t of recentTrades) {
+        const x1 = coordsRef.current.timeToX(t.entryTime);
+        const x2 = coordsRef.current.timeToX(t.exitTime);
+        const y1 = coordsRef.current.priceToY(t.entryPrice);
+        const y2 = coordsRef.current.priceToY(t.exitPrice);
+        if (x1 == null || x2 == null || y1 == null || y2 == null) continue;
+        if (Math.max(x1, x2) < -20 || Math.min(x1, x2) > plotWidth + 20) continue;
+        tradeLines.push({
+          id: t.index,
+          x1,
+          y1,
+          x2,
+          y2,
+          win: t.pnl >= 0,
+          label: `${t.pnl >= 0 ? '+$' : '-$'}${Math.abs(t.pnl).toFixed(2)}`
+        });
+      }
+    }
+
+    let ddZone = null;
+    if (!nonTimeKind && summary.maxDrawdown > 0 && summary.maxDrawdownPeakTime != null && summary.maxDrawdownTroughTime != null) {
+      const px = coordsRef.current.timeToX(summary.maxDrawdownPeakTime);
+      const tx = coordsRef.current.timeToX(summary.maxDrawdownTroughTime);
+      const ty = summary.maxDrawdownTroughPrice != null ? coordsRef.current.priceToY(summary.maxDrawdownTroughPrice) : height * 0.65;
+      if (px != null && tx != null && Math.max(px, tx) >= 0 && Math.min(px, tx) <= plotWidth) {
+        const left = Math.max(0, Math.min(px, tx));
+        const right = Math.min(plotWidth, Math.max(px, tx));
+        const midX = (left + right) / 2;
+        ddZone = {
+          left,
+          width: Math.max(4, right - left),
+          badgeX: Math.max(88, Math.min(plotWidth - 88, midX)),
+          badgeY: 76,
+          troughX: tx,
+          troughY: Math.max(24, Math.min(height - 24, ty ?? height * 0.65)),
+          label: `Max DD -$${summary.maxDrawdown.toFixed(2)} (-${summary.maxDrawdownPct.toFixed(2)}%)`
+        };
+      }
+    }
+
+    return { summary, title: primaryStrategy.title || 'Strategy', tradeLines, ddZone };
+  })();
+
   const canCreateAlert = active && ['horizontal-line', 'horizontal-ray', 'trend-line', 'ray'].includes(active.kind);
 
   return (
-    <div className="chart-host" ref={host} onPointerDownCapture={handleHostPointerDownCapture}>
+    <div
+      className={'chart-host' + (tool === 'zoom-in' ? ' zoom-cursor' : '')}
+      ref={host}
+      onPointerDownCapture={handleHostPointerDownCapture}
+    >
+      {strategyOverlay && (
+        <svg
+          className="strategy-chart-svg"
+          width={plotWidth}
+          height={height}
+          viewBox={`0 0 ${plotWidth} ${height}`}
+          aria-hidden="true"
+        >
+          {strategyOverlay.ddZone && (
+            <g className="st-dd-zone">
+              <rect
+                x={strategyOverlay.ddZone.left}
+                y={0}
+                width={strategyOverlay.ddZone.width}
+                height={height}
+                fill="rgba(242, 54, 69, 0.08)"
+              />
+              <line
+                x1={strategyOverlay.ddZone.left}
+                y1={0}
+                x2={strategyOverlay.ddZone.left}
+                y2={height}
+                stroke="rgba(242, 54, 69, 0.45)"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+              />
+              <line
+                x1={strategyOverlay.ddZone.left + strategyOverlay.ddZone.width}
+                y1={0}
+                x2={strategyOverlay.ddZone.left + strategyOverlay.ddZone.width}
+                y2={height}
+                stroke="rgba(242, 54, 69, 0.72)"
+                strokeWidth="1.25"
+                strokeDasharray="3 3"
+              />
+              <circle
+                cx={strategyOverlay.ddZone.troughX}
+                cy={strategyOverlay.ddZone.troughY}
+                r="4.5"
+                fill="#b91c1c"
+                stroke="#ffffff"
+                strokeWidth="1.5"
+              />
+              <rect
+                x={strategyOverlay.ddZone.badgeX - 82}
+                y={strategyOverlay.ddZone.badgeY}
+                width={164}
+                height={20}
+                rx={4}
+                fill="#b91c1c"
+                fillOpacity="0.92"
+              />
+              <text
+                x={strategyOverlay.ddZone.badgeX}
+                y={strategyOverlay.ddZone.badgeY + 13.5}
+                textAnchor="middle"
+                fill="#ffffff"
+                fontSize="10"
+                fontWeight="700"
+              >
+                {strategyOverlay.ddZone.label}
+              </text>
+            </g>
+          )}
+          {strategyOverlay.tradeLines.map((tl) => (
+            <g key={tl.id}>
+              <line
+                x1={tl.x1}
+                y1={tl.y1}
+                x2={tl.x2}
+                y2={tl.y2}
+                stroke={tl.win ? green : red}
+                strokeWidth="1.35"
+                strokeDasharray="3 2"
+                strokeOpacity="0.78"
+              />
+              <circle cx={tl.x1} cy={tl.y1} r="2.8" fill={tl.win ? green : red} />
+              <circle cx={tl.x2} cy={tl.y2} r="3.2" fill={tl.win ? green : red} stroke="#ffffff" strokeWidth="1" />
+              {strategyOverlay.tradeLines.length <= 45 && (
+                <g transform={`translate(${tl.x2}, ${Math.max(18, tl.y2 - 14)})`}>
+                  <rect
+                    x="-30"
+                    y="-9"
+                    width="60"
+                    height="15"
+                    rx="3"
+                    fill={tl.win ? 'rgba(8, 153, 129, 0.90)' : 'rgba(242, 54, 69, 0.90)'}
+                  />
+                  <text x="0" y="2" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="700">
+                    {tl.label}
+                  </text>
+                </g>
+              )}
+            </g>
+          ))}
+        </svg>
+      )}
+
+      {strategyOverlay && (
+        <div className="strategy-chart-hud" role="status" aria-label="Active strategy performance summary">
+          <button
+            type="button"
+            className="st-hud-title"
+            title="Open Strategy Tester report"
+            onClick={() => onOpenTester?.()}
+          >
+            <TvIcon name="strategy" size={13} />
+            <span>{strategyOverlay.title}</span>
+          </button>
+          <span className={'st-hud-item ' + (strategyOverlay.summary.netProfit >= 0 ? 'up' : 'down')}>
+            Net {strategyOverlay.summary.netProfit >= 0 ? '+$' : '-$'}
+            {Math.abs(strategyOverlay.summary.netProfit).toFixed(2)} ({strategyOverlay.summary.netProfitPct >= 0 ? '+' : ''}
+            {strategyOverlay.summary.netProfitPct.toFixed(2)}%)
+          </span>
+          <span className="st-hud-item up">
+            Profit +${strategyOverlay.summary.grossProfit.toFixed(2)} ({strategyOverlay.summary.winningTrades}W)
+          </span>
+          <span className="st-hud-item down">
+            Loss -${strategyOverlay.summary.grossLoss.toFixed(2)} ({strategyOverlay.summary.losingTrades}L)
+          </span>
+          <button
+            type="button"
+            className="st-hud-dd down"
+            title="Click to jump to Max Drawdown trough on chart"
+            disabled={strategyOverlay.summary.maxDrawdownTroughTime == null}
+            onClick={() => {
+              const t = strategyOverlay.summary.maxDrawdownTroughTime;
+              if (t != null && chart.current && latest.current.bars.length) {
+                const list = latest.current.bars;
+                let idx = list.findIndex((b) => b.time >= t);
+                if (idx < 0) idx = list.length - 1;
+                chart.current.timeScale().setVisibleLogicalRange({
+                  from: Math.max(0, idx - 45),
+                  to: Math.min(list.length + 8, idx + 45)
+                });
+              }
+            }}
+          >
+            Max DD -${strategyOverlay.summary.maxDrawdown.toFixed(2)} (-{strategyOverlay.summary.maxDrawdownPct.toFixed(2)}%)
+          </button>
+        </div>
+      )}
+
+      {zoomBox && (
+        <div
+          className="zoom-box"
+          style={{ left: zoomBox.left, top: zoomBox.top, width: zoomBox.w, height: zoomBox.h }}
+        />
+      )}
+
       {rulerBox && (
         <div
           className={'quick-ruler ' + (rulerBox.up ? 'up' : 'down')}
@@ -602,7 +1257,7 @@ export default function MarketChart({
           <span className="obj-grip" aria-hidden="true">⋮⋮</span>
           <DrawingStyle drawing={active} compact onChange={(stylePatch) => patchActive({ stylePatch })} />
           <span className="obj-sep" />
-          {['text', 'note', 'callout', 'comment', 'price-note', 'pin', 'signpost'].includes(active.kind) && (
+          {['text', 'note', 'callout', 'comment', 'price-note', 'pin', 'signpost', 'anchored-text', 'anchored-note', 'tweet', 'idea'].includes(active.kind) && (
             <button
               type="button"
               title="Edit text"
@@ -612,6 +1267,22 @@ export default function MarketChart({
             >
               <TvIcon name="text" size={16} />
             </button>
+          )}
+          {active.kind === 'table' && (
+            <>
+              <button type="button" className="obj-mini-btn" title="Add row" disabled={active.locked} onClick={() => runTableOp('insert-row')}>
+                +R
+              </button>
+              <button type="button" className="obj-mini-btn" title="Add column" disabled={active.locked} onClick={() => runTableOp('insert-column')}>
+                +C
+              </button>
+              <button type="button" className="obj-mini-btn" title="Delete row" disabled={active.locked} onClick={() => runTableOp('delete-row')}>
+                -R
+              </button>
+              <button type="button" className="obj-mini-btn" title="Delete column" disabled={active.locked} onClick={() => runTableOp('delete-column')}>
+                -C
+              </button>
+            </>
           )}
           {canCreateAlert && onCreateAlert && (
             <button
@@ -684,6 +1355,37 @@ export default function MarketChart({
             }}
           />
           <button type="submit">Done</button>
+        </form>
+      )}
+
+      {editingCell && (
+        <form
+          className="inline-table-cell"
+          style={{
+            left: Math.max(4, editingCell.rect?.left ?? 40),
+            top: Math.max(4, editingCell.rect?.top ?? 60),
+            minWidth: Math.max(84, editingCell.rect?.width ?? 100)
+          }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            commitTableCell();
+          }}
+        >
+          <input
+            autoFocus
+            aria-label="Table cell text"
+            maxLength={120}
+            value={editingCell.text}
+            onChange={(e) => setEditingCell({ ...editingCell, text: e.target.value })}
+            onBlur={commitTableCell}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                dmRef.current?.endTableEdit?.();
+                setEditingCell(null);
+              }
+            }}
+          />
         </form>
       )}
 

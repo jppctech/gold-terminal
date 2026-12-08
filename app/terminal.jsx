@@ -1,12 +1,16 @@
 'use client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Check, Plus, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, Upload } from 'lucide-react';
 import { defaultStyleFor } from 'lightweight-charts-drawing';
 import { FRAMES, nextBucket } from '../lib/market.mjs';
 import { INDICATORS } from '../lib/indicators.mjs';
+import { PINE_TEMPLATES, runPineScript } from '../lib/pine-engine.mjs';
+import { clearBarCache, getBarCacheStats, loadCachedBars, mergeBarBuffers, saveCachedBars } from '../lib/bar-cache.mjs';
 import MarketChart from './chart';
 import DrawingStyle from './drawing-style';
 import DrawingToolbar, { ToolIcon } from './drawing-toolbar';
+import IndicatorsModal from './indicators-modal';
+import BottomDock from './bottom-dock';
 import { ChartKindIcon, GoldCoinMark, TvIcon } from './tv-icons';
 import Replay from './replay';
 import Planner from './position-planner';
@@ -14,11 +18,26 @@ import {
   applyLiveQuote, candleCountdown, drawingHistory, KINDS, MAX_BARS,
   mergeCandles, parseWorkspace, replayBars
 } from '../lib/workspace.mjs';
+import { CHART_STYLE_SECTIONS } from '../lib/chart-styles.mjs';
 import {
   DEFAULT_FAVORITE_TOOLS, frameOnlyToVisibility, normalizeToTvDrawings,
   nudgeTvDrawing, resolveQuickFrame, toolHint, toolLabel,
   tvDrawingVisible, tvPositionMetrics, visibilityToFrameOnly
 } from '../lib/tv-drawings.mjs';
+
+function makeDefaultPineScripts() {
+  const starter = PINE_TEMPLATES[0];
+  return [
+    {
+      id: starter.id,
+      name: starter.name,
+      code: starter.code,
+      enabled: false,
+      inputs: {},
+      updatedAt: 1
+    }
+  ];
+}
 
 const DERIVED_BASE = { '45m': '15m', '3M': '1M', '6M': '1M', '1Y': '1M' };
 const money = (x, digits = 2) => (Number.isFinite(x) ? x.toFixed(Math.max(0, Math.min(6, digits))) : '—');
@@ -148,6 +167,10 @@ export default function Terminal() {
   const [grid, setGrid] = useState(true);
   const [theme, setTheme] = useState('light');
   const [showDrawings, setShowDrawings] = useState(true);
+  const [showIndicators, setShowIndicators] = useState(true);
+  const [activeGlyph, setActiveGlyph] = useState('🔥');
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [confirmModal, setConfirmModal] = useState(null);
   const [zone, setZone] = useState('UTC');
   // TradingView-style: right drawer closed by default; opened only on explicit right-rail or object-settings click.
   const [panel, setPanel] = useState(false);
@@ -168,11 +191,34 @@ export default function Terminal() {
   const [historyRows, setHistoryRows] = useState([]);
   const [histGroup, setHistGroup] = useState('day');
   const [histAgg, setHistAgg] = useState('avg');
+  const [cacheStats, setCacheStats] = useState([]);
+  const [allHistoryLoading, setAllHistoryLoading] = useState(false);
+  const [pineScripts, setPineScripts] = useState(() => makeDefaultPineScripts());
+  const [dockOpen, setDockOpen] = useState(false);
+  const [dockTab, setDockTab] = useState('pine'); // 'pine' | 'tester'
+  const [dockHeight, setDockHeight] = useState(300);
+  const [dockMaximized, setDockMaximized] = useState(false);
+  const [activeScriptId, setActiveScriptId] = useState(() => PINE_TEMPLATES[0].id);
+  const [favKinds, setFavKinds] = useState([]);
+  const [backtestState, setBacktestState] = useState({
+    running: false,
+    scope: 'all',
+    range: 'all',
+    customFrom: '',
+    customTo: '',
+    initialCapital: 10000,
+    orderQty: 1,
+    commissionPct: 0,
+    slippage: 0,
+    barsCount: 0,
+    firstTime: null,
+    lastTime: null,
+    result: null
+  });
   const [drawingState, dispatchDraw] = useReducer(drawingHistory, { past: [], present: [], future: [] });
   const drawings = drawingState.present;
   const setDrawings = useCallback((value) => dispatchDraw({ type: 'set', value }), []);
   const [favorites, setFavorites] = useState(['1m', '5m', '15m', '1h', '4h', '1D']);
-  const [search, setSearch] = useState('');
   const [replay, setReplay] = useState(null);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -193,6 +239,7 @@ export default function Terminal() {
   const olderBusy = useRef(false);
   const refreshBusy = useRef(false);
   const pendingRefresh = useRef(false);
+  const pendingOlderBeforeRef = useRef(null);
   const detachedRef = useRef(false);
   const hasLocalWorkspace = useRef(false);
   const serverCheckedKey = useRef('');
@@ -200,6 +247,7 @@ export default function Terminal() {
   replayRef.current = replay;
   const chartApi = useRef(null);
   const currentFrame = useRef(frame);
+  const workspaceKeyRef = useRef(workspaceKey);
   const lastBars = useRef(bars);
   const selectedIdsRef = useRef(selectedIds);
   const digitsRef = useRef(2);
@@ -208,6 +256,7 @@ export default function Terminal() {
   const quickFrameRef = useRef(quickFrame);
   const hoverPriceRef = useRef(null);
   currentFrame.current = frame;
+  workspaceKeyRef.current = workspaceKey;
   lastBars.current = bars;
   selectedIdsRef.current = selectedIds;
   digitsRef.current = status.digits ?? 2;
@@ -219,6 +268,7 @@ export default function Terminal() {
     const d = parsed.data;
     if (d.frame) setFrame(d.frame);
     if (d.kind) setKind(d.kind);
+    if (Array.isArray(d.favKinds)) setFavKinds(d.favKinds);
     if (Array.isArray(d.drawings)) {
       const migrated = normalizeToTvDrawings(d.drawings, d.account || 1000);
       dispatchDraw({ type: 'init', value: migrated.drawings });
@@ -240,6 +290,11 @@ export default function Terminal() {
     if (typeof d.tvShortcutsOnly === 'boolean') setTvShortcutsOnly(d.tvShortcutsOnly);
     if (Array.isArray(d.favTools) && d.favTools.length) setFavTools(d.favTools);
     if (typeof d.showDrawings === 'boolean') setShowDrawings(d.showDrawings);
+    if (typeof d.showIndicators === 'boolean') setShowIndicators(d.showIndicators);
+    if (Array.isArray(d.pineScripts) && d.pineScripts.length) {
+      setPineScripts(d.pineScripts);
+      setActiveScriptId(d.pineScripts[0].id);
+    }
     if (Number.isFinite(d.account)) setAccount(d.account);
     if (Number.isFinite(d.riskPct)) setRiskPct(d.riskPct);
   }, []);
@@ -307,9 +362,9 @@ export default function Terminal() {
   useEffect(() => {
     if (!ready) return;
     const payload = {
-      frame, kind, drawings, indicators, alerts, theme, zone, grid, magnet,
+      frame, kind, favKinds, drawings, indicators, alerts, theme, zone, grid, magnet,
       stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly,
-      showDrawings, panel, account, riskPct, favorites, sideWidth
+      showDrawings, showIndicators, pineScripts, panel, account, riskPct, favorites, sideWidth
     };
     try {
       localStorage.setItem(`aurum.workspace.v4:${workspaceKey}`, JSON.stringify(payload));
@@ -325,12 +380,12 @@ export default function Terminal() {
     }, 800);
     return () => clearTimeout(timer);
   }, [
-    ready, workspaceKey, frame, kind, drawings, indicators, alerts, theme, zone, grid, magnet,
+    ready, workspaceKey, frame, kind, favKinds, drawings, indicators, alerts, theme, zone, grid, magnet,
     stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly, showDrawings,
-    panel, account, riskPct, favorites, sideWidth
+    showIndicators, pineScripts, panel, account, riskPct, favorites, sideWidth
   ]);
 
-  const load = useCallback(async function fetchBars(f, mode = 'refresh', before) {
+  const load = useCallback(async function fetchBars(f, mode = 'refresh', before, opts = {}) {
     const gen = generation.current;
     const older = mode === 'older';
     if (older && olderBusy.current) return;
@@ -347,9 +402,11 @@ export default function Terminal() {
     }
 
     try {
-      const r = await fetch(`/api/candles?frame=${encodeURIComponent(f)}&limit=600${before ? '&before=' + before : ''}&seek=1`, {
+      const limit = older ? 3000 : 1500;
+      const forceParam = older || opts.force ? '&force=1' : '';
+      const r = await fetch(`/api/candles?frame=${encodeURIComponent(f)}&limit=${limit}${before ? '&before=' + before : ''}&seek=1${forceParam}`, {
         cache: 'no-store',
-        signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(12000)
       });
       if (!r.ok) throw Error('Candle request failed');
       const d = await r.json();
@@ -364,12 +421,17 @@ export default function Terminal() {
       setStatus((s) => ({ ...s, ...d.status }));
       if (typeof d.hasMore === 'boolean') setHasMore((prev) => ({ ...prev, [f]: d.hasMore }));
 
+      const srcKey = d.status?.source || workspaceKeyRef.current || 'mt5';
       let slidedOffLiveEdge = false;
+      let mergedSnapshot = null;
       setBars((old) => {
         const prevOldest = old[0]?.time;
-        const base = mode === 'initial' ? [] : old;
-        const merged = mergeCandles(base, d.bars, mode, MAX_BARS);
-        if (older && old.length + d.bars.length > MAX_BARS && merged.length === MAX_BARS && prevOldest && merged[0]?.time < prevOldest) {
+        // Preserve already-hydrated cached older bars on initial load instead of wiping them out!
+        const base = mode === 'initial' ? old : old;
+        const mergeMode = mode === 'initial' ? 'refresh' : mode;
+        const merged = mergeCandles(base, d.bars || [], mergeMode, MAX_BARS);
+        mergedSnapshot = merged;
+        if (older && old.length + (d.bars?.length || 0) > MAX_BARS && merged.length === MAX_BARS && prevOldest && merged[0]?.time < prevOldest) {
           slidedOffLiveEdge = true;
         }
         return d.status?.source === 'mt5' && !detachedRef.current && !slidedOffLiveEdge
@@ -377,18 +439,28 @@ export default function Terminal() {
           : merged;
       });
 
+      if (mergedSnapshot?.length) {
+        saveCachedBars(srcKey, f, mergedSnapshot).catch(() => {});
+      }
+
       if (slidedOffLiveEdge) {
         detachedRef.current = true;
         setDetached(true);
       }
-      if (older && !d.bars.length) {
-        setNotice(
-          d.backfilling
-            ? 'Fetching older broker candles in the background…'
-            : d.hasMore === false
+      if (older) {
+        if (d.bars?.length) {
+          pendingOlderBeforeRef.current = null;
+        } else if (d.backfilling) {
+          pendingOlderBeforeRef.current = { frame: f, before };
+          setNotice('Fetching older broker candles in the background…');
+        } else {
+          pendingOlderBeforeRef.current = null;
+          setNotice(
+            d.hasMore === false
               ? 'Reached earliest available stored candles for ' + f + '.'
               : 'No stored candles in this earlier window. Backfill is still collecting.'
-        );
+          );
+        }
       }
       setErr('');
     } catch (e) {
@@ -410,11 +482,44 @@ export default function Terminal() {
     }
   }, []);
 
+  const loadAllHistory = useCallback(async (f, { updateChart = true } = {}) => {
+    const srcKey = status.source || workspaceKeyRef.current || 'mt5';
+    setAllHistoryLoading(true);
+    try {
+      const [cached, res] = await Promise.all([
+        loadCachedBars(srcKey, f).catch(() => []),
+        fetch(`/api/candles/all?frame=${encodeURIComponent(f)}&max=${MAX_BARS}`, {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(25000)
+        })
+          .then((r) => (r.ok ? r.json() : { bars: [] }))
+          .catch(() => ({ bars: [] }))
+      ]);
+      const combined = mergeBarBuffers(cached, res.bars || [], MAX_BARS);
+      if (combined.length) {
+        saveCachedBars(srcKey, f, combined).catch(() => {});
+        if (updateChart && currentFrame.current === f) {
+          setBars(
+            srcKey === 'mt5' && !detachedRef.current
+              ? applyLiveQuote(combined, latestQuote.current, f)
+              : combined
+          );
+        }
+      }
+      getBarCacheStats().then(setCacheStats).catch(() => {});
+      return combined;
+    } finally {
+      setAllHistoryLoading(false);
+    }
+  }, [status.source]);
+
   useEffect(() => {
     generation.current++;
+    const gen = generation.current;
     olderBusy.current = false;
     refreshBusy.current = false;
     pendingRefresh.current = false;
+    pendingOlderBeforeRef.current = null;
     detachedRef.current = false;
     setDetached(false);
     setOlderLoading(false);
@@ -423,7 +528,23 @@ export default function Terminal() {
     setLoaded(false);
     setReplay(null);
     setPlaying(false);
-    load(frame, 'initial');
+    setIsZoomed(false);
+
+    // Hydrate cached bars immediately so historical candles never disappear on reload or timeframe switch.
+    const srcKey = workspaceKeyRef.current || 'mt5';
+    loadCachedBars(srcKey, frame)
+      .then((cached) => {
+        if (gen !== generation.current || currentFrame.current !== frame) return;
+        if (cached.length) {
+          setBars((old) => (old.length ? mergeBarBuffers(cached, old, MAX_BARS) : cached));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (gen === generation.current && currentFrame.current === frame) {
+          load(frame, 'initial');
+        }
+      });
   }, [frame, load]);
 
   useEffect(() => {
@@ -453,8 +574,16 @@ export default function Terminal() {
           if (!d.frames || d.frames.includes(base)) {
             if (d.updates?.[active] && !d.bulk && !detachedRef.current && base === active) {
               setBars((old) => applyLiveQuote(mergeCandles(old, d.updates[active], 'refresh', MAX_BARS), latestQuote.current, active));
+            } else if (d.bulk) {
+              setHasMore((prev) => ({ ...prev, [active]: true }));
+              const pending = pendingOlderBeforeRef.current;
+              if (pending && pending.frame === active && pending.before) {
+                pendingOlderBeforeRef.current = null;
+                load(active, 'older', pending.before);
+              } else if (!detachedRef.current || !lastBars.current.length) {
+                load(active);
+              }
             } else {
-              if (d.bulk) setHasMore((prev) => ({ ...prev, [active]: true }));
               if (!detachedRef.current || !lastBars.current.length) load(active);
             }
           }
@@ -520,7 +649,217 @@ export default function Terminal() {
   const armedAlertsCount = alerts.filter((a) => !a.fired).length;
 
   const toggleIndicator = (id, p) =>
-    setIndicators((old) => (old.some((i) => i.id === id) ? old.filter((i) => i.id !== id) : [...old, { id, period: p || 14 }]));
+    setIndicators((old) =>
+      old.some((i) => i.id === id) ? old.filter((i) => i.id !== id) : [...old, { id, period: p === 0 ? 0 : p || 14 }]
+    );
+
+  const resolveBacktestWindow = useCallback(
+    (barsList) => {
+      const lastT = barsList.at(-1)?.time || 0;
+      const rangeSecMap = { '1d': 86400, '7d': 7 * 86400, '30d': 30 * 86400, '90d': 90 * 86400 };
+      if (backtestState.range === 'custom') {
+        const sMs = backtestState.customFrom ? Date.parse(`${backtestState.customFrom}T00:00:00Z`) : NaN;
+        const eMs = backtestState.customTo ? Date.parse(`${backtestState.customTo}T23:59:59Z`) : NaN;
+        return {
+          startTime: Number.isFinite(sMs) ? Math.floor(sMs / 1000) : undefined,
+          endTime: Number.isFinite(eMs) ? Math.floor(eMs / 1000) : undefined
+        };
+      }
+      const startTime = rangeSecMap[backtestState.range] && lastT ? lastT - rangeSecMap[backtestState.range] : undefined;
+      return { startTime, endTime: undefined };
+    },
+    [backtestState.range, backtestState.customFrom, backtestState.customTo]
+  );
+
+  // Evaluate enabled Pine scripts (and active script when dock is open) live on chart bars.
+  const pineEvalMap = useMemo(() => {
+    const map = new Map();
+    const { startTime, endTime } = resolveBacktestWindow(displayBars);
+    for (const s of pineScripts) {
+      if (!s.enabled && (!dockOpen || s.id !== activeScriptId)) continue;
+      map.set(
+        s.id,
+        runPineScript(s.code, displayBars, {
+          inputOverrides: s.inputs || {},
+          initialCapital: backtestState.initialCapital,
+          orderQty: backtestState.orderQty,
+          commissionPct: backtestState.commissionPct,
+          slippage: backtestState.slippage,
+          startTime,
+          endTime
+        })
+      );
+    }
+    return map;
+  }, [
+    pineScripts,
+    displayBars,
+    dockOpen,
+    activeScriptId,
+    backtestState.initialCapital,
+    backtestState.orderQty,
+    backtestState.commissionPct,
+    backtestState.slippage,
+    resolveBacktestWindow
+  ]);
+
+  const enabledPineScripts = useMemo(() => pineScripts.filter((s) => s.enabled), [pineScripts]);
+
+  const pineOutputs = useMemo(
+    () =>
+      enabledPineScripts
+        .map((s) => {
+          const res = pineEvalMap.get(s.id);
+          if (!res || !res.ok) return null;
+          return {
+            scriptId: s.id,
+            title: res.meta?.title || s.name,
+            plots: res.plots,
+            hlines: res.hlines,
+            markers: res.markers,
+            backtest: res.backtest
+          };
+        })
+        .filter(Boolean),
+    [enabledPineScripts, pineEvalMap]
+  );
+
+  const activePineResult = pineEvalMap.get(activeScriptId) || null;
+
+  const runBacktestAll = useCallback(
+    async (scriptId, overrideCode) => {
+      const targetId = scriptId || activeScriptId || pineScripts[0]?.id;
+      const script = pineScripts.find((s) => s.id === targetId);
+      if (!script) return;
+      const codeToRun = typeof overrideCode === 'string' ? overrideCode : script.code;
+      setBacktestState((prev) => ({ ...prev, running: true }));
+      try {
+        const sourceBars =
+          backtestState.scope === 'all'
+            ? await loadAllHistory(currentFrame.current, { updateChart: false })
+            : lastBars.current;
+        const barsToTest = sourceBars.length ? sourceBars : lastBars.current;
+        const { startTime, endTime } = resolveBacktestWindow(barsToTest);
+        const result = runPineScript(codeToRun, barsToTest, {
+          inputOverrides: script.inputs || {},
+          initialCapital: backtestState.initialCapital,
+          orderQty: backtestState.orderQty,
+          commissionPct: backtestState.commissionPct,
+          slippage: backtestState.slippage,
+          startTime,
+          endTime
+        });
+        setBacktestState((prev) => ({
+          ...prev,
+          running: false,
+          barsCount: barsToTest.length,
+          firstTime: barsToTest[0]?.time ?? null,
+          lastTime: barsToTest.at(-1)?.time ?? null,
+          result
+        }));
+      } catch (e) {
+        setBacktestState((prev) => ({ ...prev, running: false }));
+        setNotice(`Backtest failed: ${e.message}`);
+      }
+    },
+    [
+      activeScriptId,
+      pineScripts,
+      backtestState.scope,
+      backtestState.initialCapital,
+      backtestState.orderQty,
+      backtestState.commissionPct,
+      backtestState.slippage,
+      resolveBacktestWindow,
+      loadAllHistory
+    ]
+  );
+
+  const createPineScript = useCallback(() => {
+    const id = 'pine-' + crypto.randomUUID().slice(0, 8);
+    const blank = {
+      id,
+      name: `My Script ${pineScripts.length + 1}`,
+      code: `//@version=5\nindicator("My Custom Indicator", overlay=true)\nlen = input.int(20, "EMA Length", minval=2, maxval=500)\nemaVal = ta.ema(close, len)\nplot(emaVal, "EMA", color=#2962ff, linewidth=2)\n`,
+      enabled: true,
+      inputs: {},
+      updatedAt: Date.now()
+    };
+    setPineScripts((old) => [blank, ...old]);
+    setActiveScriptId(id);
+    setDockTab('pine');
+    setDockOpen(true);
+  }, [pineScripts.length]);
+
+  const savePineScript = useCallback((id, patch) => {
+    setPineScripts((old) => old.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: Date.now() } : s)));
+  }, []);
+
+  const togglePineScript = useCallback((id) => {
+    setPineScripts((old) => old.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)));
+  }, []);
+
+  const deletePineScript = useCallback(
+    (id) => {
+      const target = pineScripts.find((s) => s.id === id);
+      if (!target) return;
+      setConfirmModal({
+        title: 'Delete Pine Script',
+        message: `Remove "${target.name}" from your saved scripts?`,
+        confirmLabel: 'Delete',
+        onConfirm: () => {
+          setPineScripts((old) => {
+            const next = old.filter((s) => s.id !== id);
+            if (activeScriptId === id) setActiveScriptId(next[0]?.id || '');
+            return next;
+          });
+          setConfirmModal(null);
+        }
+      });
+    },
+    [pineScripts, activeScriptId]
+  );
+
+  const usePineTemplate = useCallback((tpl, { addToChart = true, openEditor = false } = {}) => {
+    const existing = pineScripts.find((s) => s.id === tpl.id);
+    if (existing) {
+      setPineScripts((old) =>
+        old.map((s) => (s.id === tpl.id ? { ...s, enabled: addToChart ? true : s.enabled, updatedAt: Date.now() } : s))
+      );
+      setActiveScriptId(existing.id);
+    } else {
+      const created = {
+        id: tpl.id,
+        name: tpl.name,
+        code: tpl.code,
+        enabled: addToChart,
+        inputs: {},
+        updatedAt: Date.now()
+      };
+      setPineScripts((old) => [created, ...old]);
+      setActiveScriptId(created.id);
+    }
+    if (openEditor) {
+      setDockTab('pine');
+      setDockOpen(true);
+    }
+  }, [pineScripts]);
+
+  const handleReachLeftEdge = useCallback(() => {
+    if (olderBusy.current || replayRef.current) return;
+    if (hasMore[currentFrame.current] === false) return;
+    const oldest = lastBars.current[0]?.time;
+    if (oldest) load(currentFrame.current, 'older', oldest);
+  }, [hasMore, load]);
+
+  const handleAddImageFile = useCallback(async (file) => {
+    try {
+      await chartApi.current?.addImageFile?.(file);
+    } catch (e) {
+      setNotice(e.message || 'Could not add image');
+    }
+  }, []);
+
   const onReady = useCallback((api) => {
     chartApi.current = api;
   }, []);
@@ -602,13 +941,19 @@ export default function Terminal() {
   useEffect(() => {
     if (!panel || tab !== 'Data') return;
     let stop = false;
-    const refresh = () =>
+    const refresh = () => {
       fetch('/api/history?group=' + histGroup + '&aggregation=' + histAgg)
         .then((r) => r.json())
         .then((d) => {
           if (!stop) setHistoryRows(d.rows || []);
         })
         .catch(() => {});
+      getBarCacheStats()
+        .then((rows) => {
+          if (!stop) setCacheStats(rows);
+        })
+        .catch(() => {});
+    };
     refresh();
     const id = setInterval(refresh, 15000);
     return () => {
@@ -781,7 +1126,6 @@ export default function Terminal() {
       }
       if (e.key === '/') {
         e.preventDefault();
-        setSearch('');
         setModal('indicators');
         return;
       }
@@ -853,8 +1197,18 @@ export default function Terminal() {
           x.indicators
             .filter((i) => INDICATORS.some((j) => j[0] === i.id))
             .slice(0, 20)
-            .map((i) => ({ id: i.id, period: Math.min(500, Math.max(2, Number(i.period) || 14)) }))
+            .map((i) => {
+              const def = INDICATORS.find((j) => j[0] === i.id)?.[2] ?? 14;
+              return { id: i.id, period: def === 0 ? 0 : Math.min(500, Math.max(2, Number(i.period) || def)) };
+            })
         );
+      }
+      if (Array.isArray(x.pineScripts) && x.pineScripts.length) {
+        const parsedWs = parseWorkspace({ pineScripts: x.pineScripts });
+        if (parsedWs.data.pineScripts?.length) {
+          setPineScripts(parsedWs.data.pineScripts);
+          setActiveScriptId(parsedWs.data.pineScripts[0].id);
+        }
       }
       setNotice(dropped ? `Workspace imported (${dropped} invalid drawings skipped)` : 'Workspace imported');
       setModal('');
@@ -1028,38 +1382,78 @@ export default function Terminal() {
 
         <span className="tv-sep" />
 
-        {/* Chart Style Selector */}
-        <div className="tv-menu-anchor">
-          <button
-            type="button"
-            className={'tv-tool-btn' + (topMenu === 'kind' ? ' active' : '')}
-            title={`Chart style: ${kind}`}
-            aria-label={`Chart style ${kind}`}
-            aria-expanded={topMenu === 'kind'}
-            onClick={() => setTopMenu((m) => (m === 'kind' ? '' : 'kind'))}
-          >
-            <ChartKindIcon kind={kind} size={18} />
-            <TvIcon name="chevron-down" size={12} />
-          </button>
-          {topMenu === 'kind' && (
-            <div className="tv-popover tv-kind-popover" role="menu" aria-label="Chart styles">
-              {KINDS.map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="menuitem"
-                  className={'tv-menu-item' + (kind === k ? ' active' : '')}
-                  onClick={() => {
-                    setKind(k);
-                    setTopMenu('');
-                  }}
-                >
-                  <ChartKindIcon kind={k} size={16} />
-                  <span>{k}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        {/* Chart Style Selector (All 21 TradingView Styles + Favorites) */}
+        <div className="tv-kind-group">
+          {favKinds.map((fk) => (
+            <button
+              key={fk}
+              type="button"
+              className={'tv-icon-btn sm' + (kind === fk ? ' active' : '')}
+              title={fk}
+              aria-label={`Chart style ${fk}`}
+              onClick={() => setKind(fk)}
+            >
+              <ChartKindIcon kind={fk} size={17} />
+            </button>
+          ))}
+          <div className="tv-menu-anchor">
+            <button
+              type="button"
+              className={'tv-tool-btn' + (topMenu === 'kind' ? ' active' : '')}
+              title={`Chart style: ${kind}`}
+              aria-label={`Chart style ${kind}`}
+              aria-expanded={topMenu === 'kind'}
+              onClick={() => setTopMenu((m) => (m === 'kind' ? '' : 'kind'))}
+            >
+              <ChartKindIcon kind={kind} size={18} />
+              <TvIcon name="chevron-down" size={12} />
+            </button>
+            {topMenu === 'kind' && (
+              <div className="tv-popover tv-kind-popover" role="menu" aria-label="Chart styles">
+                {CHART_STYLE_SECTIONS.map((sec, sIdx) => (
+                  <div className="tv-kind-section" key={sec.id}>
+                    {sIdx > 0 && <div className="tv-kind-sep" />}
+                    {sec.items.map((item) => {
+                      const starred = favKinds.includes(item.id);
+                      const isActive = kind === item.id;
+                      return (
+                        <div key={item.id} className={'tv-kind-row' + (isActive ? ' active' : '')}>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="tv-kind-item"
+                            onClick={() => {
+                              setKind(item.id);
+                              setTopMenu('');
+                            }}
+                          >
+                            <ChartKindIcon kind={item.id} size={18} />
+                            <span>{item.id}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={'tv-kind-star' + (starred ? ' starred' : '')}
+                            title={starred ? 'Remove from top bar favorites' : 'Add to top bar favorites'}
+                            aria-label={starred ? `Unstar ${item.id}` : `Star ${item.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFavKinds((prev) =>
+                                prev.includes(item.id)
+                                  ? prev.filter((x) => x !== item.id)
+                                  : [...prev, item.id].slice(0, 8)
+                              );
+                            }}
+                          >
+                            <TvIcon name={starred ? 'star-filled' : 'star'} size={14} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <span className="tv-sep" />
@@ -1068,15 +1462,14 @@ export default function Terminal() {
         <button
           type="button"
           className="tv-tool-btn"
-          title="Indicators (/)"
-          onClick={() => {
-            setSearch('');
-            setModal('indicators');
-          }}
+          title="Indicators, metrics, and strategies (/)"
+          onClick={() => setModal('indicators')}
         >
           <TvIcon name="indicators" size={18} />
           <span className="tv-btn-label">Indicators</span>
-          {indicators.length > 0 && <span className="tv-inline-count">{indicators.length}</span>}
+          {indicators.length + enabledPineScripts.length > 0 && (
+            <span className="tv-inline-count">{indicators.length + enabledPineScripts.length}</span>
+          )}
         </button>
 
         <span className="tv-sep" />
@@ -1231,6 +1624,12 @@ export default function Terminal() {
             setTool(id);
             setSelectedIds([]);
           }}
+          onSelectGlyph={(glyph) => {
+            setActiveGlyph(glyph);
+            setTool('font-icon');
+            setSelectedIds([]);
+          }}
+          onAddImageFile={handleAddImageFile}
           replay={replay}
           magnet={magnet}
           onCycleMagnet={cycleMagnet}
@@ -1241,20 +1640,56 @@ export default function Terminal() {
           onToggleLockAll={() => setLockAllDrawings((v) => !v)}
           showDrawings={showDrawings}
           onToggleShowDrawings={() => setShowDrawings((v) => !v)}
+          showIndicators={showIndicators}
+          onToggleShowIndicators={() => setShowIndicators((v) => !v)}
+          onToggleHideAll={() => {
+            const hide = showDrawings || showIndicators;
+            setShowDrawings(!hide);
+            setShowIndicators(!hide);
+          }}
           showFavBar={showFavBar}
           onToggleFavBar={() => setShowFavBar((v) => !v)}
           favTools={favTools}
           onToggleFavTool={toggleFavTool}
-          onFitChart={() => setResetKey((x) => x + 1)}
+          onFitChart={() => {
+            setIsZoomed(false);
+            setResetKey((x) => x + 1);
+          }}
+          isZoomed={isZoomed}
+          onZoomOut={() => chartApi.current?.zoomOut?.()}
           hasSelection={selectedIds.length > 0}
           onDeleteSelected={() => chartApi.current?.removeSelected?.()}
           onClearDrawings={() => {
-            if (confirm('Delete all drawings?')) {
-              setDrawings([]);
-              setSelectedIds([]);
-            }
+            if (!drawings.length) return;
+            setConfirmModal({
+              title: 'Remove All Drawings',
+              message: `Delete all ${drawings.length} drawing(s) on this chart?`,
+              confirmLabel: 'Remove Drawings',
+              onConfirm: () => {
+                setDrawings([]);
+                setSelectedIds([]);
+                setConfirmModal(null);
+              }
+            });
           }}
-          onClearIndicators={() => setIndicators([])}
+          onClearIndicators={() => {
+            setIndicators([]);
+            setPineScripts((old) => old.map((s) => ({ ...s, enabled: false })));
+          }}
+          onClearAll={() => {
+            setConfirmModal({
+              title: 'Remove Drawings & Indicators',
+              message: 'Clear all drawings, built-in indicators, and active Pine scripts from the chart?',
+              confirmLabel: 'Remove All',
+              onConfirm: () => {
+                setDrawings([]);
+                setSelectedIds([]);
+                setIndicators([]);
+                setPineScripts((old) => old.map((s) => ({ ...s, enabled: false })));
+                setConfirmModal(null);
+              }
+            });
+          }}
         />
 
         <section className="chart-area">
@@ -1394,8 +1829,8 @@ export default function Terminal() {
                 </div>
               )}
 
-              {/* Active indicator legend chips */}
-              {legendExpanded && indicators.length > 0 && (
+              {/* Active indicator & Pine script legend chips */}
+              {legendExpanded && showIndicators && (indicators.length > 0 || enabledPineScripts.length > 0) && (
                 <div className="tv-indicator-list">
                   {indicators.map((i) => (
                     <span key={i.id} className="tv-ind-row">
@@ -1412,10 +1847,39 @@ export default function Terminal() {
                       </button>
                     </span>
                   ))}
+                  {enabledPineScripts.map((s) => {
+                    const res = pineEvalMap.get(s.id);
+                    return (
+                      <span key={s.id} className={'tv-ind-row pine' + (res?.error ? ' err' : '')}>
+                        <span>{s.name}</span>
+                        {res?.error && <em className="down">Err</em>}
+                        <button
+                          type="button"
+                          title={`Edit ${s.name} in Pine Editor`}
+                          aria-label={`Edit ${s.name}`}
+                          onClick={() => {
+                            setActiveScriptId(s.id);
+                            setDockTab('pine');
+                            setDockOpen(true);
+                          }}
+                        >
+                          <TvIcon name="pine-code" size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          title={`Hide ${s.name} from chart`}
+                          aria-label={`Remove ${s.name}`}
+                          onClick={() => togglePineScript(s.id)}
+                        >
+                          <TvIcon name="close" size={12} />
+                        </button>
+                      </span>
+                    );
+                  })}
                 </div>
               )}
 
-              {(Number.isFinite(sellPrice) || indicators.length > 0) && (
+              {(Number.isFinite(sellPrice) || indicators.length > 0 || enabledPineScripts.length > 0) && (
                 <button
                   type="button"
                   className="tv-legend-toggle"
@@ -1465,10 +1929,13 @@ export default function Terminal() {
               frame={frame}
               kind={kind}
               indicators={indicators}
+              showIndicators={showIndicators}
+              pineOutputs={pineOutputs}
               drawings={drawings}
               onCommitDrawings={setDrawings}
               tool={tool}
               onToolChange={setTool}
+              activeGlyph={activeGlyph}
               selectedIds={selectedIds}
               onSelectionChange={setSelectedIds}
               magnet={magnet}
@@ -1496,6 +1963,12 @@ export default function Terminal() {
                 setPanel(true);
               }}
               onCreateAlert={openQuickAlert}
+              onReachLeftEdge={handleReachLeftEdge}
+              onZoomChange={setIsZoomed}
+              onOpenTester={() => {
+                setDockTab('tester');
+                setDockOpen(true);
+              }}
               priceDigits={digits}
               stale={!replay && !fresh}
             />
@@ -1529,7 +2002,43 @@ export default function Terminal() {
             <Replay bars={replay.bars} index={replay.index} {...{ playing, setPlaying, speed, setSpeed }} setIndex={setReplayIndex} onClose={stopReplay} />
           )}
 
-          {/* Single slim TradingView-style bottom bar (range presets + clock + scale toggles) */}
+          {/* Resizable TradingView Bottom Dock: Pine Editor & Strategy Tester */}
+          <BottomDock
+            open={dockOpen}
+            tab={dockTab}
+            onTabChange={setDockTab}
+            onClose={() => {
+              setDockOpen(false);
+              setDockMaximized(false);
+            }}
+            height={dockHeight}
+            onResizeHeight={setDockHeight}
+            maximized={dockMaximized}
+            onToggleMaximize={() => setDockMaximized((v) => !v)}
+            pineScripts={pineScripts}
+            activeScriptId={activeScriptId}
+            onSelectScript={(id) => {
+              setActiveScriptId(id);
+              setBacktestState((prev) => ({ ...prev, result: null }));
+            }}
+            onSaveScript={savePineScript}
+            onCreateScript={createPineScript}
+            onApplyTemplate={(tpl) => usePineTemplate(tpl, { addToChart: true, openEditor: true })}
+            onToggleScriptEnabled={togglePineScript}
+            onUpdateScriptInputs={(id, inputs) => savePineScript(id, { inputs })}
+            activeResult={activePineResult}
+            backtestState={backtestState}
+            chartFirstTime={displayBars[0]?.time ?? null}
+            chartLastTime={displayBars.at(-1)?.time ?? null}
+            chartBarsCount={displayBars.length}
+            onUpdateBacktestConfig={(patch) => setBacktestState((prev) => ({ ...prev, ...patch }))}
+            onRunBacktestAll={runBacktestAll}
+            onJumpToTime={(sec) => chartApi.current?.scrollToTime?.(sec)}
+            frame={frame}
+            zone={zone}
+          />
+
+          {/* Single slim TradingView-style bottom bar (range presets + Pine/Tester + clock + scale toggles) */}
           <div className="tv-bottombar">
             <div className="tv-ranges" role="group" aria-label="Date range presets">
               {BOTTOM_RANGES.map(([label, targetFrame]) => (
@@ -1553,10 +2062,41 @@ export default function Terminal() {
                 disabled={!bars.length || olderLoading || !!replay || hasMore[frame] === false}
                 title={hasMore[frame] === false ? 'Earliest stored candle reached' : 'Load older stored candles'}
                 aria-label="Load older stored candles"
-                onClick={() => load(frame, 'older', lastBars.current[0]?.time)}
+                onClick={() => load(frame, 'older', lastBars.current[0]?.time, { force: true })}
               >
                 <TvIcon name="older" size={14} />
                 <span>{olderLoading ? 'Loading…' : 'Older'}</span>
+              </button>
+              <span className="tv-sep-sm" />
+              <button
+                type="button"
+                className={'tv-dock-trigger' + (dockOpen && dockTab === 'pine' ? ' active' : '')}
+                title="Open Pine Editor"
+                onClick={() => {
+                  if (dockOpen && dockTab === 'pine') setDockOpen(false);
+                  else {
+                    setDockTab('pine');
+                    setDockOpen(true);
+                  }
+                }}
+              >
+                <TvIcon name="pine-code" size={13} />
+                <span>Pine Editor</span>
+              </button>
+              <button
+                type="button"
+                className={'tv-dock-trigger' + (dockOpen && dockTab === 'tester' ? ' active' : '')}
+                title="Open Strategy Tester"
+                onClick={() => {
+                  if (dockOpen && dockTab === 'tester') setDockOpen(false);
+                  else {
+                    setDockTab('tester');
+                    setDockOpen(true);
+                  }
+                }}
+              >
+                <TvIcon name="strategy-tester" size={13} />
+                <span>Strategy Tester</span>
               </button>
             </div>
 
@@ -1964,6 +2504,38 @@ export default function Terminal() {
                       <b>{x.n}</b>
                     </div>
                   ))}
+                  <div className="sectionlabel">BROWSER BAR CACHE (INDEXEDDB)</div>
+                  {cacheStats.length === 0 && <p className="sub">Bars automatically cache locally as you browse timeframes.</p>}
+                  {cacheStats.map((row) => (
+                    <div className="data-row" key={row.key}>
+                      <span>
+                        {row.source} · {row.frame}
+                      </span>
+                      <b>{row.count.toLocaleString()} bars</b>
+                    </div>
+                  ))}
+                  <div className="twobuttons">
+                    <button
+                      type="button"
+                      disabled={allHistoryLoading}
+                      onClick={async () => {
+                        const all = await loadAllHistory(frame, { updateChart: true });
+                        setNotice(`Loaded ${all.length.toLocaleString()} ${frame} bars from storage & local cache.`);
+                      }}
+                    >
+                      {allHistoryLoading ? 'Loading…' : `Load All ${frame}`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await clearBarCache();
+                        setCacheStats([]);
+                        setNotice('Cleared browser bar cache.');
+                      }}
+                    >
+                      Clear Cache
+                    </button>
+                  </div>
                   {Object.keys(quote?.raw || {}).length > 0 && (
                     <>
                       <div className="sectionlabel">RAW QUOTE METADATA</div>
@@ -2107,11 +2679,37 @@ export default function Terminal() {
         </div>
       )}
 
-      {modal && (
+      <IndicatorsModal
+        open={modal === 'indicators'}
+        onClose={() => setModal('')}
+        indicators={indicators}
+        onToggleIndicator={toggleIndicator}
+        onChangePeriod={(id, period) =>
+          setIndicators((old) => old.map((i) => (i.id === id ? { ...i, period: Math.max(2, Math.min(500, period)) } : i)))
+        }
+        pineScripts={pineScripts}
+        onTogglePineScript={togglePineScript}
+        onCreatePineScript={createPineScript}
+        onEditPineScript={(id) => {
+          setActiveScriptId(id);
+          setDockTab('pine');
+          setDockOpen(true);
+        }}
+        onBacktestPineScript={(id) => {
+          setActiveScriptId(id);
+          setDockTab('tester');
+          setDockOpen(true);
+          runBacktestAll(id);
+        }}
+        onDeletePineScript={deletePineScript}
+        onUseTemplate={usePineTemplate}
+      />
+
+      {modal && modal !== 'indicators' && (
         <div className="modalback" onClick={() => setModal('')}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modalhead">
-              <b>{({ indicators: 'Indicators', settings: 'Chart Settings', shortcuts: 'Keyboard Shortcuts' })[modal]}</b>
+              <b>{({ settings: 'Chart Settings', shortcuts: 'Keyboard Shortcuts' })[modal]}</b>
               <button type="button" aria-label="Close modal" onClick={() => setModal('')}>
                 <TvIcon name="close" size={18} />
               </button>
@@ -2132,33 +2730,6 @@ export default function Terminal() {
                   </div>
                 ))}
               </div>
-            ) : modal === 'indicators' ? (
-              <>
-                <div className="searchbox">
-                  <TvIcon name="search" size={16} />
-                  <input autoFocus placeholder="Search indicators" value={search} onChange={(e) => setSearch(e.target.value)} />
-                </div>
-                <p className="sub">Price-based indicators compute on loaded candles.</p>
-                {INDICATORS.filter(([id, name]) => (id + ' ' + name).toLowerCase().includes(search.toLowerCase())).map(([id, name, p]) => (
-                  <div className="indicatorrow" key={id}>
-                    <button type="button" className="indicatorselect" onClick={() => toggleIndicator(id, p)}>
-                      {indicators.some((i) => i.id === id) ? <Check size={15} className="up" /> : <Plus size={15} />} {name}
-                    </button>
-                    {p > 0 && indicators.some((i) => i.id === id) && (
-                      <input
-                        aria-label={`${id} period`}
-                        type="number"
-                        min="2"
-                        max="500"
-                        value={indicators.find((i) => i.id === id).period}
-                        onChange={(e) =>
-                          setIndicators((old) => old.map((i) => (i.id === id ? { ...i, period: Math.max(2, Math.min(500, Number(e.target.value) || 2)) } : i)))
-                        }
-                      />
-                    )}
-                  </div>
-                ))}
-              </>
             ) : (
               <>
                 <label>
@@ -2194,7 +2765,7 @@ export default function Terminal() {
                 <button
                   type="button"
                   className="wide"
-                  onClick={() => saveFile('aurum-workspace.json', JSON.stringify({ drawings, indicators, frame, kind, alerts }, null, 2), 'application/json')}
+                  onClick={() => saveFile('aurum-workspace.json', JSON.stringify({ drawings, indicators, pineScripts, frame, kind, alerts }, null, 2), 'application/json')}
                 >
                   Export workspace JSON
                 </button>
@@ -2204,6 +2775,28 @@ export default function Terminal() {
                 <input hidden ref={fileInput} type="file" accept="application/json,.json" onChange={importWorkspace} />
               </>
             )}
+          </div>
+        </div>
+      )}
+
+      {confirmModal && (
+        <div className="modalback" role="dialog" aria-modal="true" aria-label={confirmModal.title} onClick={() => setConfirmModal(null)}>
+          <div className="modal confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modalhead">
+              <b>{confirmModal.title}</b>
+              <button type="button" aria-label="Close confirmation" onClick={() => setConfirmModal(null)}>
+                <TvIcon name="close" size={18} />
+              </button>
+            </div>
+            <p className="sub">{confirmModal.message}</p>
+            <div className="confirm-actions">
+              <button type="button" className="confirm-cancel" onClick={() => setConfirmModal(null)}>
+                Cancel
+              </button>
+              <button type="button" className="confirm-danger" onClick={confirmModal.onConfirm}>
+                {confirmModal.confirmLabel || 'Confirm'}
+              </button>
+            </div>
           </div>
         </div>
       )}
