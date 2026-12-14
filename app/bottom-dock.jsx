@@ -1,922 +1,415 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Activity, ArrowUpRight, ChartCandlestick, Check, ChevronLeft, ChevronRight, Code2, FilePlus2,
+  Play, Save, SlidersHorizontal, Trash2
+} from 'lucide-react';
 import { PINE_TEMPLATES } from '../lib/pine-engine.mjs';
-import { TvIcon } from './tv-icons';
+import { MAX_BARS } from '../lib/workspace.mjs';
+import './studio.css';
 
-const fmtMoney = (v) => {
-  if (!Number.isFinite(v)) return '—';
-  const sign = v < 0 ? '-' : '';
-  return `${sign}$${Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-};
+const amount = (value, signed = false) => Number.isFinite(value)
+  ? value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: signed ? 'exceptZero' : 'auto' })
+  : value === Infinity ? '∞' : '—';
+const percent = (value) => Number.isFinite(value) ? amount(value) + '%' : '—';
+const tone = (value) => value > 0 ? 'studio-gain' : value < 0 ? 'studio-loss' : '';
+const isoDate = (time) => Number.isFinite(time) ? new Date(time * 1000).toISOString().slice(0, 10) : '';
+const inputValue = (script, spec) => script.inputs?.[spec.key] ?? spec.defval;
+const dateFormat = (zone) => new Intl.DateTimeFormat('en-GB', {
+  timeZone: zone, year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
 
-const fmtSignedMoney = (v) => {
-  if (!Number.isFinite(v)) return '—';
-  const sign = v > 0 ? '+' : v < 0 ? '-' : '';
-  return `${sign}$${Math.abs(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-};
+function Diagnostics({ result }) {
+  if (result?.error) return <p className="studio-loss studio-message" role="alert">{result.error}</p>;
+  if (!result?.warnings?.length) return null;
+  return <details className="studio-message">
+    <summary>{result.warnings.length} compatibility {result.warnings.length === 1 ? 'warning' : 'warnings'}</summary>
+    {result.warnings.map((text) => <p key={text}>{text}</p>)}
+  </details>;
+}
 
-const fmtPct = (v, signed = false) => {
-  if (!Number.isFinite(v)) return '—';
-  const sign = signed && v > 0 ? '+' : '';
-  return `${sign}${v.toFixed(2)}%`;
-};
+function ScriptInputs({ script, specs, onChange }) {
+  const [revision, setRevision] = useState(0);
+  return <aside className="studio-inputs" aria-label="Script inputs">
+    <h3>Script inputs</h3>
+    <p>Changes apply to the saved script.</p>
+    {specs.map((spec) => {
+      const value = inputValue(script, spec);
+      const update = (next) => onChange(script.id, { ...script.inputs, [spec.key]: next });
+      const numeric = ['int', 'float'].includes(spec.type);
+      return <label key={spec.key + revision} className={spec.type === 'bool' ? 'studio-switch' : ''}>
+        {spec.title}
+        {spec.type === 'bool'
+          ? <input type="checkbox" checked={Boolean(value)} onChange={(e) => update(e.target.checked)} />
+          : numeric
+            ? <input type="number" min={spec.minval} max={spec.maxval} defaultValue={value}
+                step={spec.step || (spec.type === 'int' ? 1 : 'any')} required
+                onChange={(e) => { if (e.target.validity.valid) update(e.target.valueAsNumber); }}
+                onBlur={(e) => { if (!e.target.validity.valid) e.target.value = value; }} />
+            : <input value={String(value ?? '')} onChange={(e) => update(e.target.value)} />}
+      </label>;
+    })}
+    <button type="button" disabled={!Object.keys(script.inputs || {}).length}
+      onClick={() => { onChange(script.id, {}); setRevision((value) => value + 1); }}>Reset inputs</button>
+  </aside>;
+}
 
-const fmtRatio = (v) => {
-  if (v === Infinity) return '∞';
-  if (!Number.isFinite(v)) return '—';
-  return v.toFixed(2);
-};
+function Editor({ script, draft, change, save, result, toggle, updateInputs, remove }) {
+  const [showInputs, setShowInputs] = useState(false);
+  const gutter = useRef(null);
+  const releaseTab = useRef(false);
+  const { name, code } = draft || script;
+  const lines = useMemo(() => code.split('\n').map((_, i) => i + 1).join('\n'), [code]);
+  const hasInputs = result?.inputs?.length > 0;
 
-const fmtTs = (sec, zone) => {
-  if (!Number.isFinite(sec)) return '—';
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      timeZone: zone || 'UTC',
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false
-    }).format(new Date(sec * 1000));
-  } catch {
-    return new Date(sec * 1000).toISOString().slice(0, 16).replace('T', ' ');
+  function shortcut(event) {
+    const el = event.target;
+    if (event.ctrlKey || event.metaKey) {
+      if (event.key.toLowerCase() === 's' || event.key === 'Enter') {
+        event.preventDefault();
+        save(event.key === 'Enter');
+      }
+      return;
+    }
+    if (el.tagName !== 'TEXTAREA') return;
+    if (event.key === 'Tab' && !event.shiftKey && !releaseTab.current) {
+      event.preventDefault();
+      if (code.length - (el.selectionEnd - el.selectionStart) + 4 > el.maxLength) return;
+      el.setRangeText('    ', el.selectionStart, el.selectionEnd, 'end');
+      change({ code: el.value });
+    }
+    releaseTab.current = event.key === 'Escape';
   }
-};
 
-function EquityChart({ curve, initialCapital }) {
-  if (!curve || curve.length < 2) {
-    return <div className="st-chart-empty">Not enough equity points to plot curve.</div>;
-  }
-  const W = 780;
-  const H = 172;
-  const padL = 62;
-  const padR = 14;
-  const padT = 14;
-  const padB = 24;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
-
-  const vals = curve.map((p) => p.equity);
-  const minY = Math.min(initialCapital, ...vals);
-  const maxY = Math.max(initialCapital, ...vals);
-  const spanY = Math.max(1e-6, maxY - minY);
-  const xFor = (idx) => padL + (idx / Math.max(1, curve.length - 1)) * plotW;
-  const yFor = (v) => padT + (1 - (v - minY) / spanY) * plotH;
-
-  const baseY = yFor(initialCapital);
-  const linePath = curve.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(i).toFixed(1)},${yFor(p.equity).toFixed(1)}`).join(' ');
-  const areaPath = `${linePath} L${xFor(curve.length - 1).toFixed(1)},${baseY.toFixed(1)} L${xFor(0).toFixed(1)},${baseY.toFixed(1)} Z`;
-
-  const lastEq = curve[curve.length - 1].equity;
-  const positive = lastEq >= initialCapital;
-  const strokeColor = positive ? '#089981' : '#f23645';
-
-  // Drawdown bars at bottom
-  const maxDD = Math.max(0.01, ...curve.map((p) => p.drawdown || 0));
-  const ddH = 26;
-
-  return (
-    <div className="st-equity-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} className="st-equity-svg" preserveAspectRatio="none" aria-label="Strategy equity curve">
-        <line x1={padL} y1={padT} x2={W - padR} y2={padT} stroke="var(--tv-border)" strokeDasharray="3 3" />
-        <line x1={padL} y1={baseY} x2={W - padR} y2={baseY} stroke="var(--tv-muted)" strokeDasharray="3 3" strokeOpacity="0.55" />
-        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="var(--tv-border)" />
-
-        <path d={areaPath} fill={strokeColor} fillOpacity="0.14" />
-        <path d={linePath} fill="none" stroke={strokeColor} strokeWidth="1.8" strokeLinejoin="round" />
-
-        {/* Drawdown shading along bottom */}
-        {curve.length <= 400 &&
-          curve.map((p, i) => {
-            if (!p.drawdown) return null;
-            const h = Math.min(ddH, (p.drawdown / maxDD) * ddH);
-            return (
-              <rect
-                key={i}
-                x={xFor(i) - 1}
-                y={H - padB - h}
-                width="2"
-                height={h}
-                fill="#f23645"
-                fillOpacity="0.28"
-              />
-            );
-          })}
-
-        <text x={padL - 6} y={padT + 9} textAnchor="end" className="st-axis-txt">
-          {fmtMoney(maxY)}
-        </text>
-        <text x={padL - 6} y={baseY + 3} textAnchor="end" className="st-axis-txt">
-          {fmtMoney(initialCapital)}
-        </text>
-        <text x={padL - 6} y={H - padB} textAnchor="end" className="st-axis-txt">
-          {fmtMoney(minY)}
-        </text>
-      </svg>
+  return <div className="studio-editor" onKeyDown={shortcut}>
+    <div className="studio-actions">
+      <input aria-label="Script name" placeholder="Script name" value={name} maxLength={160}
+        onChange={(event) => change({ name: event.target.value })} />
+      {hasInputs && <button type="button" aria-expanded={showInputs} onClick={() => setShowInputs(!showInputs)}>
+        <SlidersHorizontal size={16} />Inputs
+      </button>}
+      <button type="button" disabled={!draft} title="Save script (Ctrl+S)" onClick={() => save(false)}>
+        <Save size={16} />Save
+      </button>
+      <button type="button" className="studio-primary" title={script.enabled ? 'Hide the saved script on the chart' : 'Save and add to chart (Ctrl+Enter)'}
+        onClick={() => script.enabled ? toggle(script.id) : save(true)}>
+        <ChartCandlestick size={17} />{script.enabled ? 'Remove from chart' : draft ? 'Save & add to chart' : 'Add to chart'}
+      </button>
+      {remove && <button type="button" aria-label="Delete script" title="Delete script" onClick={() => remove(script.id)}>
+        <Trash2 size={16} />
+      </button>}
     </div>
-  );
+    <div className="studio-workspace">
+      <div className="studio-code">
+        <pre ref={gutter} aria-hidden="true">{lines}</pre>
+        <textarea spellCheck={false} wrap="off" autoCapitalize="none" autoCorrect="off" value={code}
+          aria-label="Pine Script code editor" maxLength={60000} onChange={(event) => change({ code: event.target.value })}
+          onScroll={(event) => { gutter.current.scrollTop = event.currentTarget.scrollTop; }} />
+      </div>
+      {hasInputs && showInputs && <ScriptInputs script={script} specs={result.inputs} onChange={updateInputs} />}
+    </div>
+    {!draft && <Diagnostics result={result} />}
+    <footer className="studio-status">
+      <span role="status">
+        {draft ? 'Unsaved changes' : <><Check size={15} />Saved</>}
+        {!draft && result?.ok && result.barsProcessed > 0 && ' · ' + result.barsProcessed.toLocaleString() + ' chart bars'}
+      </span>
+      <span>Ctrl+S to save · Ctrl+Enter to apply · Esc then Tab to leave the editor</span>
+    </footer>
+  </div>;
+}
+
+const EquityChart = memo(function EquityChart({ curve, start, date }) {
+  if (!curve || curve.length < 2) return null;
+  const first = curve[0];
+  const last = curve.at(-1);
+  let low = start;
+  let high = start;
+  for (const { equity } of curve) {
+    low = Math.min(equity, low);
+    high = Math.max(equity, high);
+  }
+  const y = (n) => high === low ? 100 : 190 - 180 * (n - low) / (high - low);
+  const path = curve.map(({ time, equity }, i) => {
+    const x = 800 * (time - first.time) / Math.max(1, last.time - first.time);
+    return (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y(equity).toFixed(2);
+  }).join(' ');
+  return <figure className="studio-equity">
+    <figcaption>Equity curve <strong className={tone(last.equity - start)}>{amount(last.equity)}</strong></figcaption>
+    <div>
+      <svg viewBox="0 0 800 200" preserveAspectRatio="none" className={tone(last.equity - start)}
+        role="img" aria-label={'Equity from ' + amount(start) + ' to ' + amount(last.equity)}>
+        <line x1="0" x2="800" y1={y(start)} y2={y(start)} stroke="var(--aurum-muted)" strokeDasharray="5 5" />
+        <path d={path + ' L800 ' + y(start) + ' L0 ' + y(start) + 'Z'} fill="currentColor" fillOpacity=".1" />
+        <path d={path} stroke="currentColor" strokeWidth="2" fill="none" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div><span>{amount(high)}</span><span>{amount(low)}</span></div>
+    </div>
+    <footer><span>{date(first.time)}</span><span>{date(last.time)}</span></footer>
+  </figure>;
+});
+
+function Overview({ bt, jump, date }) {
+  const s = bt.summary;
+  return <>
+    <div className="studio-metrics">
+      <div>Net profit<strong className={tone(s.netProfit)}>{amount(s.netProfit, true)}</strong>{percent(s.netProfitPct)}</div>
+      <div>Closed trades<strong>{s.totalTrades.toLocaleString()}</strong>{s.winningTrades} wins · {s.losingTrades} losses</div>
+      <div>Win rate<strong>{percent(s.winRate)}</strong>Payoff {amount(s.payoffRatio)}</div>
+      <div>Profit factor<strong>{amount(s.profitFactor)}</strong>Sharpe {amount(s.sharpeRatio)}</div>
+      <div>Max drawdown<strong className="studio-loss">{amount(s.maxDrawdown)}</strong>
+        {s.maxDrawdownTroughTime && jump
+          ? <button type="button" className="studio-link" onClick={() => jump(s.maxDrawdownTroughTime)}>
+              {percent(s.maxDrawdownPct)} on chart <ArrowUpRight size={14} />
+            </button> : percent(s.maxDrawdownPct)}
+      </div>
+      <div>Average trade<strong className={tone(s.avgTrade)}>{amount(s.avgTrade, true)}</strong>{s.avgBarsInTrade.toFixed(1)} bars</div>
+    </div>
+    <EquityChart curve={bt.equityCurve} start={s.initialCapital} date={date} />
+  </>;
+}
+
+function Summary({ summary }) {
+  const metrics = [
+    ['Net profit', 'netProfit'], ['Gross profit', 'grossProfit'], ['Gross loss', 'grossLoss'],
+    ['Profit factor', 'profitFactor'], ['Closed trades', 'totalTrades', String], ['Win rate', 'winRate', percent],
+    ['Average trade', 'avgTrade'], ['Average win', 'avgWin'], ['Average loss', 'avgLoss'],
+    ['Largest win', 'largestWin'], ['Largest loss', 'largestLoss'],
+    ['Max consecutive wins', 'maxConsecWins', String], ['Max consecutive losses', 'maxConsecLosses', String],
+    ['Max drawdown', 'maxDrawdown'], ['Buy and hold return', 'buyAndHoldReturn'], ['Commission paid', 'totalCommission']
+  ];
+  return <div className="studio-table"><table>
+    <thead><tr><th>Metric</th><th>All</th><th>Long</th><th>Short</th></tr></thead>
+    <tbody>{metrics.map(([label, key, format = amount]) =>
+      <tr key={key}><th scope="row">{label}</th>
+        {[summary, summary.longStats, summary.shortStats].map((row, index) =>
+          <td key={index}>{row[key] == null ? '—' : format(row[key])}</td>)}
+      </tr>)}</tbody>
+  </table></div>;
+}
+
+function TradeList({ trades, jump, date, digits }) {
+  const [page, setPage] = useState(0);
+  const limit = 50;
+  const total = Math.ceil(trades.length / limit);
+  const end = trades.length - Math.min(total - 1, page) * limit;
+  return <>
+    {total > 1 && <div className="studio-paging">
+      <button disabled={page <= 0} onClick={() => setPage(page - 1)} aria-label="Previous trades"><ChevronLeft size={16} /></button>
+      {Math.min(page + 1, total)} / {total}
+      <button disabled={page >= total - 1} onClick={() => setPage(page + 1)} aria-label="Next trades"><ChevronRight size={16} /></button>
+    </div>}
+    <div className="studio-table"><table>
+      <thead><tr>{['#', 'Side', 'Signal', 'Entry time', 'Exit time', 'Entry', 'Exit', 'Units', 'P&L', 'P&L %', 'Total P&L', 'Bars']
+        .map((label) => <th key={label}>{label}</th>)}</tr></thead>
+      <tbody>{trades.slice(Math.max(0, end - limit), end).reverse().map((trade) =>
+        <tr key={trade.index}>
+          <td>{trade.index}</td><td>{trade.side}</td><td>{trade.entryId} → {trade.exitId}</td>
+          <td><button type="button" className="studio-link" title="View entry on chart"
+            onClick={() => jump(trade.entryTime)}>{date(trade.entryTime)}<ArrowUpRight size={14} /></button></td>
+          <td>{date(trade.exitTime)}</td><td>{trade.entryPrice.toFixed(digits)}</td><td>{trade.exitPrice.toFixed(digits)}</td>
+          <td>{trade.qty}</td><td className={tone(trade.pnl)}>{amount(trade.pnl, true)}</td>
+          <td className={tone(trade.pnlPct)}>{percent(trade.pnlPct)}</td><td>{amount(trade.cumPnl, true)}</td><td>{trade.bars}</td>
+        </tr>)}</tbody>
+    </table></div>
+  </>;
+}
+
+function StrategyReport({ script, state, frame, jump, zone, digits, currency }) {
+  const [section, setSection] = useState('Overview');
+  const date = useMemo(() => {
+    const formatter = dateFormat(zone);
+    return (sec) => formatter.format(new Date(sec * 1000));
+  }, [zone]);
+  const result = state.result;
+  const bt = result.backtest;
+  const settings = [
+    ['Strategy', result.meta.title || script.name], ['Timeframe', frame], ['Tested bars', bt.barsCount.toLocaleString()],
+    ['Warm-up bars', (result.barsProcessed - bt.barsCount).toLocaleString()],
+    ['Execution time', result.elapsedMs + ' ms'], ['Starting capital', amount(bt.summary.initialCapital) + ' ' + currency],
+    ['Order size', state.orderQty + ' units'], ['Commission', state.commissionPct + '%'], ['Slippage per unit', state.slippage],
+    ...result.inputs.map((spec) => [spec.title, String(inputValue(script, spec))])
+  ];
+  return <div className="studio-report">
+    <nav aria-label="Strategy results">
+      {['Overview', 'Summary', 'Trades', 'Settings'].map((label) =>
+        <button type="button" key={label} aria-pressed={section === label} onClick={() => setSection(label)}>{label}</button>)}
+    </nav>
+    <p className="studio-stamp">
+      {bt.barsCount.toLocaleString()} tested bars · {frame} · {currency}
+      {bt.firstTime && bt.lastTime ? ' · ' + date(bt.firstTime) + ' – ' + date(bt.lastTime) + ' (' + zone + ')' : ''}
+    </p>
+    <Diagnostics result={result} />
+    {section === 'Overview' && <Overview bt={bt} jump={jump} date={date} />}
+    {section === 'Summary' && <Summary summary={bt.summary} />}
+    {section === 'Trades' && <TradeList trades={bt.trades} jump={jump} date={date} digits={digits} />}
+    {section === 'Settings' && <dl>{settings.map(([name, value], i) =>
+      <div key={i}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
+  </div>;
+}
+
+function Tester({ script, dirty, save, edit, result, state, update, run, chartFirst, chartLast, chartCount, ...reportProps }) {
+  const report = state.result;
+  const custom = state.range === 'custom';
+  const chartOnly = state.scope === 'chart';
+  const invalidDates = custom && (!state.customFrom || !state.customTo || state.customFrom > state.customTo);
+  const numericInputs = [
+    ['initialCapital', 'Starting capital (' + reportProps.currency + ')', 0.01],
+    ['orderQty', 'Order size (units)', 0.01],
+    ['commissionPct', 'Commission (%)', 0, 100],
+    ['slippage', 'Slippage per unit', 0]
+  ];
+  const indicator = result?.ok && result.meta.kind !== 'strategy';
+  const blocked = state.running || dirty || indicator || invalidDates || (chartOnly && !chartCount);
+  const error = report?.error || result?.error;
+  const hasReport = report?.backtest?.summary?.totalTrades > 0;
+  function emptyMessage() {
+    if (state.running) return ['Running simulation…', 'Loading bars and evaluating your strategy.'];
+    if (dirty) return ['You have unsaved changes', 'Save your current draft before testing it.'];
+    if (error) return ['Check your script', error];
+    if (indicator) return ['Choose a strategy', 'Indicators plot values. Select a strategy script to simulate trades.'];
+    if (invalidDates) return ['Check the dates', 'Choose a start date on or before the end date.'];
+    if (chartOnly && !chartCount) return ['Waiting for bars', 'Open a chart with history or try stored bars.'];
+    if (!report) return ['Ready to test', 'Choose a period and run a backtest to see performance, equity and individual trades.'];
+    if (!report.backtest?.barsCount) return ['No bars available', 'Try a different period, timeframe or symbol.'];
+    if (report.backtest.summary.openProfit) {
+      return ['No closed trades', 'The open position has an unrealized result of ' + amount(report.backtest.summary.openProfit, true) + ' ' + reportProps.currency + '.'];
+    }
+    return ['No closed trades', 'Try a longer period or adjust the strategy inputs in the editor.'];
+  }
+  const [title, detail] = emptyMessage();
+  return <div className="studio-tester">
+    <form onSubmit={(event) => { event.preventDefault(); if (!blocked) run(script.id); }}>
+      <fieldset disabled={state.running}>
+        <legend>Backtest setup</legend>
+        <label>Price history
+          <select value={state.scope} onChange={(e) => update({ scope: e.target.value })}>
+            <option value="all">Latest {MAX_BARS.toLocaleString('en-US')} stored bars</option>
+            <option value="chart">Chart bars ({chartCount.toLocaleString()})</option>
+          </select>
+        </label>
+        <label>Trading period
+          <select value={state.range} onChange={(event) => {
+            const range = event.target.value;
+            const patch = { range };
+            if (range === 'custom') {
+              if (!state.customFrom) patch.customFrom = isoDate(state.firstTime ?? chartFirst);
+              if (!state.customTo) patch.customTo = isoDate(state.lastTime ?? chartLast);
+            }
+            update(patch);
+          }}>
+            <option value="all">Full period</option><option value="1d">Last 24 hours</option>
+            <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
+            <option value="90d">Last 90 days</option><option value="custom">Custom dates</option>
+          </select>
+        </label>
+        {custom && <>
+          <label>From (UTC)<input type="date" value={state.customFrom || ''} required
+            onChange={(e) => update({ customFrom: e.target.value })} /></label>
+          <label>To (UTC)<input type="date" value={state.customTo || ''} required min={state.customFrom || undefined}
+            onChange={(e) => update({ customTo: e.target.value })} /></label>
+        </>}
+        <div className="studio-numbers">
+          {numericInputs.map(([key, label, min, max]) =>
+            <label key={key}>{label}
+              <input type="number" min={min} max={max} step="any" required defaultValue={state[key]}
+                onChange={(e) => { if (e.target.validity.valid) update({ [key]: e.target.valueAsNumber }); }}
+                onBlur={(e) => { if (!e.target.validity.valid) e.target.value = state[key]; }} />
+            </label>)}
+        </div>
+        <button type="submit" className="studio-primary" disabled={blocked}>
+          <Play size={16} />{state.running ? 'Running…' : 'Run backtest'}
+        </button>
+        <p>Simulated trades only. Results use {reportProps.currency} and exclude broker currency conversion.</p>
+      </fieldset>
+    </form>
+    {!state.running && !dirty && !invalidDates && hasReport
+      ? <StrategyReport script={script} state={state} {...reportProps} />
+      : <div className="studio-empty" role="status">
+          <Activity size={28} /><h3>{title}</h3><p>{detail}</p>
+          {dirty && <button type="button" className="studio-primary" onClick={() => save(false)}>Save changes</button>}
+          {!state.running && (dirty || error || indicator || report) && <button type="button" onClick={edit}>Open editor</button>}
+          {!dirty && !error && <Diagnostics result={report} />}
+        </div>}
+  </div>;
 }
 
 export default function BottomDock({
-  open,
-  tab, // 'pine' | 'tester'
-  onTabChange,
-  onClose,
-  height,
-  onResizeHeight,
-  maximized,
-  onToggleMaximize,
-  pineScripts,
-  activeScriptId,
-  onSelectScript,
-  onSaveScript,
-  onCreateScript,
-  onApplyTemplate,
-  onToggleScriptEnabled,
-  onUpdateScriptInputs,
-  activeResult,
-  backtestState, // { running, scope, range, customFrom, customTo, initialCapital, orderQty, commissionPct, slippage, barsCount, firstTime, lastTime, result }
-  chartFirstTime = null,
-  chartLastTime = null,
-  chartBarsCount = 0,
-  onUpdateBacktestConfig,
-  onRunBacktestAll,
-  onJumpToTime,
-  frame,
-  zone
+  open, tab, onTabChange, pineScripts, activeScriptId, onSelectScript, onSaveScript, onCreateScript, onApplyTemplate,
+  onToggleScriptEnabled, onDeleteScript, onUpdateScriptInputs, activeResult, backtestState, chartFirstTime, chartLastTime,
+  chartBarsCount = 0, onUpdateBacktestConfig, onRunBacktestAll, onJumpToTime, frame, zone = 'UTC', priceDigits = 2,
+  quoteCurrency = 'USD'
 }) {
-  const [stSubTab, setStSubTab] = useState('overview'); // 'overview' | 'summary' | 'trades' | 'properties'
-  const [showInputs, setShowInputs] = useState(false);
-  const [showStSettings, setShowStSettings] = useState(false);
-  const [draftName, setDraftName] = useState('');
-  const [draftCode, setDraftCode] = useState('');
-  const [dirty, setDirty] = useState(false);
-  const editorRef = useRef(null);
-  const gutterRef = useRef(null);
-
-  const activeScript = useMemo(
-    () => pineScripts.find((s) => s.id === activeScriptId) || pineScripts[0] || null,
-    [pineScripts, activeScriptId]
-  );
-
+  // Drafts belong to scripts, not their timestamps. Input edits, chart
+  // visibility changes and switching pages leave unsaved work in place.
+  const [drafts, setDrafts] = useState(() => new Map());
   useEffect(() => {
-    if (!activeScript) return;
-    setDraftName(activeScript.name);
-    setDraftCode(activeScript.code);
-    setDirty(false);
-  }, [activeScript?.id, activeScript?.updatedAt]);
-
-  const lineCount = useMemo(() => Math.max(12, draftCode.split('\n').length), [draftCode]);
-
+    setDrafts((old) => {
+      if (!old.size) return old;
+      const remaining = new Map(old);
+      for (const id of old.keys()) if (!pineScripts.some((s) => s.id === id)) remaining.delete(id);
+      return remaining.size === old.size ? old : remaining;
+    });
+  }, [pineScripts]);
   if (!open) return null;
 
-  const startDrag = (e) => {
-    e.preventDefault();
-    const startY = e.clientY;
-    const startH = height;
-    const move = (ev) => {
-      const next = Math.max(180, Math.min(Math.round((window.innerHeight || 820) * 0.78), startH + (startY - ev.clientY)));
-      onResizeHeight(next);
-    };
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  };
-
-  const handleSave = (enableOnChart = null) => {
-    if (!activeScript) return;
-    onSaveScript(activeScript.id, {
-      name: draftName.trim() || 'Untitled Pine Script',
-      code: draftCode,
-      ...(enableOnChart !== null ? { enabled: enableOnChart } : {})
+  const script = pineScripts.find((s) => s.id === activeScriptId) || pineScripts[0];
+  const draft = drafts.get(script?.id);
+  function change(patch) {
+    setDrafts((old) => {
+      const next = new Map(old);
+      const saved = { name: script.name, code: script.code };
+      const edited = { ...(old.get(script.id) || saved), ...patch };
+      if (edited.name === saved.name && edited.code === saved.code) next.delete(script.id);
+      else next.set(script.id, edited);
+      return next;
     });
-    setDirty(false);
-  };
+  }
+  function save(apply) {
+    if (!draft && (!apply || script.enabled)) return;
+    const { code, name } = draft || script;
+    onSaveScript(script.id, { name: name.trim() || 'Untitled script', code, ...(apply ? { enabled: true } : {}) });
+    setDrafts((old) => {
+      const next = new Map(old);
+      next.delete(script.id);
+      return next;
+    });
+  }
 
-  const handleEditorKeyDown = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      e.preventDefault();
-      handleSave(true);
-      return;
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      handleSave(null);
-      return;
-    }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const el = e.currentTarget;
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
-      const next = draftCode.slice(0, start) + '    ' + draftCode.slice(end);
-      setDraftCode(next);
-      setDirty(true);
-      requestAnimationFrame(() => {
-        el.selectionStart = el.selectionEnd = start + 4;
-      });
-    }
-  };
-
-  const testerResult = backtestState?.result || activeResult;
-  const bt = testerResult?.backtest || null;
-  const sum = bt?.summary || null;
-  const inputsSpec = activeResult?.inputs || testerResult?.inputs || [];
-  const availFirst = backtestState.firstTime ?? chartFirstTime;
-  const availLast = backtestState.lastTime ?? chartLastTime;
-  const availBars = backtestState.barsCount || testerResult?.barsProcessed || chartBarsCount || 0;
-  const toIsoDate = (sec) => (Number.isFinite(sec) ? new Date(sec * 1000).toISOString().slice(0, 10) : '');
-
-  return (
-    <section
-      className={'tv-dock' + (maximized ? ' maximized' : '')}
-      style={maximized ? undefined : { height }}
-      aria-label="Pine Editor and Strategy Tester"
-    >
-      <div className="tv-dock-resizer" onPointerDown={startDrag} title="Drag to resize bottom panel" />
-
-      <div className="tv-dock-header">
-        <div className="tv-dock-tabs">
-          <button
-            type="button"
-            className={'tv-dock-tab' + (tab === 'pine' ? ' active' : '')}
-            onClick={() => onTabChange('pine')}
-          >
-            <TvIcon name="pine-code" size={15} />
-            <span>Pine Editor</span>
-          </button>
-          <button
-            type="button"
-            className={'tv-dock-tab' + (tab === 'tester' ? ' active' : '')}
-            onClick={() => onTabChange('tester')}
-          >
-            <TvIcon name="strategy-tester" size={15} />
-            <span>Strategy Tester</span>
-            {sum && sum.totalTrades > 0 && (
-              <span className={'tv-dock-metric ' + (sum.netProfit >= 0 ? 'up' : 'down')}>
-                {fmtSignedMoney(sum.netProfit)}
-              </span>
-            )}
-          </button>
-        </div>
-
-        <div className="tv-dock-script-pick">
-          <select
-            aria-label="Active Pine script"
-            value={activeScript?.id || ''}
-            onChange={(e) => onSelectScript(e.target.value)}
-          >
-            {pineScripts.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="tv-dock-win">
-          <button
-            type="button"
-            className="tv-icon-btn sm"
-            title={maximized ? 'Restore height' : 'Maximize panel'}
-            aria-label={maximized ? 'Restore bottom panel' : 'Maximize bottom panel'}
-            onClick={onToggleMaximize}
-          >
-            <TvIcon name={maximized ? 'chevron-down' : 'chevron-up'} size={15} />
-          </button>
-          <button
-            type="button"
-            className="tv-icon-btn sm"
-            title="Close bottom panel"
-            aria-label="Close bottom panel"
-            onClick={onClose}
-          >
-            <TvIcon name="close" size={15} />
-          </button>
-        </div>
-      </div>
-
-      {/* ── PINE EDITOR TAB ──────────────────────────────────────────── */}
-      {tab === 'pine' && (
-        <div className="pine-pane">
-          <div className="pine-toolbar">
-            <input
-              type="text"
-              className="pine-name-input"
-              value={draftName}
-              aria-label="Script name"
-              placeholder="Script name"
-              onChange={(e) => {
-                setDraftName(e.target.value);
-                setDirty(true);
-              }}
-            />
-
-            <select
-              className="pine-tpl-select"
-              aria-label="Load starter template"
-              value=""
-              onChange={(e) => {
-                const tpl = PINE_TEMPLATES.find((t) => t.id === e.target.value);
-                if (tpl) onApplyTemplate(tpl);
-              }}
-            >
-              <option value="" disabled>
-                Load Template...
-              </option>
-              {PINE_TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-
-            <button type="button" className="pine-btn" onClick={onCreateScript} title="Create blank Pine script">
-              <TvIcon name="plus" size={14} />
-              <span>New</span>
-            </button>
-
-            <button
-              type="button"
-              className={'pine-btn' + (dirty ? ' dirty' : '')}
-              onClick={() => handleSave(null)}
-              title="Save script (Ctrl+S)"
-            >
-              <TvIcon name="save" size={14} />
-              <span>Save</span>
-            </button>
-
-            <button
-              type="button"
-              className="pine-btn primary"
-              onClick={() => handleSave(true)}
-              title="Save & apply script to chart (Ctrl+Enter)"
-            >
-              <TvIcon name="play" size={14} />
-              <span>{activeScript?.enabled ? 'Update on chart' : 'Add to chart'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="pine-btn accent"
-              onClick={() => {
-                handleSave(true);
-                onTabChange('tester');
-                onRunBacktestAll(activeScript?.id, draftCode);
-              }}
-              title="Backtest strategy across all stored historical bars"
-            >
-              <TvIcon name="strategy-tester" size={14} />
-              <span>Backtest All Data</span>
-            </button>
-
-            {inputsSpec.length > 0 && (
-              <button
-                type="button"
-                className={'pine-btn' + (showInputs ? ' active' : '')}
-                onClick={() => setShowInputs((v) => !v)}
-              >
-                <TvIcon name="settings" size={14} />
-                <span>Inputs ({inputsSpec.length})</span>
-              </button>
-            )}
-
-            <div className="pine-status">
-              {activeResult?.error ? (
-                <span className="down" title={activeResult.error}>
-                  Error: {activeResult.error}
-                </span>
-              ) : activeResult?.ok ? (
-                <span className="muted">
-                  Compiled · {activeResult.barsProcessed?.toLocaleString() || 0} bars ({activeResult.elapsedMs}ms)
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="pine-workspace">
-            <div className="pine-editor-wrap">
-              <div className="pine-gutter" ref={gutterRef} aria-hidden="true">
-                {Array.from({ length: lineCount }, (_, idx) => (
-                  <div key={idx}>{idx + 1}</div>
-                ))}
-              </div>
-              <textarea
-                ref={editorRef}
-                className="pine-textarea"
-                spellCheck={false}
-                value={draftCode}
-                aria-label="Pine Script code editor"
-                onChange={(e) => {
-                  setDraftCode(e.target.value);
-                  setDirty(true);
-                }}
-                onScroll={(e) => {
-                  if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
-                }}
-                onKeyDown={handleEditorKeyDown}
-              />
-            </div>
-
-            {showInputs && inputsSpec.length > 0 && activeScript && (
-              <aside className="pine-inputs-drawer" aria-label="Script inputs">
-                <div className="pine-inputs-head">
-                  <span>Script Inputs</span>
-                  <button type="button" className="tv-icon-btn sm" onClick={() => setShowInputs(false)}>
-                    <TvIcon name="close" size={13} />
-                  </button>
-                </div>
-                <div className="pine-inputs-list">
-                  {inputsSpec.map((inp) => {
-                    const currentVal = Object.prototype.hasOwnProperty.call(activeScript.inputs || {}, inp.key)
-                      ? activeScript.inputs[inp.key]
-                      : inp.defval;
-                    return (
-                      <label key={inp.key} className="pine-input-row">
-                        <span>{inp.title}</span>
-                        {inp.type === 'bool' ? (
-                          <input
-                            type="checkbox"
-                            checked={Boolean(currentVal)}
-                            onChange={(e) => onUpdateScriptInputs(activeScript.id, { ...activeScript.inputs, [inp.key]: e.target.checked })}
-                          />
-                        ) : inp.type === 'int' || inp.type === 'float' ? (
-                          <input
-                            type="number"
-                            min={inp.minval}
-                            max={inp.maxval}
-                            step={inp.step || (inp.type === 'int' ? 1 : 0.1)}
-                            value={currentVal ?? ''}
-                            onChange={(e) =>
-                              onUpdateScriptInputs(activeScript.id, {
-                                ...activeScript.inputs,
-                                [inp.key]: inp.type === 'int' ? Math.trunc(Number(e.target.value)) : Number(e.target.value)
-                              })
-                            }
-                          />
-                        ) : (
-                          <input
-                            type="text"
-                            value={String(currentVal ?? '')}
-                            onChange={(e) =>
-                              onUpdateScriptInputs(activeScript.id, { ...activeScript.inputs, [inp.key]: e.target.value })
-                            }
-                          />
-                        )}
-                      </label>
-                    );
-                  })}
-                </div>
-              </aside>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ── STRATEGY TESTER TAB ──────────────────────────────────────── */}
-      {tab === 'tester' && (
-        <div className="st-pane">
-          <div className="st-config-bar">
-            <label className="st-ctrl">
-              <span>Range</span>
-              <select
-                value={backtestState.range}
-                onChange={(e) => {
-                  const nextRange = e.target.value;
-                  const patch = { range: nextRange };
-                  if (nextRange === 'custom') {
-                    if (!backtestState.customFrom && availFirst) patch.customFrom = toIsoDate(availFirst);
-                    if (!backtestState.customTo && availLast) patch.customTo = toIsoDate(availLast);
-                  }
-                  onUpdateBacktestConfig(patch);
-                }}
-              >
-                <option value="all">All available data</option>
-                <option value="1d">Last 24 hours</option>
-                <option value="7d">Last 7 days</option>
-                <option value="30d">Last 30 days</option>
-                <option value="90d">Last 90 days</option>
-                <option value="custom">Custom date range...</option>
-              </select>
-            </label>
-
-            {backtestState.range === 'custom' && (
-              <div className="st-date-inputs">
-                <input
-                  type="date"
-                  aria-label="Backtest start date"
-                  value={backtestState.customFrom || ''}
-                  min={availFirst ? toIsoDate(availFirst) : undefined}
-                  max={availLast ? toIsoDate(availLast) : undefined}
-                  onChange={(e) => onUpdateBacktestConfig({ customFrom: e.target.value })}
-                />
-                <span className="muted">→</span>
-                <input
-                  type="date"
-                  aria-label="Backtest end date"
-                  value={backtestState.customTo || ''}
-                  min={availFirst ? toIsoDate(availFirst) : undefined}
-                  max={availLast ? toIsoDate(availLast) : undefined}
-                  onChange={(e) => onUpdateBacktestConfig({ customTo: e.target.value })}
-                />
-              </div>
-            )}
-
-            <label className="st-ctrl">
-              <span>Data Scope</span>
-              <select
-                value={backtestState.scope}
-                onChange={(e) => onUpdateBacktestConfig({ scope: e.target.value })}
-              >
-                <option value="all">All Stored History (SQLite + Local Cache)</option>
-                <option value="chart">Loaded Chart Bars</option>
-              </select>
-            </label>
-
-            <button
-              type="button"
-              className={'st-cfg-btn' + (showStSettings ? ' active' : '')}
-              onClick={() => setShowStSettings((v) => !v)}
-            >
-              <TvIcon name="settings" size={14} />
-              <span>
-                {fmtMoney(backtestState.initialCapital)} · {backtestState.orderQty} oz
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="pine-btn primary"
-              disabled={backtestState.running}
-              onClick={() => onRunBacktestAll(activeScript?.id, dirty ? draftCode : undefined)}
-            >
-              <TvIcon name="play" size={13} />
-              <span>{backtestState.running ? 'Running...' : 'Backtest All Data'}</span>
-            </button>
-
-            <div className="st-span-info muted">
-              {frame} · {availBars.toLocaleString()} bars
-              {availFirst && availLast
-                ? ` (${fmtTs(availFirst, zone)} — ${fmtTs(availLast, zone)})`
-                : ''}
-            </div>
-          </div>
-
-          {showStSettings && (
-            <div className="st-settings-strip">
-              <label>
-                Initial Capital ($)
-                <input
-                  type="number"
-                  min="100"
-                  step="500"
-                  value={backtestState.initialCapital}
-                  onChange={(e) => onUpdateBacktestConfig({ initialCapital: Math.max(100, Number(e.target.value) || 10000) })}
-                />
-              </label>
-              <label>
-                Order Size (oz)
-                <input
-                  type="number"
-                  min="0.01"
-                  step="0.1"
-                  value={backtestState.orderQty}
-                  onChange={(e) => onUpdateBacktestConfig({ orderQty: Math.max(0.01, Number(e.target.value) || 1) })}
-                />
-              </label>
-              <label>
-                Commission (%)
-                <input
-                  type="number"
-                  min="0"
-                  max="5"
-                  step="0.01"
-                  value={backtestState.commissionPct}
-                  onChange={(e) => onUpdateBacktestConfig({ commissionPct: Math.max(0, Number(e.target.value) || 0) })}
-                />
-              </label>
-              <label>
-                Slippage ($/oz)
-                <input
-                  type="number"
-                  min="0"
-                  max="20"
-                  step="0.05"
-                  value={backtestState.slippage}
-                  onChange={(e) => onUpdateBacktestConfig({ slippage: Math.max(0, Number(e.target.value) || 0) })}
-                />
-              </label>
-            </div>
-          )}
-
-          {testerResult?.error && (
-            <div className="st-error-banner">
-              <strong>Pine Script Error:</strong> {testerResult.error}
-            </div>
-          )}
-
-          {!sum || sum.totalTrades === 0 ? (
-            <div className="st-empty-state">
-              <TvIcon name="candles" size={38} />
-              <h3>Trades are required to see strategy report</h3>
-              <p>
-                {testerResult?.meta?.kind !== 'strategy'
-                  ? 'The active script is an indicator. Switch to a Pine strategy or use strategy(...) to run a backtest.'
-                  : 'This strategy did not generate any closed trades with the current bars and settings. Try loading more history, changing timeframe, or adjusting parameters.'}
-              </p>
-              <div className="st-empty-actions">
-                <button
-                  type="button"
-                  className="pine-btn primary"
-                  onClick={() => onRunBacktestAll(activeScript?.id, dirty ? draftCode : undefined)}
-                >
-                  Run Full-History Backtest
-                </button>
-                <button type="button" className="pine-btn" onClick={() => onTabChange('pine')}>
-                  Open Pine Editor
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="st-report">
-              <div className="st-subtabs" role="tablist">
-                {[
-                  ['overview', 'Overview'],
-                  ['summary', 'Performance Summary'],
-                  ['trades', `List of Trades (${bt.trades.length})`],
-                  ['properties', 'Properties']
-                ].map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={stSubTab === id}
-                    className={stSubTab === id ? 'active' : ''}
-                    onClick={() => setStSubTab(id)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {stSubTab === 'overview' && (
-                <div className="st-overview">
-                  <div className="st-kpi-grid">
-                    <div className="st-kpi">
-                      <span className="st-kpi-label">Net Profit</span>
-                      <strong className={sum.netProfit >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.netProfit)}</strong>
-                      <small className={sum.netProfitPct >= 0 ? 'up' : 'down'}>{fmtPct(sum.netProfitPct, true)}</small>
-                    </div>
-                    <div className="st-kpi">
-                      <span className="st-kpi-label">Total Closed Trades</span>
-                      <strong>{sum.totalTrades}</strong>
-                      <small className="muted">
-                        {sum.winningTrades}W · {sum.losingTrades}L
-                      </small>
-                    </div>
-                    <div className="st-kpi">
-                      <span className="st-kpi-label">Percent Profitable</span>
-                      <strong>{fmtPct(sum.winRate)}</strong>
-                      <small className="muted">Payoff {fmtRatio(sum.payoffRatio)}</small>
-                    </div>
-                    <div className="st-kpi">
-                      <span className="st-kpi-label">Profit Factor</span>
-                      <strong className={sum.profitFactor >= 1 ? 'up' : 'down'}>{fmtRatio(sum.profitFactor)}</strong>
-                      <small className="muted">Sharpe {fmtRatio(sum.sharpeRatio)}</small>
-                    </div>
-                    <button
-                      type="button"
-                      className="st-kpi clickable"
-                      disabled={sum.maxDrawdownTroughTime == null}
-                      title={sum.maxDrawdownTroughTime != null ? 'Click to jump chart to Max Drawdown trough' : 'No drawdown recorded'}
-                      onClick={() => sum.maxDrawdownTroughTime != null && onJumpToTime?.(sum.maxDrawdownTroughTime)}
-                    >
-                      <span className="st-kpi-label">Max Drawdown ↗</span>
-                      <strong className="down">-{fmtMoney(sum.maxDrawdown)}</strong>
-                      <small className="down">-{fmtPct(sum.maxDrawdownPct)}</small>
-                    </button>
-                    <div className="st-kpi">
-                      <span className="st-kpi-label">Avg Trade</span>
-                      <strong className={sum.avgTrade >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.avgTrade)}</strong>
-                      <small className="muted">{sum.avgBarsInTrade.toFixed(1)} avg bars</small>
-                    </div>
-                  </div>
-                  <EquityChart curve={bt.equityCurve} initialCapital={sum.initialCapital} />
-                </div>
-              )}
-
-              {stSubTab === 'summary' && (
-                <div className="st-table-wrap">
-                  <table className="st-table">
-                    <thead>
-                      <tr>
-                        <th>Metric</th>
-                        <th>All</th>
-                        <th>Long</th>
-                        <th>Short</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>Net Profit</td>
-                        <td className={sum.netProfit >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.netProfit)} ({fmtPct(sum.netProfitPct, true)})</td>
-                        <td className={sum.longStats.netProfit >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.longStats.netProfit)}</td>
-                        <td className={sum.shortStats.netProfit >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.shortStats.netProfit)}</td>
-                      </tr>
-                      <tr>
-                        <td>Gross Profit</td>
-                        <td className="up">{fmtMoney(sum.grossProfit)}</td>
-                        <td className="up">{fmtMoney(sum.longStats.grossProfit)}</td>
-                        <td className="up">{fmtMoney(sum.shortStats.grossProfit)}</td>
-                      </tr>
-                      <tr>
-                        <td>Gross Loss</td>
-                        <td className="down">{fmtMoney(sum.grossLoss)}</td>
-                        <td className="down">{fmtMoney(sum.longStats.grossLoss)}</td>
-                        <td className="down">{fmtMoney(sum.shortStats.grossLoss)}</td>
-                      </tr>
-                      <tr>
-                        <td>Profit Factor</td>
-                        <td>{fmtRatio(sum.profitFactor)}</td>
-                        <td>{fmtRatio(sum.longStats.profitFactor)}</td>
-                        <td>{fmtRatio(sum.shortStats.profitFactor)}</td>
-                      </tr>
-                      <tr>
-                        <td>Total Closed Trades</td>
-                        <td>{sum.totalTrades}</td>
-                        <td>{sum.longStats.totalTrades}</td>
-                        <td>{sum.shortStats.totalTrades}</td>
-                      </tr>
-                      <tr>
-                        <td>Percent Profitable</td>
-                        <td>{fmtPct(sum.winRate)}</td>
-                        <td>{fmtPct(sum.longStats.winRate)}</td>
-                        <td>{fmtPct(sum.shortStats.winRate)}</td>
-                      </tr>
-                      <tr>
-                        <td>Avg Trade</td>
-                        <td className={sum.avgTrade >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.avgTrade)}</td>
-                        <td>{fmtSignedMoney(sum.longStats.avgTrade)}</td>
-                        <td>{fmtSignedMoney(sum.shortStats.avgTrade)}</td>
-                      </tr>
-                      <tr>
-                        <td>Avg Winning Trade</td>
-                        <td className="up">{fmtMoney(sum.avgWin)}</td>
-                        <td>{fmtMoney(sum.longStats.avgWin)}</td>
-                        <td>{fmtMoney(sum.shortStats.avgWin)}</td>
-                      </tr>
-                      <tr>
-                        <td>Avg Losing Trade</td>
-                        <td className="down">{fmtMoney(sum.avgLoss)}</td>
-                        <td>{fmtMoney(sum.longStats.avgLoss)}</td>
-                        <td>{fmtMoney(sum.shortStats.avgLoss)}</td>
-                      </tr>
-                      <tr>
-                        <td>Largest Winning Trade</td>
-                        <td className="up">{fmtMoney(sum.largestWin)}</td>
-                        <td>{fmtMoney(sum.longStats.largestWin)}</td>
-                        <td>{fmtMoney(sum.shortStats.largestWin)}</td>
-                      </tr>
-                      <tr>
-                        <td>Largest Losing Trade</td>
-                        <td className="down">{fmtMoney(sum.largestLoss)}</td>
-                        <td>{fmtMoney(sum.longStats.largestLoss)}</td>
-                        <td>{fmtMoney(sum.shortStats.largestLoss)}</td>
-                      </tr>
-                      <tr>
-                        <td>Max Consecutive Wins / Losses</td>
-                        <td>{sum.maxConsecWins} / {sum.maxConsecLosses}</td>
-                        <td>—</td>
-                        <td>—</td>
-                      </tr>
-                      <tr>
-                        <td>Max Drawdown</td>
-                        <td className="down">{fmtMoney(sum.maxDrawdown)} ({fmtPct(sum.maxDrawdownPct)})</td>
-                        <td>—</td>
-                        <td>—</td>
-                      </tr>
-                      <tr>
-                        <td>Buy &amp; Hold Return</td>
-                        <td className={sum.buyAndHoldReturn >= 0 ? 'up' : 'down'}>{fmtSignedMoney(sum.buyAndHoldReturn)} ({fmtPct(sum.buyAndHoldPct, true)})</td>
-                        <td>—</td>
-                        <td>—</td>
-                      </tr>
-                      <tr>
-                        <td>Commission Paid</td>
-                        <td>{fmtMoney(sum.totalCommission)}</td>
-                        <td>—</td>
-                        <td>—</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {stSubTab === 'trades' && (
-                <div className="st-table-wrap">
-                  <table className="st-table trades">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Side</th>
-                        <th>Signal</th>
-                        <th>Entry Time</th>
-                        <th>Exit Time</th>
-                        <th>Entry</th>
-                        <th>Exit</th>
-                        <th>Qty</th>
-                        <th>P&amp;L</th>
-                        <th>P&amp;L %</th>
-                        <th>Cum. P&amp;L</th>
-                        <th>Bars</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bt.trades
-                        .slice()
-                        .reverse()
-                        .map((t) => (
-                          <tr
-                            key={t.index}
-                            className="clickable"
-                            title="Click to jump chart to trade entry"
-                            onClick={() => onJumpToTime?.(t.entryTime)}
-                          >
-                            <td>{t.index}</td>
-                            <td className={t.side === 'long' ? 'up' : 'down'}>{t.side.toUpperCase()}</td>
-                            <td>
-                              {t.entryId} → {t.exitId}
-                            </td>
-                            <td>{fmtTs(t.entryTime, zone)}</td>
-                            <td>{fmtTs(t.exitTime, zone)}</td>
-                            <td>{t.entryPrice.toFixed(2)}</td>
-                            <td>{t.exitPrice.toFixed(2)}</td>
-                            <td>{t.qty}</td>
-                            <td className={t.pnl >= 0 ? 'up' : 'down'}>{fmtSignedMoney(t.pnl)}</td>
-                            <td className={t.pnlPct >= 0 ? 'up' : 'down'}>{fmtPct(t.pnlPct, true)}</td>
-                            <td className={t.cumPnl >= 0 ? 'up' : 'down'}>{fmtSignedMoney(t.cumPnl)}</td>
-                            <td>{t.bars}</td>
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {stSubTab === 'properties' && (
-                <div className="st-props">
-                  <div className="st-prop-row">
-                    <span>Strategy</span>
-                    <strong>{testerResult.meta?.title || activeScript?.name}</strong>
-                  </div>
-                  <div className="st-prop-row">
-                    <span>Timeframe</span>
-                    <strong>{frame}</strong>
-                  </div>
-                  <div className="st-prop-row">
-                    <span>Bars Processed</span>
-                    <strong>{(testerResult.barsProcessed || 0).toLocaleString()}</strong>
-                  </div>
-                  <div className="st-prop-row">
-                    <span>Execution Time</span>
-                    <strong>{testerResult.elapsedMs} ms</strong>
-                  </div>
-                  <div className="st-prop-row">
-                    <span>Initial Capital</span>
-                    <strong>{fmtMoney(sum.initialCapital)}</strong>
-                  </div>
-                  <div className="st-prop-row">
-                    <span>Order Size</span>
-                    <strong>{backtestState.orderQty} oz</strong>
-                  </div>
-                  <div className="st-prop-row">
-                    <span>Commission / Slippage</span>
-                    <strong>
-                      {backtestState.commissionPct}% / ${backtestState.slippage}
-                    </strong>
-                  </div>
-                  {inputsSpec.map((inp) => (
-                    <div className="st-prop-row" key={inp.key}>
-                      <span>Input · {inp.title}</span>
-                      <strong>
-                        {String(
-                          Object.prototype.hasOwnProperty.call(activeScript?.inputs || {}, inp.key)
-                            ? activeScript.inputs[inp.key]
-                            : inp.defval
-                        )}
-                      </strong>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-    </section>
-  );
+  return <section className="studio-shell" aria-label="Pine editor and strategy tester">
+    <div className="studio-bar">
+      <nav aria-label="Studio tools">
+        <button type="button" aria-pressed={tab === 'pine'} onClick={() => onTabChange('pine')}>
+          <Code2 size={17} />Pine editor
+        </button>
+        <button type="button" aria-pressed={tab === 'tester'} onClick={() => onTabChange('tester')}>
+          <Activity size={17} />Strategy tester
+        </button>
+      </nav>
+      {script && <select aria-label="Active Pine script" value={script.id} disabled={backtestState.running}
+        onChange={(e) => onSelectScript(e.target.value)}>
+        {pineScripts.map((item) => <option key={item.id} value={item.id}>{item.name}{drafts.has(item.id) ? ' •' : ''}</option>)}
+      </select>}
+      <select aria-label="Open template" value="" disabled={backtestState.running} onChange={(e) => {
+        const template = PINE_TEMPLATES.find((item) => item.id === e.target.value);
+        if (template) onApplyTemplate(template);
+      }}>
+        <option value="" disabled>Templates</option>
+        {PINE_TEMPLATES.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}
+      </select>
+      <button type="button" disabled={backtestState.running} onClick={onCreateScript}>
+        <FilePlus2 size={16} />New script
+      </button>
+    </div>
+    {!script
+      ? <div className="studio-empty"><Code2 size={28} /><h3>Start a script</h3><p>Create a new script or choose a template above.</p></div>
+      : tab === 'pine'
+        ? <Editor key={script.id} script={script} draft={draft} change={change} save={save} result={activeResult}
+            toggle={onToggleScriptEnabled} remove={onDeleteScript} updateInputs={onUpdateScriptInputs} />
+        : <Tester key={script.id} script={script} dirty={!!draft} save={save} edit={() => onTabChange('pine')} result={activeResult}
+            state={backtestState} update={onUpdateBacktestConfig} run={onRunBacktestAll} chartFirst={chartFirstTime}
+            chartLast={chartLastTime} chartCount={chartBarsCount} frame={frame} jump={onJumpToTime} zone={zone}
+            digits={priceDigits} currency={quoteCurrency} />}
+  </section>;
 }

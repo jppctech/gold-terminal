@@ -1,5 +1,5 @@
 {
-  "name": "aurum-terminal",
+  "name": "tickspire",
   "version": "4.0.0",
   "private": true,
   "type": "module",
@@ -8,10 +8,16 @@
   },
   "scripts": {
     "dev": "node server/index.mjs --dev",
+    "desktop:build": "powershell.exe -NoProfile -File desktop/build.ps1",
+    "desktop:install": "powershell.exe -NoProfile -File desktop/build.ps1 -Install",
+    "desktop:test": "powershell.exe -NoProfile -File desktop/test.ps1",
     "build": "next build",
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
     "backup": "node server/backup.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5"
   },
   "dependencies": {
     "lightweight-charts": "^5.0.9",

@@ -1,3 +1,23 @@
 'use client';
-import {Play,Pause,SkipBack,SkipForward,X,History} from 'lucide-react';
-export default function Replay({bars,index,playing,setPlaying,speed,setSpeed,setIndex,onClose}){return <div className="replaybar"><span className="replay-label"><History size={15}/> BAR REPLAY</span><button title="Previous candle" disabled={index<=0} onClick={()=>setIndex(index-1)}><SkipBack size={16}/></button><button title={playing?'Pause':'Play'} disabled={index>=bars.length-1&&!playing} onClick={()=>setPlaying(!playing)}>{playing?<Pause size={17}/>:<Play size={17}/>}</button><button title="Next candle" disabled={index>=bars.length-1} onClick={()=>setIndex(index+1)}><SkipForward size={16}/></button><select aria-label="Replay speed" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,2,4,8].map(n=><option key={n} value={n}>{n}×</option>)}</select><input type="range" aria-label="Replay candle" min={0} max={Math.max(0,bars.length-1)} value={index} onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}}/><span className="replay-time">{bars[index]?new Date(bars[index].time*1000).toISOString().slice(0,16).replace('T',' '):'—'} UTC · {index+1}/{bars.length}</span><button title="Exit replay" onClick={onClose}><X size={17}/></button></div>}
+
+import { Play, Pause, SkipBack, SkipForward, X, History } from 'lucide-react';
+
+export default function Replay({ bars, index, playing, setPlaying, speed, setSpeed, setIndex, onClose, zone = 'UTC' }) {
+  const atEnd = index >= bars.length - 1;
+  const time = bars[index]?.time;
+  const label = time ? new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(time * 1000)) : '—';
+  return (
+    <div className="replaybar">
+      <span className="replay-label"><History size={16} /> BAR REPLAY</span>
+      <button title="Previous candle" disabled={index <= 0} onClick={() => setIndex(index - 1)}><SkipBack size={16} /></button>
+      <button title={playing ? 'Pause' : 'Play'} disabled={atEnd && !playing} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
+      <button title="Next candle" disabled={atEnd} onClick={() => setIndex(index + 1)}><SkipForward size={16} /></button>
+      <select aria-label="Replay speed" value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+        {[0.5, 1, 2, 4, 8].map((value) => <option key={value} value={value}>{value}×</option>)}
+      </select>
+      <input type="range" aria-label="Replay candle" min={0} max={Math.max(0, bars.length - 1)} value={index} onChange={(event) => { setPlaying(false); setIndex(Number(event.target.value)); }} />
+      <span className="replay-time">{label} · {bars.length ? index + 1 : 0}/{bars.length}</span>
+      <button title="Exit replay" onClick={onClose}><X size={17} /></button>
+    </div>
+  );
+}

@@ -1,0 +1,345 @@
+.terminal.aurum {
+  --aurum-accent:#4b50ca; --aurum-accent-soft:#edeeff; --aurum-surface:#fff;
+  --aurum-sunken:#f3f5f9; --aurum-line:#e1e5ee; --aurum-ink:#1b2234; --aurum-muted:#606b80;
+  --gain:#087d6e; --loss:#c33e52; --float-shadow:0 10px 34px #2227481a;
+  --tv-accent:var(--aurum-accent); --tv-accent-text:var(--aurum-accent); --tv-active-bg:var(--aurum-accent-soft);
+  --tv-text:var(--aurum-ink); --tv-text-strong:var(--aurum-ink); --tv-muted:var(--aurum-muted); --tv-icon:var(--aurum-muted);
+  --tv-bg:var(--aurum-surface); --tv-panel:var(--aurum-surface); --tv-hover:var(--aurum-sunken); --tv-surface:var(--aurum-sunken);
+  --tv-border:var(--aurum-line); --tv-up:var(--gain); --tv-down:var(--loss);
+  background:var(--aurum-sunken); color:var(--aurum-ink); font:14px/1.45 'Segoe UI Variable','Segoe UI',Arial,sans-serif;
+  font-variant-numeric:tabular-nums; min-height:0; accent-color:var(--aurum-accent);
+}
+.terminal.aurum.dark {
+  --aurum-ink:#e6eaf4; --aurum-muted:#adb6cb; --aurum-line:#303748; --aurum-surface:#151922;
+  --aurum-sunken:#0e121b; --aurum-accent:#a7adff; --aurum-accent-soft:#292e50;
+  --gain:#4cc8ac; --loss:#ff8190; --float-shadow:0 14px 35px #03040b59;
+}
+.aurum :where(h1,h2,h3,p) { margin:0 }
+.aurum :where(button,a,input,select,summary):focus-visible { outline:2px solid var(--aurum-accent); outline-offset:2px }
+.aurum :where(button,select,a,summary) { -webkit-tap-highlight-color:transparent }
+.aurum button:active:not(:disabled) { transform:translateY(1px) }
+.aurum :where(input,select,textarea) { min-width:0; color:var(--aurum-ink) }
+.aurum select { cursor:pointer }
+.aurum svg { flex:none }
+.aurum strong,.aurum b { font-weight:650 }
+.site-head,.site-head nav,.site-head a,.head-tail,.chart-tools,.chart-footer,.intervals,.quote-actions,.page-title,.pref-row,.alert-entry,.segmented,.backup-actions,.quick-entry {
+  display:flex; align-items:center;
+}
+.site-head {
+  padding:0 24px; gap:clamp(18px,3.5vw,70px); min-height:62px; flex:none; background:var(--aurum-surface);
+  border-bottom:1px solid var(--aurum-line); position:relative; z-index:40;
+}
+.site-head a { text-decoration:none; gap:8px }
+.wordmark { font-size:22px; letter-spacing:-1px; font-weight:700 }
+.wordmark img { flex:none }
+.site-head nav { align-self:stretch; gap:6px }
+.site-head nav a { position:relative; padding:0 14px; height:100%; color:var(--aurum-muted); font-weight:550; white-space:nowrap; transition:color .2s }
+.site-head nav a::after {
+  position:absolute; bottom:0; content:""; height:3px; border-radius:4px 4px 0 0; left:9px; right:9px;
+  transform:scaleX(0); transition:transform .24s ease; background:var(--aurum-accent)
+}
+.site-head nav a[aria-current],.site-head nav a:hover,.aurum .text-link { color:var(--aurum-accent) }
+.site-head nav a[aria-current]::after { transform:scaleX(1) }
+.head-tail { margin-left:auto; gap:14px }
+.feed-button { font-size:13px; font-weight:600; gap:7px; padding:8px; color:var(--aurum-ink) }
+.feed-button span { color:var(--aurum-muted); font-weight:400 }
+.feed-button i,.site-head nav i { width:7px; height:7px; border-radius:50%; background:#d99a30 }
+.feed-button i.positive { background:var(--gain) }
+.aurum .icon-action,.aurum .action,.chart-tools button,.chart-footer button,.text-link { min-height:36px; padding:0 10px; border-radius:8px; gap:7px; justify-content:center; font-weight:550 }
+.aurum .icon-action { width:36px; padding:0 }
+.aurum .action { background:var(--aurum-surface); border:1px solid var(--aurum-line); padding:8px 14px }
+.aurum .action.solid { background:var(--aurum-accent); color:var(--aurum-surface); border-color:transparent }
+.aurum .action.solid:hover:enabled { background:color-mix(in srgb,var(--aurum-accent) 88%,var(--aurum-ink)) }
+.aurum .icon-action:hover,.aurum .action:hover:enabled,.chart-tools button:hover:enabled,.chart-footer button:hover:enabled,.aurum-dialog button:not(.action):hover:enabled,.feed-button:hover,.text-link:hover { background:var(--aurum-sunken) }
+.aurum .text-link { padding-inline:6px; font-size:13px }
+.chart-page { display:flex; flex-direction:column; flex:1; min-height:0; padding:10px; gap:8px }
+.chart-tools,.aurum .side,.aurum .chart-area,.aurum .drawbar,.sheet,.market-browser {
+  border:1px solid var(--aurum-line); background:var(--aurum-surface); border-radius:13px; min-width:0
+}
+.chart-tools { padding:7px 10px; gap:4px; position:relative; z-index:21; font-size:13.5px }
+.chart-tools .symbol-pick { color:var(--aurum-ink); font-size:15px; gap:10px; padding-inline:11px; max-width:175px; min-width:60px; flex-shrink:1 }
+.symbol-pick strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.symbol-pick svg { color:var(--aurum-muted) }
+.bar-divider { width:1px; height:20px; margin:0 7px; background:var(--aurum-line) }
+.chart-tools .intervals button { color:var(--aurum-muted); padding:0 9px; height:32px; min-height:32px }
+.chart-tools button[aria-pressed=true],.chart-tools button[aria-expanded=true],.choice-grid button[aria-pressed=true] { background:var(--aurum-accent-soft); color:var(--aurum-accent) }
+.chart-tools .select-frame { padding:0 4px }
+.current-interval,.more-menu .menu-style,.more-menu .menu-replay { display:none }
+.toolbar-spacer { flex:1 }
+.more-anchor { position:relative }
+.more-menu {
+  position:absolute; top:calc(100% + 8px); right:0; width:248px; padding:6px; border:1px solid var(--aurum-line);
+  border-radius:13px; box-shadow:var(--float-shadow); background:var(--aurum-surface); max-height:60dvh; overflow:auto
+}
+.more-menu button { justify-content:flex-start; width:100%; gap:10px; font-size:14px; min-height:39px; font-weight:450 }
+.more-menu svg { width:18px; color:var(--aurum-muted) }
+.more-menu kbd { margin-left:auto }
+.aurum .workspace { gap:8px }
+.aurum .chart-area { overflow:hidden }
+.aurum .chartwrap { container-type:inline-size }
+.aurum .tv-chart-legend { left:15px; top:12px; gap:9px; max-width:calc(100% - 90px) }
+.aurum .tv-legend-row { gap:8px; background:color-mix(in srgb,var(--aurum-surface) 90%,transparent); border-radius:6px; padding:3px 4px; flex-wrap:nowrap; max-width:100% }
+.aurum .tv-legend-title { font-size:15px; min-width:0; letter-spacing:-.25px }
+.tv-legend-title b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.tv-legend-meta { white-space:nowrap }
+.aurum .tv-ohlc { font:12px/1.4 'Segoe UI',Arial,sans-serif; font-variant-numeric:tabular-nums; gap:10px; padding-left:6px }
+.aurum .tv-ohlc b { font-weight:550 }
+.aurum .tv-ohlc em { font-size:11px }
+.quote-actions { pointer-events:auto; gap:6px }
+.quote-actions button { background:var(--aurum-surface); border:1px solid var(--aurum-line); border-radius:8px; font-size:12.5px; min-height:33px; padding:5px 10px }
+.quote-actions :is(.sell-price,.buy-price) { border-color:color-mix(in srgb,currentColor 34%,transparent); background:color-mix(in srgb,currentColor 5%,var(--aurum-surface)) }
+.quote-actions .sell-price { color:var(--loss) }
+.quote-actions .buy-price { color:var(--gain) }
+.quote-actions button:hover:enabled { border-color:currentColor; background:var(--aurum-surface) }
+.quote-actions .demo-jump { color:var(--aurum-muted) }
+.chart-footer { flex:none; border-top:1px solid var(--aurum-line); min-height:42px; padding:2px 12px; color:var(--aurum-muted); font-size:13px }
+.chart-footer .aurum-clock { padding:6px; gap:9px }
+.aurum-clock span { color:var(--aurum-ink); font-weight:600 }
+.aurum-clock option { background:var(--aurum-surface) }
+.chart-error { color:var(--loss) }
+.aurum .sidehead { height:52px; padding:0 14px 0 18px }
+.aurum .sidehead strong { font-size:16px; letter-spacing:-.35px }
+.aurum .sidebody { padding:16px; display:flex; flex-direction:column }
+.sidebody > * { flex:none }
+.aurum .aurum-watchlist { min-width:0; gap:10px; align-content:start }
+.aurum-watchlist .aurum-watch-actions :is(input,select) { padding:8px; background:var(--aurum-surface); font-size:13px }
+.aurum-watchlist .aurum-icon { background:var(--aurum-sunken); border:1px solid var(--aurum-line); width:36px; height:36px }
+.aurum-watch-tools { flex-wrap:wrap }
+.aurum-watch-tools button { font-size:13px; padding:6px; color:var(--aurum-accent) }
+.watch-empty,.page-empty { display:flex; flex-direction:column; align-items:center; gap:7px; padding:32px 8px 12px; text-align:center; color:var(--aurum-muted); font-size:13px }
+.watch-empty svg,.page-empty svg { color:var(--aurum-accent); margin-bottom:5px }
+.watch-empty strong,.page-empty strong { font-size:15px; color:var(--aurum-ink) }
+.watch-empty .action { margin-top:9px }
+.aurum .aurum-watch-actions:has(.text-link) { justify-content:center }
+.aurum .aurum-watch-group { margin-top:6px; font-size:12.5px }
+.aurum-watch-group button:disabled { color:var(--aurum-ink); opacity:1; cursor:default }
+.aurum .aurum-watch-quote { font-size:13px; padding:12px 5px }
+.aurum .aurum-watch-row-actions { top:8px }
+.quote-summary { margin-top:auto; padding-top:28px; display:grid; gap:5px; font-size:13px; color:var(--aurum-muted) }
+.quote-summary > div { display:flex; justify-content:space-between; align-items:center; padding-top:17px; border-top:1px solid var(--aurum-line) }
+.quote-summary strong { color:var(--aurum-ink); font-size:15px }
+.quote-summary > b { font-size:26px; letter-spacing:-.7px; color:var(--aurum-ink) }
+.quote-summary small { font-size:13px; color:var(--aurum-muted) }
+.aurum .quote-summary button { justify-self:start; padding:0 }
+.aurum .sectionlabel { font-size:13px; letter-spacing:0 }
+.aurum .sidebar button { min-height:36px }
+.aurum .aurum-dialog { position:fixed; inset:0; margin:auto; border-radius:17px; box-shadow:0 26px 82px #080d253b }
+.aurum .ind-modal-search { height:44px; margin:16px 18px }
+.aurum .ind-sidebar { gap:6px; width:192px; padding:14px 10px }
+.aurum .ind-sidebar > button:nth-child(2) { order:-1 }
+.aurum .ind-side-btn.active { background:var(--aurum-accent-soft); color:var(--aurum-accent) }
+.aurum .ind-content { min-height:0 }
+.aurum .ind-row { min-height:50px; border-bottom:1px solid var(--aurum-line) }
+.aurum .ind-list { padding:6px 12px 14px }
+.aurum .ind-row-actions > button { min-height:33px; min-width:32px }
+.aurum .ind-row-actions button.ind-toggle-btn { color:var(--aurum-accent); background:var(--aurum-accent-soft); font-size:13px; font-weight:600 }
+.aurum .ind-period-wrap { margin:0 }
+.aurum .ind-row-name { overflow-wrap:anywhere }
+.aurum .ind-on-chart { display:none }
+.aurum-watch-row-actions select { width:112px; border:0; border-radius:5px; color:var(--aurum-ink); background:var(--aurum-sunken); font-size:13px }
+.aurum .aurum-watch-row-actions button { width:28px; min-height:28px }
+.aurum .aurum-watch-group button { max-width:85%; white-space:normal; overflow-wrap:anywhere }
+.aurum .aurum-watch-group { min-height:34px }
+.aurum .aurum-watch-row:has(.aurum-watch-row-actions select) .aurum-watch-row-actions { visibility:visible; position:static; justify-content:flex-end; gap:3px; border:0; background:transparent; padding-bottom:5px }
+.aurum-dialog::backdrop { background:#11182e66; backdrop-filter:blur(3px) }
+.aurum .aurum-dialog-head { padding:17px 20px }
+.aurum .aurum-dialog-head h2 { font-size:19px; font-weight:650 }
+.choice-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:14px 18px 20px }
+.choice-grid > div { display:flex; gap:3px; border:1px solid var(--aurum-line); border-radius:9px; padding:3px }
+.choice-grid button { padding:7px; min-height:35px; justify-content:center; font-weight:550 }
+.choice-grid button:first-child { flex:1; white-space:normal }
+.choice-grid.chart-kinds { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.chart-kinds button:first-child { justify-content:flex-start; text-align:left; gap:10px }
+.confirm-body,.quick-entry,.shortcut-groups { padding:20px; gap:12px }
+.quick-entry input { flex:1 }
+.aurum .aurum-search input { color:var(--aurum-ink) }
+.aurum .aurum-search { padding:8px 12px; gap:9px }
+.aurum .aurum-layout-options button { padding:19px 5px }
+.aurum .aurum-switches { display:grid; padding:18px }
+.aurum .aurum-switches label { gap:9px }
+.aurum .aurum-switches input { width:17px; height:17px }
+.aurum .aurum-filters button { min-height:34px; padding:6px 10px; font-size:13px }
+.aurum .aurum-symbol-result { padding:15px 8px }
+.aurum .aurum-result { min-height:50px }
+.aurum .aurum-symbol-result small { font-size:12px }
+.aurum .aurum-symbol-result b { text-overflow:ellipsis; overflow:hidden }
+.aurum .aurum-icon:hover { background:var(--aurum-accent-soft) }
+
+.page-scroll,.studio-page { flex:1; min-height:0; overflow:auto; scrollbar-gutter:stable }
+.page-body,.studio-page { padding:36px clamp(20px,4vw,60px) 54px; margin-inline:auto; width:100%; max-width:1280px }
+.studio-page { max-width:1520px; padding-top:24px }
+.page-title { justify-content:space-between; gap:14px; margin:0 0 24px }
+.page-title h1 { font-size:30px; font-weight:670; line-height:1.25; letter-spacing:-1px; margin:0 }
+.page-title p,.page-note { font-size:14px; color:var(--aurum-muted); margin:6px 0 0; line-height:1.55 }
+.sheet { padding:24px; align-self:start }
+.sheet h2 { font-size:18px; letter-spacing:-.4px; font-weight:650; margin:0 0 18px }
+.sheet h2 small { margin-left:8px; font-size:13px; font-weight:500; color:var(--aurum-muted) }
+.market-columns,.alert-columns,.preferences { display:grid; gap:24px; grid-template-columns:minmax(0,1fr) minmax(310px,34%); align-items:start }
+.market-browser { padding-top:4px; overflow:hidden }
+.market-browser .aurum-results { max-height:max(280px,calc(100dvh - 365px)); min-height:180px; padding:0 4px }
+.lists-sheet { padding:20px; overflow:auto; max-height:max(410px,calc(100dvh - 235px)) }
+.lists-sheet .aurum-watchlist { gap:12px }
+.alert-columns { grid-template-columns:minmax(280px,34%) minmax(0,1fr) }
+.form-stack,.form-stack label { display:grid; gap:18px }
+.form-stack label { gap:7px; font-weight:550 }
+.form-stack h2 { margin:0 }
+.form-stack .symbol-pick { justify-content:flex-start; gap:9px }
+.alert-entry { gap:15px; border-top:1px solid var(--aurum-line); padding:15px 0 }
+.alert-entry > div { display:grid; gap:5px; flex:1; min-width:0; overflow-wrap:anywhere }
+.alert-entry span { color:var(--aurum-muted); font-size:13px }
+.page-empty { padding:60px 0 }
+.preferences { grid-template-columns:235px minmax(0,1fr); gap:40px }
+.preferences nav { display:grid; gap:5px }
+.preferences nav button { border-radius:9px; padding:13px 16px; gap:12px; color:var(--aurum-muted); font-weight:550 }
+.preferences nav button:hover { background:var(--aurum-surface) }
+.preferences nav button[aria-pressed=true] { color:var(--aurum-accent); background:var(--aurum-accent-soft) }
+.preferences-sheet { padding:26px 30px }
+.preferences-sheet h2 { margin-bottom:12px; font-size:20px }
+.pref-row { padding:19px 0; gap:12px; justify-content:space-between; min-height:72px }
+.pref-row + .pref-row,.connection-info details { border-top:1px solid var(--aurum-line) }
+.pref-row:last-child { padding-bottom:8px }
+.pref-row small { display:block; color:var(--aurum-muted); margin-top:5px; font-size:13px }
+.pref-row b { font-size:15px }
+.pref-row input[role=switch] { appearance:none; flex:none; width:41px; height:24px; background:#929db2; border:none; border-radius:15px; position:relative; transition:background .18s; cursor:pointer; margin:0 }
+.pref-row input[role=switch]::after { position:absolute; content:""; top:3px; left:3px; width:18px; height:18px; background:white; border-radius:50%; transition:transform .2s; box-shadow:0 1px 3px #0002 }
+.pref-row input:checked { background:var(--aurum-accent) }
+.pref-row input:checked::after { transform:translateX(17px) }
+.sync-state { display:flex; align-items:center; gap:7px; color:var(--gain); font-size:13px; font-weight:550 }
+.sync-state.pending { color:var(--aurum-muted) }
+.sync-banner { padding:7px 15px; text-align:center; background:var(--aurum-accent-soft); color:var(--aurum-accent); font-size:13px }
+.segmented { gap:3px; padding:4px; border-radius:10px; background:var(--aurum-sunken) }
+.segmented button { height:34px; color:var(--aurum-muted); gap:8px; padding:0 14px }
+.segmented button[aria-pressed=true] { background:var(--aurum-surface); color:var(--aurum-accent); box-shadow:0 1px 3px #1e254020 }
+.aurum :is(.sheet,.quick-entry) :is(select,input:not([type=checkbox])) { border-radius:8px; padding:10px 12px; border:1px solid var(--aurum-line); color:var(--aurum-ink); background:var(--aurum-surface); min-height:39px; font-weight:450; font-size:14px; font-family:inherit }
+.pref-row select { width:min(43%,270px); text-overflow:ellipsis }
+.preferences-sheet .shortcut-groups { padding:8px 0 }
+.aurum .shortcut-list > div { font-size:13px; flex-wrap:wrap; gap:8px }
+.backup-actions { gap:12px; flex-wrap:wrap; margin:23px 0 }
+.connection-info .data-row { min-height:46px; gap:10px; font-size:14px; overflow-wrap:anywhere }
+.connection-info .data-row b { font-size:14px; font-family:inherit }
+.connection-info details { padding:16px 0; margin-top:12px }
+.connection-info summary { font-weight:600; cursor:pointer }
+.connection-info .action { margin:12px 0 }
+@keyframes reveal { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+@keyframes show-panel { from { opacity:0; transform:translateX(14px) } to { opacity:1; transform:none } }
+@keyframes pop-in { from { opacity:0; transform:scale(.98) translateY(-3px) } to { opacity:1; transform:none } }
+.aurum :is(.page-body,.studio-page,.preferences-sheet,.chart-page) { animation:reveal .22s ease-out }
+.aurum :is(.side,.drawbar) { animation:show-panel .2s ease-out }
+.aurum :is(.aurum-dialog[open],.more-menu,.drawflyout) { animation:pop-in .18s ease-out }
+.aurum.reduce-motion *, .aurum.reduce-motion *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
+@media(prefers-reduced-motion:reduce) {
+  .aurum *, .aurum *::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
+}
+@container (max-width:780px) {
+  .aurum .tv-ohlc > b { display:none }
+}
+@container (max-width:620px) {
+  .aurum .tv-ohlc { display:none }
+  .aurum .tv-chart-legend { left:8px; top:7px }
+  .aurum .tv-legend-title { font-size:13px }
+  .quote-actions { gap:4px }
+  .quote-actions button { min-height:29px; font-size:12px; padding:4px 7px }
+  .quote-actions .demo-jump { display:none }
+}
+@container (max-width:340px) {
+  .aurum .tv-chart-legend { max-width:calc(100% - 20px) }
+  .aurum .tv-legend-meta { display:none }
+  .aurum .aurum-pane-title { padding:3px 5px; gap:4px; font-size:12px; left:6px; top:6px }
+}
+@media(max-width:1270px) {
+  .site-head { padding:0 18px; gap:16px }
+  .site-head nav { gap:0 }
+  .site-head nav a { padding:0 10px }
+  .chart-tools .layout-text { display:none }
+  .feed-button span { display:none }
+  .chart-tools:has(.intervals button:nth-child(8)) .intervals,.chart-tools:has(.intervals button:nth-child(8)) .current-interval { display:none }
+  .chart-tools:has(.intervals button:nth-child(8)) .select-frame b { display:inline }
+}
+@media(max-width:1100px) {
+  .site-head nav a { padding:0 8px; font-size:13px }
+  .head-tail { gap:3px }
+  .chart-tools .intervals,.quick-replay { display:none }
+  .chart-tools .current-interval { display:block }
+  .more-menu .menu-replay { display:flex }
+  .chart-tools .select-frame { padding:0 8px }
+  .preferences { gap:20px; grid-template-columns:205px minmax(0,1fr) }
+  .preferences-sheet { padding:22px }
+  .market-columns { gap:16px }
+}
+@media(max-width:900px) {
+  .aurum .side { position:absolute; z-index:20; right:0; top:0; bottom:0; width:min(340px,94vw); box-shadow:var(--float-shadow) }
+  .drawer-scrim { position:absolute; inset:0; background:#10182c45; z-index:19 }
+  .aurum .resize-handle { display:none }
+  .aurum .chart-page { padding:6px; gap:6px }
+  .aurum .workspace { gap:5px }
+  .chart-tools .tool-name,.site-head nav a svg { display:none }
+  .page-body,.studio-page { padding:22px 18px 40px }
+  .preferences,.alert-columns,.market-columns { grid-template-columns:minmax(0,1fr) }
+  .preferences nav { display:flex; flex-wrap:wrap; gap:4px }
+  .preferences nav button { font-size:13px; padding:9px 12px; gap:6px }
+  .market-browser .aurum-results { max-height:35dvh }
+  .lists-sheet { max-height:none }
+}
+@media(max-width:760px) {
+  .terminal.aurum { padding-bottom:calc(62px + env(safe-area-inset-bottom)) }
+  .site-head { min-height:51px; padding-inline:13px }
+  .wordmark { font-size:19px }
+  .wordmark img { width:27px; height:27px }
+  .site-head nav { position:fixed; bottom:0; left:0; right:0; height:calc(62px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); background:var(--aurum-surface); border-top:1px solid var(--aurum-line); justify-content:space-around }
+  .site-head nav a { flex-direction:column; justify-content:center; gap:4px; flex:1; padding:0; font-size:11px }
+  .site-head nav a svg { display:block; width:20px; height:20px }
+  .site-head nav a::after { top:0; bottom:auto; border-radius:0 0 3px 3px }
+  .wide-label { display:none }
+  .trade-label { text-transform:capitalize }
+  .site-head nav i { position:absolute; right:15%; top:16% }
+  .chart-tools { gap:0; padding:4px; border-radius:10px }
+  .chart-tools button,.chart-tools .select-frame { padding:0 7px; min-width:34px; gap:3px }
+  .chart-tools .symbol-pick { padding:0 6px; gap:6px; font-size:13px }
+  .bar-divider,.chart-footer .older-link,.chart-footer .undo { display:none }
+  .chart-footer { padding:2px 5px; font-size:12px; min-height:38px }
+  .chart-footer button { padding:0 6px; gap:3px }
+  .chart-footer .aurum-clock { gap:5px; padding:4px }
+  .page-title { margin-bottom:18px }
+  .page-title h1 { font-size:25px }
+  .page-title p { font-size:13px }
+  .aurum .ind-sidebar { flex-direction:row; flex-wrap:wrap; gap:4px; width:100%; padding:8px }
+  .aurum .ind-side-btn { font-size:12px; width:auto; gap:4px; padding:8px }
+  .aurum .ind-side-foot,.aurum .ind-side-btn svg,.aurum .ind-period-wrap span { display:none }
+  .aurum .ind-row { padding:6px 2px }
+  .aurum .ind-row-name { font-size:13px }
+  .aurum .ind-row.tpl { flex-wrap:wrap }
+  .aurum .ind-row.tpl .ind-row-main { min-width:100% }
+  .page-body,.studio-page { padding:21px 13px 32px }
+  .sheet { padding:17px }
+  .page-scroll,.studio-page { scrollbar-gutter:auto }
+  .aurum .pref-row { align-items:start }
+  .pref-row:has(select) { flex-direction:column; gap:10px }
+  .pref-row select { width:100% }
+  .preferences nav button { padding:8px 10px }
+  .pref-row b { font-size:14px }
+  .pref-row input[role=switch] { margin-top:2px }
+  .backup-actions button { width:100% }
+  .alert-entry { flex-wrap:wrap; gap:7px }
+  .aurum .replaybar { flex-wrap:wrap; height:auto; padding:5px; gap:5px }
+  .replaybar input[type=range] { min-width:70px }
+  .aurum .toast { bottom:78px; max-width:calc(100vw - 25px); white-space:normal }
+}
+@media(max-width:540px) {
+  .chart-tools .style-picker,.chart-footer .aurum-clock span,.chart-footer .chart-error { display:none }
+  .more-menu .menu-style { display:flex }
+  .choice-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .choice-grid.chart-kinds { grid-template-columns:minmax(0,1fr) }
+  .aurum .aurum-dialog { max-height:85dvh }
+  .aurum .aurum-symbol-result { gap:5px; font-size:13px }
+  .aurum .aurum-filters { padding-inline:10px; gap:3px }
+  .aurum .aurum-filters button { padding:5px 8px }
+  .preferences nav svg { display:none }
+  .preferences nav { display:grid; grid-template-columns:1fr 1fr }
+  .preferences nav button { white-space:normal; text-align:left }
+}
+@media(max-width:375px) {
+  .chart-tools button,.chart-tools .select-frame { min-width:29px; padding:0 4px }
+  .chart-tools .symbol-pick svg { display:none }
+  .site-head nav a { font-size:10px }
+  .chart-footer button svg { display:none }
+}

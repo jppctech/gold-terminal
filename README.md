@@ -1,15 +1,21 @@
-# Aurum Terminal V4 — Windows MT5 / Light edition
+# Tickspire for Windows and MT5
 
-Gold-only technical analysis workspace. V3 retains the V2 chart engine, 22 timeframes, 15 indicators, drawing tools, position planning, replay and export. It adds an MT5 Python subprocess managed by Node, bulk broker history, bid/ask/spread, source-isolated SQLite data and a light-first workspace. No order placement or trading permissions required.
+Technical analysis workspace with up to four MT5 charts, 22 timeframes, indicators, drawing tools, replay, named watchlists, and demo trading. Market data comes from the connected broker through the MT5 desktop bridge. Charting and watchlists work with MT5 automated trading turned off.
 
-## Quick start (Windows)
+## Windows desktop
 
-1. Install Node.js 24 LTS and 64-bit Python 3.12 (include the Python launcher). Open your already installed MetaTrader 5, log into a broker or demo account, open Market Watch (Ctrl+M), show the gold symbol and open its chart. Tools → Options → Charts → Max bars in chart: 100000; restart MT5 if prompted.
-2. Extract this ZIP into a new folder, open `gold-terminal`. Run `setup-windows.cmd` (double-click or command prompt). It creates `.venv`, installs MT5/NumPy and Node dependencies, creates `.env` only if missing and runs tests.
-3. Check `.env`. `MARKET_SOURCE=mt5` is the default. Leave `MT5_SYMBOL` empty to autodetect exact XAUUSD or an unambiguous suffix/GOLD symbol. If ambiguous, set the exact symbol displayed by your broker (e.g. XAUUSDm). `MT5_TERMINAL_PATH` is optional if multiple terminals are installed (full path to terminal64.exe). `GOLD_API_KEY` is optional; it enables Gold API history, not MT5. Never share your API key or MT5 password.
-4. Double-click `start-windows.cmd` or run `npm run dev`. Open http://127.0.0.1:3000. The server starts independent live and history Python workers. Initial imports request 600 bars in M1, M5, M15 order, then other frames and deeper history. The desktop terminal must remain connected, awake and running.
+1. Install Node.js 24 LTS, Python 3.12 x64 with the Python launcher, and the Microsoft Edge WebView2 Runtime on Windows x64. Open MetaTrader 5, sign in and show your broker’s gold symbol in Market Watch.
+2. Run `setup-windows.cmd` once. It installs the local dependencies, tests the app, builds the desktop version and creates **Tickspire** shortcuts on the desktop and in Start. The first build needs internet access for the dependencies and the pinned WebView2 SDK.
+3. Double-click **Tickspire**. A second launch brings the existing window forward. The window starts its own production server at `127.0.0.1:38473`. Only requests from this app session are accepted. Close with **X** or **Alt+F4** to finish pending workspace saves and stop the app’s server and bridge workers. MT5 remains independent.
+4. If the broker uses a custom gold symbol, set `MT5_SYMBOL` in `.env.local` and relaunch. Use `MT5_TERMINAL_PATH` for a specific MT5 installation. The optional `GOLD_API_KEY` enables Gold API history. Keep keys and account details private.
 
-Manual PowerShell equivalent:
+Keep this project folder in place. The unsigned local executable at `desktop/bin/Tickspire.exe` runs the built app in `.tickspire-next` using the project’s dependencies and configuration. After updating the source, close the window and run `npm run desktop:install` to rebuild and refresh shortcuts. `start-windows.cmd` opens the same app. `npm run desktop:build` builds without installing shortcuts.
+
+Tickspire uses the same SQLite store as the browser server. WebView2 has a separate profile in `%LOCALAPPDATA%\Tickspire\WebView2`. Browser-only presets, zoom settings and files stay in the original browser. The last startup and shutdown log is in `%LOCALAPPDATA%\Tickspire\session.log`. A browser server started separately with `npm run dev` or `npm start` has its own lifetime.
+
+For a desktop smoke test, close Tickspire and run `npm run desktop:test`. To require live MT5 and history connections, use `./desktop/test.ps1 -RequireMT5` in PowerShell. `-Mode Early` closes during startup. `-Mode Crash` terminates only its newly launched test window and verifies worker cleanup. None of these tests submit orders.
+
+## Browser development
 
 ```powershell
 py -3.12 -m venv .venv
@@ -21,6 +27,27 @@ npm run dev
 ```
 
 Production local run: `npm run build`, then `npm start`. Node >=22.13 supported by package metadata; Node 24 recommended. `npm run backup` creates a consistent SQLite backup. Docker/Compose is retained for **Gold API-only** Linux mode; the desktop MT5 bridge is not a Linux/Docker deployment. Do not expose the app to the public internet without authentication and TLS.
+
+In a Git checkout, set `DATA_DIR` in `.env.local` or `.env` to a Git-ignored directory such as `./data-mt5-local`. Keep `market.sqlite` and its `-wal` and `-shm` files together in that directory. A checkout or discard can replace a tracked `market.sqlite` while leaving its write-ahead log on disk, which can corrupt the database.
+
+## Find your way around
+
+The chart opens at launch. Use the top navigation on desktop or the bottom navigation on a phone. Each page can be bookmarked. The pages share your active chart in the same tab.
+
+| Page | How to use it |
+| --- | --- |
+| **Chart** `/` | Type a symbol to search. Press comma to enter a timeframe. Open **Layout** for one, two or four charts and optional linking. Select a pane to control it. Use **Draw** for drawing tools and the three-dot menu for alerts, the gold planner and downloads. |
+| **Markets** `/markets` | Select a broker symbol to chart it or star it to add it to the selected watchlist. Create named lists and groups here. In manual order, drag or use the arrow controls. With multiple groups, the selector on each row moves a symbol. Crypto availability depends on the connected broker. |
+| **Demo trading** `/trade` | Choose Buy or Sell, a fixed lot size or cash risk, and both stop and target distances in ticks. Save the preset for that account and instrument. Review the estimate and enable one-click only if you intend to submit demo trades. The page also lists open demo positions, including desktop trades, and shows unresolved requests. |
+| **Alerts** `/alerts` | Set a price threshold. One-shot alerts check fresh quotes for saved symbols while Tickspire is open. Monitoring pauses during replay. Background tabs and polling can miss short price moves. |
+| **Studio** `/studio` | Edit scripts or run a simulated strategy on chart bars or up to 100,000 stored bars. Save your draft before refreshing or closing the app. Custom dates use UTC. |
+| **Settings** `/settings` | Change the theme, motion, timezone, scales and drawing preferences. Open **Connection & data** for feed and storage details or **Import & export** for workspace files. |
+
+The chart clock also changes the display timezone. Outside replay, changing timeframes opens at the newest available candle. Horizontal zoom and price scale are stored per pane, symbol and timeframe in this profile. **Reset view** returns to the default scale.
+
+Tickspire checks MT5 permissions, the connected demo account, live prices and both protections before sending an order. When enabled, a chart Buy or Sell click can submit immediately with the saved preset. One-click expires after four hours and turns off on replay or reload. If automated trading is disabled in MT5, charting and watchlists still work. Tickspire does not enable desktop trading permissions.
+
+Settings and watchlists save locally and sync to the local server. Avoid editing the same workspace in multiple tabs at once. Workspace JSON excludes broker history, order permissions, presets, local image files and chart zoom. Back up SQLite with `npm run backup` before an upgrade.
 
 ## Upgrade from V2
 
@@ -41,7 +68,7 @@ Open http://127.0.0.1:3000/api/status. Look for `source: "mt5"`, `connected: tru
 
 ## Verification and limitations
 
-`npm test` covers original Gold API and workspace logic plus MT5 store, derived bars, broker identity, millisecond quotes and mock subprocess events. JS and JSX syntax and Python compilation were checked in the build environment. That environment could not resolve npm registry DNS and is not Windows, so a full Next.js production build, actual browser rendering and a real MT5 terminal integration were not executed. Run the Windows acceptance checks below before relying on the tool. Analysis-only software; no order execution, broker fill guarantee, or financial advice.
+Run `npm test` for JavaScript tests and `.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` for the Python bridge tests. The automated order tests use mock brokers. Browser checks can use an isolated SQLite copy with a separate DATA_DIR and PORT. The Strategy Tester models a subset of Pine and reports simulated results. Live broker fills and fees may differ.
 
 ## Windows acceptance checklist
 

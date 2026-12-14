@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { INDICATORS } from '../lib/indicators.mjs';
 import { PINE_TEMPLATES } from '../lib/pine-engine.mjs';
 import { TvIcon } from './tv-icons';
+import { WorkspaceDialog } from './market-workspace';
 
 function isStrategyCode(code = '') {
   return /^\s*strategy\s*\(/m.test(String(code));
@@ -22,7 +23,7 @@ export default function IndicatorsModal({
   onDeletePineScript,
   onUseTemplate
 }) {
-  const [tab, setTab] = useState('my-scripts'); // 'my-scripts' | 'technicals' | 'templates'
+  const [tab, setTab] = useState('technicals');
   const [query, setQuery] = useState('');
   const searchRef = useRef(null);
 
@@ -30,15 +31,8 @@ export default function IndicatorsModal({
     if (!open) return;
     setQuery('');
     const t = setTimeout(() => searchRef.current?.focus(), 30);
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+    return () => clearTimeout(t);
+  }, [open]);
 
   const q = query.trim().toLowerCase();
 
@@ -62,14 +56,8 @@ export default function IndicatorsModal({
   const showAllSearch = Boolean(q);
 
   return (
-    <div className="modalback" role="dialog" aria-modal="true" aria-label="Indicators, metrics, and strategies" onClick={onClose}>
-      <div className="ind-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="ind-modal-head">
-          <h2>Indicators, metrics, and strategies</h2>
-          <button type="button" className="tv-icon-btn" aria-label="Close indicators modal" onClick={onClose}>
-            <TvIcon name="close" size={18} />
-          </button>
-        </div>
+    <WorkspaceDialog title="Indicators & scripts" onClose={onClose} wide>
+      <div className="aurum-indicators">
 
         <div className="ind-modal-search">
           <TvIcon name="search" size={16} />
@@ -90,7 +78,6 @@ export default function IndicatorsModal({
 
         <div className="ind-modal-body">
           <nav className="ind-sidebar" aria-label="Indicator categories">
-            <div className="ind-side-group">PERSONAL</div>
             <button
               type="button"
               className={'ind-side-btn' + (!showAllSearch && tab === 'my-scripts' ? ' active' : '')}
@@ -104,7 +91,6 @@ export default function IndicatorsModal({
               <span className="ind-count">{pineScripts.length}</span>
             </button>
 
-            <div className="ind-side-group">BUILT-IN</div>
             <button
               type="button"
               className={'ind-side-btn' + (!showAllSearch && tab === 'technicals' ? ' active' : '')}
@@ -114,11 +100,10 @@ export default function IndicatorsModal({
               }}
             >
               <TvIcon name="indicators" size={16} />
-              <span>Technicals</span>
+              <span>Indicators</span>
               <span className="ind-count">{INDICATORS.length}</span>
             </button>
 
-            <div className="ind-side-group">PINE LIBRARY</div>
             <button
               type="button"
               className={'ind-side-btn' + (!showAllSearch && tab === 'templates' ? ' active' : '')}
@@ -142,16 +127,12 @@ export default function IndicatorsModal({
                 }}
               >
                 <TvIcon name="plus" size={15} />
-                <span>New Pine Script</span>
+                <span>New script</span>
               </button>
             </div>
           </nav>
 
           <div className="ind-content">
-            <div className="ind-list-head">
-              <span>SCRIPT NAME</span>
-              <span className="ind-list-head-right">ACTIONS</span>
-            </div>
 
             <div className="ind-list">
               {(showAllSearch || tab === 'my-scripts') && (
@@ -220,7 +201,7 @@ export default function IndicatorsModal({
                             type="button"
                             title="Delete script"
                             aria-label={`Delete ${s.name}`}
-                            onClick={() => onDeletePineScript(s.id)}
+                            onClick={() => { onClose(); onDeletePineScript(s.id); }}
                           >
                             <TvIcon name="trash" size={14} />
                           </button>
@@ -249,7 +230,7 @@ export default function IndicatorsModal({
                         <div className="ind-row-actions">
                           {active && defPeriod > 0 && (
                             <label className="ind-period-wrap" onClick={(e) => e.stopPropagation()}>
-                              <span>Len</span>
+                              <span>Period</span>
                               <input
                                 type="number"
                                 min="2"
@@ -305,7 +286,7 @@ export default function IndicatorsModal({
                           type="button"
                           title="Open code in Pine Editor"
                           onClick={() => {
-                            onUseTemplate(tpl, { addToChart: true, openEditor: true });
+                            onUseTemplate(tpl, { addToChart: false, openEditor: true });
                             onClose();
                           }}
                         >
@@ -329,6 +310,6 @@ export default function IndicatorsModal({
           </div>
         </div>
       </div>
-    </div>
+    </WorkspaceDialog>
   );
 }

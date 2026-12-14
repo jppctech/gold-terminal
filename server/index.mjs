@@ -1,20 +1,32 @@
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 import next from 'next';
 import { openStore } from './db.mjs';
 import { startFeed } from './feed.mjs';
 import { openMT5Store } from './mt5-store.mjs';
 import { startMT5 } from './mt5-provider.mjs';
+import { createMT5Markets } from './mt5-markets.mjs';
+import { createDemoTrading } from './demo-trading.mjs';
+import { marketStatus } from './market-status.mjs';
 import { FRAMES } from '../lib/market.mjs';
 
 for (const f of ['.env.local', '.env']) {
   if (existsSync(f)) process.loadEnvFile(f);
 }
 
-const dev = process.argv.includes('--dev');
-const host = process.env.HOST || '127.0.0.1';
-const port = Number(process.env.PORT || 3000);
+const desktop = process.argv.includes('--desktop');
+const dev = !desktop && process.argv.includes('--dev');
+const host = desktop ? '127.0.0.1' : process.env.HOST || '127.0.0.1';
+const port = desktop ? 38473 : Number(process.env.PORT || 3000);
+const desktopSession = process.env.TICKSPIRE_SESSION;
+delete process.env.TICKSPIRE_SESSION;
+if (desktop) {
+  if (!desktopSession) throw Error('Open Tickspire using the Windows app');
+  process.env.TICKSPIRE_DESKTOP = '1';
+  process.env.TICKSPIRE_PARENT_PID = String(process.pid);
+}
 const user = process.env.TERMINAL_USER;
 const password = process.env.TERMINAL_PASSWORD;
 
@@ -28,13 +40,20 @@ const mt5 = openMT5Store(store.db);
 const source = process.env.MARKET_SOURCE || 'mt5';
 if (!['mt5', 'gold'].includes(source)) throw Error('MARKET_SOURCE must be mt5 or gold');
 const market = source === 'mt5' ? mt5 : store;
+const instruments = source === 'mt5' ? createMT5Markets(store.db, mt5) : null;
+const demoTrading = instruments ? createDemoTrading(store.db, instruments) : null;
 
 const app = next({ dev, hostname: host, port });
 const clients = new Set();
 await app.prepare();
 const handle = app.getRequestHandler();
 
+let reportedMT5 = false;
 function broadcast(data) {
+  if (desktop && !reportedMT5 && data.status?.connected && data.status.historyConnected) {
+    reportedMT5 = true;
+    console.log('TICKSPIRE_MT5_READY');
+  }
   const msg = 'data: ' + JSON.stringify(data) + '\n\n';
   for (const res of clients) {
     if (res.destroyed || res.writableLength > 65536) {
@@ -94,12 +113,32 @@ async function readJsonBody(req, maxBytes = 2_000_000) {
 
 const server = createServer(async (req, res) => {
   try {
+    if (desktop && req.headers['x-tickspire-session'] !== desktopSession) {
+      return json(res, { error: 'Open Tickspire using the Windows app' }, 403);
+    }
     if (!authorized(req)) {
-      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Aurum Terminal"' });
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Tickspire"' });
       return res.end('Authentication required');
     }
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/api/demo-trading') {
+        if (!demoTrading) return json(res, { error: 'MT5 is required for demo trading' }, 404);
+        try {
+          if (req.method === 'GET') return json(res, await demoTrading.status());
+          if (req.method !== 'POST') return json(res, { error: 'Method not allowed' }, 405);
+          const origin = req.headers.origin;
+          if (req.headers['sec-fetch-site'] === 'cross-site' || !origin || new URL(origin).host !== req.headers.host ||
+              !req.headers['content-type']?.startsWith('application/json')) {
+            return json(res, { error: 'Use the demo controls from the Tickspire workspace.' }, 403);
+          }
+          const body = await readJsonBody(req, 8192);
+          if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, { error: 'Invalid request' }, 400);
+          return json(res, await demoTrading.action(body));
+        } catch (error) {
+          return json(res, { error: error.message }, error.status || (error instanceof SyntaxError || error.definitive ? 400 : 503));
+        }
+      }
       if (url.pathname === '/api/workspace') {
         const key = url.searchParams.get('key') || source;
         if (!key || key.length > 120) return json(res, { error: 'Invalid workspace key' }, 400);
@@ -122,6 +161,22 @@ const server = createServer(async (req, res) => {
       }
 
       if (req.method !== 'GET') return json(res, { error: 'Method not allowed' }, 405);
+
+      if (url.pathname === '/api/symbols' || url.pathname === '/api/quotes') {
+        if (!instruments) return json(res, { error: 'MT5 is required for broker symbols' }, 404);
+        try {
+          if (url.pathname === '/api/symbols') {
+            const query = (url.searchParams.get('q') || '').trim().slice(0, 120);
+            const group = (url.searchParams.get('group') || '').slice(0, 30);
+            return json(res, { symbols: await instruments.search(query, group, 60), primary: instruments.primaryInfo()?.id });
+          }
+          const ids = [...new Set((url.searchParams.get('ids') || '').split(',').filter(Boolean))];
+          if (ids.length > 32 || ids.some((id) => !/^[a-f\d]{24}$/.test(id))) return json(res, { error: 'Invalid instruments' }, 400);
+          return json(res, { quotes: await instruments.batchQuotes(ids) });
+        } catch (error) {
+          return json(res, { error: error.message }, 503);
+        }
+      }
 
       if (url.pathname === '/api/stream') {
         if (clients.size >= 100) return json(res, { error: 'Stream capacity reached' }, 503);
@@ -154,6 +209,15 @@ const server = createServer(async (req, res) => {
         ) {
           return json(res, { error: 'Invalid query' }, 400);
         }
+        const key = url.searchParams.get('instrument');
+        if (key) {
+          if (!instruments) return json(res, { error: 'MT5 is required for broker symbols' }, 404);
+          const instrument = await instruments.resolve(key);
+          if (!instrument) return json(res, { error: 'Instrument unavailable' }, 404);
+          if (instrument.feed !== mt5.identity()) {
+            return json(res, await instruments.candles(instrument, f, limit, before, url.searchParams.has('before')));
+          }
+        }
         const bars = market.candles(f, limit, before, seek);
         let hasMore = false;
         let backfilling = false;
@@ -176,35 +240,28 @@ const server = createServer(async (req, res) => {
         if (!FRAMES.includes(f) || !Number.isInteger(max) || max < 1 || max > 200000) {
           return json(res, { error: 'Invalid query' }, 400);
         }
-        const bars = market.allCandles ? market.allCandles(f, max) : market.candles(f, Math.min(5000, max));
+        const key = url.searchParams.get('instrument');
+        let selected = market;
+        if (key) {
+          if (!instruments) return json(res, { error: 'MT5 is required for broker symbols' }, 404);
+          const instrument = await instruments.resolve(key);
+          if (!instrument) return json(res, { error: 'Instrument unavailable' }, 404);
+          selected = instruments.storeFor(instrument);
+        }
+        const bars = selected.allCandles ? selected.allCandles(f, max) : selected.candles(f, Math.min(5000, max));
         return json(res, {
           frame: f,
           bars,
           total: bars.length,
           truncated: bars.length >= max,
-          quote: market.latest(),
-          status: feed.state
+          quote: selected.latest(),
+          status: selected === market ? feed.state : { source }
         });
       }
 
       if (url.pathname === '/api/status') {
-        return json(res, {
-          ...feed.state,
-          quote: market.latest(),
-          goldReference: store.latest(),
-          goldError: gold.state.error,
-          historyError: gold.state.historyError,
-          keyConfigured: gold.state.keyConfigured,
-          historyRequests: store.db.prepare('SELECT count(*) n FROM requests WHERE at>?').get(Date.now() - 3600000).n,
-          quotes: store.db.prepare(source === 'mt5' ? 'SELECT count(*) n FROM mt5_quotes' : 'SELECT count(*) n FROM quotes').get().n,
-          official:
-            source === 'mt5'
-              ? mt5.coverage()
-              : store.db.prepare('SELECT frame,count(*) n,min(time) first,max(time) last FROM official GROUP BY frame').all(),
-          history: store.db.prepare('SELECT grouping,aggregation,count(*) n FROM history GROUP BY grouping,aggregation').all(),
-          blockedUntil: store.meta('historyBlockedUntil'),
-          storage: store.stats()
-        });
+        const brief = url.searchParams.get('brief') === '1';
+        return json(res, marketStatus({ feed, instruments, market, gold, store, source, mt5 }, brief));
       }
 
       if (url.pathname === '/api/history') {
@@ -243,9 +300,26 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, host, () => console.log(`Aurum Terminal: http://${host}:${port}`));
+let closing = false;
+if (desktop) {
+  // Only the owning window has this pipe. EOF also covers an unexpected parent exit.
+  const owner = createInterface({ input: process.stdin });
+  owner.on('line', line => { if (line === 'shutdown') shutdown(); });
+  owner.once('close', shutdown);
+  server.once('error', error => {
+    console.error('TICKSPIRE_ERROR ' + error.code);
+    shutdown(1);
+  });
+}
+server.listen(port, host, () => console.log(
+  desktop ? `TICKSPIRE_READY http://${host}:${port}` : `Tickspire: http://${host}:${port}`
+));
 
-function shutdown() {
+function shutdown(code = 0) {
+  if (closing) return;
+  closing = true;
+  instruments?.stop();
+  demoTrading?.stop();
   feed.stop();
   if (feed !== gold) gold.stop();
   clearInterval(heartbeat);
@@ -257,7 +331,7 @@ function shutdown() {
       store.checkpoint('TRUNCATE');
     } catch {}
     store.db.close();
-    process.exit(0);
+    process.exit(code === 1 ? 1 : 0);
   });
   setTimeout(() => {
     try {

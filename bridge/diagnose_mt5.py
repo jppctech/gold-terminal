@@ -1,4 +1,4 @@
-"""Read-only terminal / clock diagnostic. Stop Aurum before running."""
+"""Read-only terminal / clock diagnostic. Stop Tickspire before running."""
 import os, time, json
 from datetime import datetime, timezone
 from mt5_bridge import mt5, select_symbol

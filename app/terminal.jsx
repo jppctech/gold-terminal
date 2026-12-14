@@ -1,9 +1,12 @@
 'use client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Upload } from 'lucide-react';
+import { ArrowDown, ArrowUp, BellPlus, ChartNoAxesCombined, ChevronDown, ChevronsRight, Download, Ellipsis, Grid2X2, History, Layers, List, PencilRuler, Redo2, RotateCcw, Search, SlidersHorizontal, Star, Undo2 } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { evaluateAlerts, quoteIsFresh, replayWindow, sectionFromPath, sectionPath, sections } from '../lib/navigation.mjs';
+import { AlertsPage, MarketsPage, Navigation, PageTitle, SettingsPage, ZonePicker } from './workspace-pages';
+import { useDesktopSession, useWorkspaceSave } from './use-workspace-save';
 import { defaultStyleFor } from 'lightweight-charts-drawing';
 import { FRAMES, nextBucket } from '../lib/market.mjs';
-import { INDICATORS } from '../lib/indicators.mjs';
 import { PINE_TEMPLATES, runPineScript } from '../lib/pine-engine.mjs';
 import { clearBarCache, getBarCacheStats, loadCachedBars, mergeBarBuffers, saveCachedBars } from '../lib/bar-cache.mjs';
 import MarketChart from './chart';
@@ -14,8 +17,11 @@ import BottomDock from './bottom-dock';
 import { ChartKindIcon, GoldCoinMark, TvIcon } from './tv-icons';
 import Replay from './replay';
 import Planner from './position-planner';
+import { DemoTradePage, useDemoTrade } from './demo-trade';
+import { LayoutDialog, pinInstrument, PreviewPane, SymbolSearch, useMarketWorkspace, useQuoteBatch, Watchlist, WorkspaceDialog } from './market-workspace';
+import { panelCount, readMarketWorkspace, updatePane } from '../lib/market-workspace.mjs';
 import {
-  applyLiveQuote, candleCountdown, drawingHistory, KINDS, MAX_BARS,
+  applyLiveQuote, candleCountdown, drawingHistory, MAX_BARS,
   mergeCandles, parseWorkspace, replayBars
 } from '../lib/workspace.mjs';
 import { CHART_STYLE_SECTIONS } from '../lib/chart-styles.mjs';
@@ -39,6 +45,10 @@ function makeDefaultPineScripts() {
   ];
 }
 
+const noBars = [];
+const emptyDrawingHistory = { past: [], present: [], future: [] };
+const scopedDrawings = (state, { scope, action }) => action.type === 'clearScopes' ? {} : ({ ...state, [scope]: drawingHistory(state[scope] || emptyDrawingHistory, action) });
+
 const DERIVED_BASE = { '45m': '15m', '3M': '1M', '6M': '1M', '1Y': '1M' };
 const money = (x, digits = 2) => (Number.isFinite(x) ? x.toFixed(Math.max(0, Math.min(6, digits))) : '—');
 const moneyComma = (x, digits = 2) =>
@@ -61,28 +71,9 @@ const clockFmt = (ms, zone = 'UTC') => {
     return new Date(ms).toISOString().slice(11, 19);
   }
 };
-const zoneShort = (zone = 'UTC') => {
-  const map = {
-    UTC: 'UTC',
-    'Asia/Kolkata': 'UTC+5:30',
-    'America/New_York': 'EST',
-    'Europe/London': 'GMT',
-    'Asia/Tokyo': 'JST'
-  };
-  return map[zone] || zone;
-};
+const zoneShort = (ms, zone) => ms ? new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' })
+  .formatToParts(ms).find((part) => part.type === 'timeZoneName')?.value.replace('GMT', 'UTC') : 'UTC';
 const bytesFmt = (n) => (!Number.isFinite(n) ? '—' : n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB');
-
-const BOTTOM_RANGES = [
-  ['1D', '5m'],
-  ['5D', '15m'],
-  ['1M', '1h'],
-  ['3M', '4h'],
-  ['6M', '1D'],
-  ['YTD', '1D'],
-  ['1Y', '1W'],
-  ['All', '1M']
-];
 
 function saveFile(name, content, mime) {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
@@ -143,11 +134,44 @@ const SHORTCUT_GROUPS = [
 ];
 
 export default function Terminal() {
-  const [frame, setFrame] = useState('5m');
-  const [kind, setKind] = useState('Candles');
-  const [bars, setBars] = useState([]);
-  const [quote, setQuote] = useState(null);
+  const page = sectionFromPath(usePathname());
+  const [category, setCategory] = useState('appearance');
+  const [tradeSide, setTradeSide] = useState('buy');
+  const [drawToolsOpen, setDrawToolsOpen] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState(false);
+  const [legacyFrame, setLegacyFrame] = useState('5m');
+  const [legacyKind, setLegacyKind] = useState('Candles');
+  const [storedBars, setBars] = useState([]);
+  const [barsContext, setBarsContext] = useState('');
+  const [primaryQuote, setQuote] = useState(null);
   const [status, setStatus] = useState({});
+  const [desk, setDesk, deskState, deskReady] = useMarketWorkspace();
+  const isMT5 = status.source !== 'gold';
+  const paneIndex = isMT5 ? desk.active : 0;
+  const pane = desk.panes[paneIndex];
+  const chosen = isMT5 ? pane.instrument : null;
+  const instrument = chosen?.id && chosen.id !== status.primaryInstrument ? chosen.id : '';
+  const instrumentId = chosen?.id || status.primaryInstrument;
+  const symbol = chosen?.symbol || status.symbol || 'XAUUSD';
+  const frame = (isMT5 && pane.frame) || legacyFrame;
+  const kind = (isMT5 && pane.kind) || legacyKind;
+  const setFrame = (value) => isMT5 ? setDesk((old) => updatePane(old, 'frame', value)) : setLegacyFrame(value);
+  const setKind = (value) => isMT5 ? setDesk((old) => updatePane(old, 'kind', value)) : setLegacyKind(value);
+  const dataContext = `${isMT5 ? 'mt5' : 'gold'}:${instrument}:${frame}`;
+  const bars = barsContext === dataContext ? storedBars : noBars;
+  const [alertScopes, setAlertScopes] = useState({});
+  const alertIds = Object.keys(alertScopes).filter((id) => id !== 'primary' && alertScopes[id].some((a) => !a.fired));
+  const [watchIds, setWatchIds] = useState([]);
+  const [search, setSearch] = useState(null);
+  const [crosshair, setCrosshair] = useState(null);
+  const watchlist = desk.lists.find((item) => item.id === desk.activeList);
+  const visibleIds = isMT5 ? [...desk.panes.slice(0, panelCount[desk.layout]).map((item) => item.instrument?.id || status.primaryInstrument), ...alertIds, ...watchIds] : [];
+  const sortIds = isMT5 && watchIds.length && ['price', 'change'].includes(desk.sort) ? watchlist?.groups.flatMap((group) => group.items.map((item) => item.id)) : [];
+  const quoteBatch = useQuoteBatch(visibleIds, sortIds || []);
+  const quote = instrument ? quoteBatch[instrument] || null : primaryQuote;
+  const pinned = new Set(watchlist?.groups.flatMap((group) => group.items.map((item) => item.id)) || []);
   const [connected, setConnected] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState('');
@@ -155,7 +179,13 @@ export default function Terminal() {
   const [hover, setHover] = useState(null);
   const [tool, setTool] = useState('cursor');
   const [selectedIds, setSelectedIds] = useState([]);
-  const [indicators, setIndicators] = useState([]);
+  const [legacyIndicators, setLegacyIndicators] = useState([]);
+  const indicators = isMT5 ? pane.indicators ?? legacyIndicators : legacyIndicators;
+  const setIndicators = (action) => {
+    if (!isMT5) return setLegacyIndicators(action);
+    setDesk((current) => updatePane(current, 'indicators', typeof action === 'function'
+      ? action(current.panes[current.active].indicators ?? legacyIndicators) : action));
+  };
   const [magnet, setMagnet] = useState('off');
   const [stayInDrawingMode, setStayInDrawingMode] = useState(false);
   const [lockAllDrawings, setLockAllDrawings] = useState(false);
@@ -172,17 +202,20 @@ export default function Terminal() {
   const [isZoomed, setIsZoomed] = useState(false);
   const [confirmModal, setConfirmModal] = useState(null);
   const [zone, setZone] = useState('UTC');
-  // TradingView-style: right drawer closed by default; opened only on explicit right-rail or object-settings click.
-  const [panel, setPanel] = useState(false);
-  const [tab, setTab] = useState('Market');
+  const [panel, setPanel] = useState(true);
+  const [tab, setTab] = useState('Watchlist');
   const [modal, setModal] = useState('');
   const [topMenu, setTopMenu] = useState(''); // 'symbol' | 'frames' | 'kind' | 'camera' | 'feed'
   const [legendExpanded, setLegendExpanded] = useState(true);
   const [quickFrame, setQuickFrame] = useState(null);
   const [resetKey, setResetKey] = useState(0);
   const [ready, setReady] = useState(false);
+  const [hydratedSource, setHydratedSource] = useState('');
+  const [retryingSettings, setRetryingSettings] = useState(false);
   const [workspaceKey, setWorkspaceKey] = useState('mt5');
-  const [alerts, setAlerts] = useState([]);
+  const annotationScope = instrument || 'primary';
+  const setAlerts = (action) => setAlertScopes((current) => ({ ...current,
+    [annotationScope]: typeof action === 'function' ? action(current[annotationScope] || []) : action }));
   const [notice, setNotice] = useState('');
   const [alertPrice, setAlertPrice] = useState('');
   const [direction, setDirection] = useState('above');
@@ -194,10 +227,8 @@ export default function Terminal() {
   const [cacheStats, setCacheStats] = useState([]);
   const [allHistoryLoading, setAllHistoryLoading] = useState(false);
   const [pineScripts, setPineScripts] = useState(() => makeDefaultPineScripts());
-  const [dockOpen, setDockOpen] = useState(false);
+  const dockOpen = page === 'studio';
   const [dockTab, setDockTab] = useState('pine'); // 'pine' | 'tester'
-  const [dockHeight, setDockHeight] = useState(300);
-  const [dockMaximized, setDockMaximized] = useState(false);
   const [activeScriptId, setActiveScriptId] = useState(() => PINE_TEMPLATES[0].id);
   const [favKinds, setFavKinds] = useState([]);
   const [backtestState, setBacktestState] = useState({
@@ -215,11 +246,16 @@ export default function Terminal() {
     lastTime: null,
     result: null
   });
-  const [drawingState, dispatchDraw] = useReducer(drawingHistory, { past: [], present: [], future: [] });
+  const [drawingScopes, dispatchScoped] = useReducer(scopedDrawings, {});
+  const drawingScopeRef = useRef(annotationScope);
+  drawingScopeRef.current = annotationScope;
+  const dispatchDraw = useCallback((action) => dispatchScoped({ scope: drawingScopeRef.current, action }), []);
+  const drawingState = drawingScopes[annotationScope] || emptyDrawingHistory;
   const drawings = drawingState.present;
-  const setDrawings = useCallback((value) => dispatchDraw({ type: 'set', value }), []);
+  const setDrawings = useCallback((value) => dispatchScoped({ scope: annotationScope, action: { type: 'set', value } }), [annotationScope]);
   const [favorites, setFavorites] = useState(['1m', '5m', '15m', '1h', '4h', '1D']);
   const [replay, setReplay] = useState(null);
+  const trade = useDemoTrade(instrumentId, page === 'trade', isMT5 && !replay);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [liveKey, setLiveKey] = useState(0);
@@ -227,13 +263,48 @@ export default function Terminal() {
   const [hasMore, setHasMore] = useState({});
   const [detached, setDetached] = useState(false);
   const [sideWidth, setSideWidth] = useState(304);
-  const [activeRange, setActiveRange] = useState('');
 
   const latestQuote = useRef(null);
   const fileInput = useRef(null);
   const alertInputRef = useRef(null);
   const topbarRef = useRef(null);
-  const feedPopoverRef = useRef(null);
+  const jumpTime = useRef(null);
+  const openPanel = (name) => {
+    setTab(name);
+    if (mobile) setMobilePanel(true);
+    else setPanel(true);
+  };
+  const showPanel = mobile ? mobilePanel : panel;
+  const closePanel = () => mobile ? setMobilePanel(false) : setPanel(false);
+  const go = useCallback((next) => {
+    const path = sectionPath(next);
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    setSearch(null);
+    setTopMenu('');
+    setQuickFrame(null);
+    setModal('');
+    setMobilePanel(false);
+  }, []);
+  const openSettings = (tab) => { setCategory(tab); go('settings'); };
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const resize = () => { setMobile(query.matches); setMobilePanel(false); };
+    resize();
+    query.addEventListener('change', resize);
+    return () => query.removeEventListener('change', resize);
+  }, []);
+  useEffect(() => {
+    document.title = sections[page] + ' · Tickspire';
+    setPlaying(false);
+    setHover(null);
+    setSearch(null);
+    setModal('');
+    setTopMenu('');
+    setQuickFrame(null);
+    setConfirmModal(null);
+    setMobilePanel(false);
+    if (page !== 'chart') setTool('cursor');
+  }, [page]);
   const resize = useRef(null);
   const generation = useRef(0);
   const olderBusy = useRef(false);
@@ -241,12 +312,11 @@ export default function Terminal() {
   const pendingRefresh = useRef(false);
   const pendingOlderBeforeRef = useRef(null);
   const detachedRef = useRef(false);
-  const hasLocalWorkspace = useRef(false);
-  const serverCheckedKey = useRef('');
   const replayRef = useRef(null);
   replayRef.current = replay;
   const chartApi = useRef(null);
   const currentFrame = useRef(frame);
+  const marketContextRef = useRef({ instrument, dataContext, isMT5, symbol });
   const workspaceKeyRef = useRef(workspaceKey);
   const lastBars = useRef(bars);
   const selectedIdsRef = useRef(selectedIds);
@@ -256,30 +326,41 @@ export default function Terminal() {
   const quickFrameRef = useRef(quickFrame);
   const hoverPriceRef = useRef(null);
   currentFrame.current = frame;
+  const changedInstrument = marketContextRef.current.instrument !== instrument;
+  marketContextRef.current = { instrument, dataContext, isMT5, symbol };
+  if (changedInstrument) latestQuote.current = quote;
   workspaceKeyRef.current = workspaceKey;
   lastBars.current = bars;
   selectedIdsRef.current = selectedIds;
-  digitsRef.current = status.digits ?? 2;
+  digitsRef.current = chosen?.digits ?? status.digits ?? 2;
   tvShortcutsOnlyRef.current = tvShortcutsOnly;
   modalRef.current = modal;
   quickFrameRef.current = quickFrame;
 
   const applyParsedWorkspace = useCallback((parsed) => {
     const d = parsed.data;
-    if (d.frame) setFrame(d.frame);
-    if (d.kind) setKind(d.kind);
+    if (d.frame) setLegacyFrame(d.frame);
+    if (d.kind) setLegacyKind(d.kind);
     if (Array.isArray(d.favKinds)) setFavKinds(d.favKinds);
     if (Array.isArray(d.drawings)) {
       const migrated = normalizeToTvDrawings(d.drawings, d.account || 1000);
-      dispatchDraw({ type: 'init', value: migrated.drawings });
+      dispatchScoped({ scope: 'primary', action: { type: 'init', value: migrated.drawings } });
       if (migrated.dropped > 0) setNotice(`Recovered workspace; skipped ${migrated.dropped} invalid drawing(s).`);
     } else if (parsed.droppedDrawings > 0) {
       setNotice(`Recovered workspace; skipped ${parsed.droppedDrawings} invalid drawing(s).`);
     }
-    if (Array.isArray(d.favorites) && d.favorites.length) setFavorites(d.favorites);
+    if (Array.isArray(d.favorites)) setFavorites(d.favorites);
     if (Number.isFinite(d.sideWidth)) setSideWidth(d.sideWidth);
-    if (Array.isArray(d.indicators)) setIndicators(d.indicators);
-    if (Array.isArray(d.alerts)) setAlerts(d.alerts);
+    if (Array.isArray(d.indicators)) setLegacyIndicators(d.indicators);
+    if (Array.isArray(d.alerts) || d.instrumentAlerts) setAlertScopes({ ...d.instrumentAlerts, primary: d.alerts || [] });
+    for (const [scope, collection] of Object.entries(d.instrumentDrawings || {})) {
+      dispatchScoped({ scope, action: { type: 'init', value: normalizeToTvDrawings(collection, d.account || 1000).drawings } });
+    }
+    if (typeof d.panel === 'boolean') setPanel(d.panel);
+    if (typeof d.logScale === 'boolean') setLogScale(d.logScale);
+    if (typeof d.invertScale === 'boolean') setInvertScale(d.invertScale);
+    if (typeof d.drawToolsOpen === 'boolean') setDrawToolsOpen(d.drawToolsOpen);
+    if (typeof d.reduceMotion === 'boolean') setReduceMotion(d.reduceMotion);
     if (d.theme) setTheme(d.theme);
     if (d.zone) setZone(d.zone);
     if (typeof d.grid === 'boolean') setGrid(d.grid);
@@ -288,12 +369,12 @@ export default function Terminal() {
     if (typeof d.lockAllDrawings === 'boolean') setLockAllDrawings(d.lockAllDrawings);
     if (typeof d.showFavBar === 'boolean') setShowFavBar(d.showFavBar);
     if (typeof d.tvShortcutsOnly === 'boolean') setTvShortcutsOnly(d.tvShortcutsOnly);
-    if (Array.isArray(d.favTools) && d.favTools.length) setFavTools(d.favTools);
+    if (Array.isArray(d.favTools)) setFavTools(d.favTools);
     if (typeof d.showDrawings === 'boolean') setShowDrawings(d.showDrawings);
     if (typeof d.showIndicators === 'boolean') setShowIndicators(d.showIndicators);
-    if (Array.isArray(d.pineScripts) && d.pineScripts.length) {
+    if (Array.isArray(d.pineScripts)) {
       setPineScripts(d.pineScripts);
-      setActiveScriptId(d.pineScripts[0].id);
+      setActiveScriptId(d.pineScripts[0]?.id || '');
     }
     if (Number.isFinite(d.account)) setAccount(d.account);
     if (Number.isFinite(d.riskPct)) setRiskPct(d.riskPct);
@@ -306,7 +387,6 @@ export default function Terminal() {
       setWorkspaceKey(activeKey);
       const v4 = localStorage.getItem(`aurum.workspace.v4:${activeKey}`);
       const raw = v4 ?? localStorage.getItem('aurum.workspace.v3');
-      if (v4) hasLocalWorkspace.current = true;
       if (raw) applyParsedWorkspace(parseWorkspace(raw));
     } catch {}
     setReady(true);
@@ -320,8 +400,7 @@ export default function Terminal() {
     if (!topMenu) return;
     const onDown = (e) => {
       const inTop = topbarRef.current?.contains(e.target);
-      const inFeed = feedPopoverRef.current?.contains(e.target);
-      if (!inTop && !inFeed) setTopMenu('');
+      if (!inTop || !e.target.closest('.more-anchor')) setTopMenu('');
     };
     const onKey = (e) => {
       if (e.key === 'Escape') setTopMenu('');
@@ -338,55 +417,65 @@ export default function Terminal() {
   useEffect(() => {
     if (!ready || !status.source) return;
     const nextKey = status.source;
-    const changedKey = nextKey !== workspaceKey;
-    if (!changedKey && (hasLocalWorkspace.current || serverCheckedKey.current === nextKey)) return;
-    serverCheckedKey.current = nextKey;
-    if (changedKey) setWorkspaceKey(nextKey);
+    setWorkspaceKey(nextKey);
     try {
       localStorage.setItem('aurum.source', nextKey);
       const localRaw = localStorage.getItem(`aurum.workspace.v4:${nextKey}`);
-      if (localRaw) {
-        hasLocalWorkspace.current = true;
-        if (changedKey) applyParsedWorkspace(parseWorkspace(localRaw));
+      const parsed = localRaw ? parseWorkspace(localRaw) : null;
+      if (parsed && !parsed.parseError) {
+        applyParsedWorkspace(parsed);
+        setHydratedSource(nextKey);
         return;
       }
     } catch {}
-    fetch(`/api/workspace?key=${encodeURIComponent(nextKey)}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((res) => {
-        if (res?.data && !hasLocalWorkspace.current) applyParsedWorkspace(parseWorkspace(res.data));
-      })
-      .catch(() => {});
-  }, [ready, status.source, workspaceKey, applyParsedWorkspace]);
+    const request = new AbortController();
+    let retry;
+    const hydrate = async () => {
+      try {
+        const response = await fetch(`/api/workspace?key=${encodeURIComponent(nextKey)}`, { cache: 'no-store', signal: request.signal });
+        if (!response.ok) throw Error('Workspace unavailable');
+        const result = await response.json();
+        if (request.signal.aborted) return;
+        if (result.data) {
+          const parsed = parseWorkspace(result.data);
+          if (parsed.parseError) throw Error('Unreadable workspace');
+          applyParsedWorkspace(parsed);
+        }
+        setRetryingSettings(false);
+        setHydratedSource(nextKey);
+      } catch {
+        if (!request.signal.aborted) {
+          setRetryingSettings(true);
+          retry = setTimeout(hydrate, 3000);
+        }
+      }
+    };
+    hydrate();
+    return () => { request.abort(); clearTimeout(retry); };
+  }, [ready, status.source, applyParsedWorkspace]);
 
-  useEffect(() => {
-    if (!ready) return;
-    const payload = {
-      frame, kind, favKinds, drawings, indicators, alerts, theme, zone, grid, magnet,
+  const payload = useMemo(() => ({
+      frame: legacyFrame, kind: legacyKind, favKinds, drawings: drawingScopes.primary?.present || [], indicators: legacyIndicators,
+      alerts: alertScopes.primary || [],
+      instrumentDrawings: Object.fromEntries(Object.entries(drawingScopes).filter(([key]) => key !== 'primary').map(([key, value]) => [key, value.present])),
+      instrumentAlerts: Object.fromEntries(Object.entries(alertScopes).filter(([key]) => key !== 'primary')),
+      theme, zone, grid, magnet, logScale, invertScale, drawToolsOpen, reduceMotion,
       stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly,
       showDrawings, showIndicators, pineScripts, panel, account, riskPct, favorites, sideWidth
-    };
-    try {
-      localStorage.setItem(`aurum.workspace.v4:${workspaceKey}`, JSON.stringify(payload));
-    } catch {
-      setNotice('Could not save workspace to browser localStorage (quota or privacy restriction).');
-    }
-    const timer = setTimeout(() => {
-      fetch(`/api/workspace?key=${encodeURIComponent(workspaceKey)}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [
-    ready, workspaceKey, frame, kind, favKinds, drawings, indicators, alerts, theme, zone, grid, magnet,
+    }), [
+    legacyFrame, legacyKind, favKinds, drawingScopes, legacyIndicators, alertScopes, theme, zone, grid, magnet, logScale, invertScale, drawToolsOpen, reduceMotion,
     stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly, showDrawings,
     showIndicators, pineScripts, panel, account, riskPct, favorites, sideWidth
   ]);
 
+  const workspaceReady = hydratedSource === workspaceKey && status.source === hydratedSource;
+  const saveState = useWorkspaceSave(workspaceReady ? workspaceKey : null, `aurum.workspace.v4:${workspaceKey}`, payload);
+  const syncState = [saveState, ...(isMT5 ? [deskState] : [])]
+    .sort((a, b) => Number(/only|failed/.test(b)) - Number(/only|failed/.test(a)))
+    .find((state) => state !== 'Saved') || 'Saved';
   const load = useCallback(async function fetchBars(f, mode = 'refresh', before, opts = {}) {
     const gen = generation.current;
+    const context = marketContextRef.current;
     const older = mode === 'older';
     if (older && olderBusy.current) return;
     if (!older && mode !== 'initial' && detachedRef.current) return;
@@ -404,15 +493,16 @@ export default function Terminal() {
     try {
       const limit = older ? 3000 : 1500;
       const forceParam = older || opts.force ? '&force=1' : '';
-      const r = await fetch(`/api/candles?frame=${encodeURIComponent(f)}&limit=${limit}${before ? '&before=' + before : ''}&seek=1${forceParam}`, {
+      const instrumentParam = context.instrument ? `&instrument=${context.instrument}` : '';
+      const r = await fetch(`/api/candles?frame=${encodeURIComponent(f)}&limit=${limit}${before ? '&before=' + before : ''}&seek=1${forceParam}${instrumentParam}`, {
         cache: 'no-store',
         signal: AbortSignal.timeout(12000)
       });
       if (!r.ok) throw Error('Candle request failed');
       const d = await r.json();
-      if (gen !== generation.current || currentFrame.current !== f) return;
+      if (gen !== generation.current || currentFrame.current !== f || context.dataContext !== marketContextRef.current.dataContext) return;
       if (
-        d.quote &&
+        !context.instrument && d.quote &&
         (!latestQuote.current || (d.quote.time_msc ?? d.quote.time * 1000) >= (latestQuote.current.time_msc ?? latestQuote.current.time * 1000))
       ) {
         latestQuote.current = d.quote;
@@ -421,27 +511,16 @@ export default function Terminal() {
       setStatus((s) => ({ ...s, ...d.status }));
       if (typeof d.hasMore === 'boolean') setHasMore((prev) => ({ ...prev, [f]: d.hasMore }));
 
-      const srcKey = d.status?.source || workspaceKeyRef.current || 'mt5';
-      let slidedOffLiveEdge = false;
-      let mergedSnapshot = null;
-      setBars((old) => {
-        const prevOldest = old[0]?.time;
-        // Preserve already-hydrated cached older bars on initial load instead of wiping them out!
-        const base = mode === 'initial' ? old : old;
-        const mergeMode = mode === 'initial' ? 'refresh' : mode;
-        const merged = mergeCandles(base, d.bars || [], mergeMode, MAX_BARS);
-        mergedSnapshot = merged;
-        if (older && old.length + (d.bars?.length || 0) > MAX_BARS && merged.length === MAX_BARS && prevOldest && merged[0]?.time < prevOldest) {
-          slidedOffLiveEdge = true;
-        }
-        return d.status?.source === 'mt5' && !detachedRef.current && !slidedOffLiveEdge
-          ? applyLiveQuote(merged, latestQuote.current, f)
-          : merged;
-      });
-
-      if (mergedSnapshot?.length) {
-        saveCachedBars(srcKey, f, mergedSnapshot).catch(() => {});
-      }
+      const srcKey = context.instrument ? `mt5/${context.instrument}` : d.status?.source || workspaceKeyRef.current || 'mt5';
+      const old = lastBars.current;
+      const merged = mergeCandles(old, d.bars || [], mode === 'initial' ? 'refresh' : mode, MAX_BARS);
+      const slidedOffLiveEdge = older && old.length + (d.bars?.length || 0) > MAX_BARS &&
+        merged.length === MAX_BARS && merged[0]?.time < old[0]?.time;
+      const next = context.isMT5 && !detachedRef.current && !slidedOffLiveEdge
+        ? applyLiveQuote(merged, latestQuote.current, f) : merged;
+      lastBars.current = next;
+      setBars(next);
+      if (merged.length) saveCachedBars(srcKey, f, merged).catch(() => {});
 
       if (slidedOffLiveEdge) {
         detachedRef.current = true;
@@ -462,7 +541,7 @@ export default function Terminal() {
           );
         }
       }
-      setErr('');
+      setErr(d.error || '');
     } catch (e) {
       if (gen === generation.current) setErr(e.message);
     } finally {
@@ -483,12 +562,14 @@ export default function Terminal() {
   }, []);
 
   const loadAllHistory = useCallback(async (f, { updateChart = true } = {}) => {
-    const srcKey = status.source || workspaceKeyRef.current || 'mt5';
+    const context = marketContextRef.current;
+    const srcKey = context.instrument ? `mt5/${context.instrument}` : workspaceKeyRef.current || 'mt5';
+    const instrumentParam = context.instrument ? `&instrument=${context.instrument}` : '';
     setAllHistoryLoading(true);
     try {
       const [cached, res] = await Promise.all([
         loadCachedBars(srcKey, f).catch(() => []),
-        fetch(`/api/candles/all?frame=${encodeURIComponent(f)}&max=${MAX_BARS}`, {
+        fetch(`/api/candles/all?frame=${encodeURIComponent(f)}&max=${MAX_BARS}${instrumentParam}`, {
           cache: 'no-store',
           signal: AbortSignal.timeout(25000)
         })
@@ -498,9 +579,9 @@ export default function Terminal() {
       const combined = mergeBarBuffers(cached, res.bars || [], MAX_BARS);
       if (combined.length) {
         saveCachedBars(srcKey, f, combined).catch(() => {});
-        if (updateChart && currentFrame.current === f) {
+        if (updateChart && currentFrame.current === f && context.dataContext === marketContextRef.current.dataContext) {
           setBars(
-            srcKey === 'mt5' && !detachedRef.current
+            context.isMT5 && !detachedRef.current
               ? applyLiveQuote(combined, latestQuote.current, f)
               : combined
           );
@@ -511,7 +592,7 @@ export default function Terminal() {
     } finally {
       setAllHistoryLoading(false);
     }
-  }, [status.source]);
+  }, []);
 
   useEffect(() => {
     generation.current++;
@@ -523,29 +604,71 @@ export default function Terminal() {
     detachedRef.current = false;
     setDetached(false);
     setOlderLoading(false);
+    setErr('');
+    setHasMore({});
+    setBarsContext(dataContext);
     setBars([]);
     setHover(null);
     setLoaded(false);
-    setReplay(null);
+    const existingReplay = replayRef.current;
+    const scope = `${paneIndex}:${instrument}`;
+    const cutoff = existingReplay?.scope === scope ? existingReplay.bars[existingReplay.index]?.time ?? existingReplay.cutoff : null;
+    const request = new AbortController();
+    if (cutoff) {
+      setReplay({ scope, bars: [], index: 0, cutoff });
+      const params = new URLSearchParams({ frame, max: String(MAX_BARS) });
+      if (instrument) params.set('instrument', instrument);
+      fetch(`/api/candles/all?${params}`, { signal: request.signal, cache: 'no-store' })
+        .then(async (res) => { if (!res.ok) throw Error('Replay history is unavailable'); return res.json(); })
+        .then((response) => {
+          if (gen !== generation.current || request.signal.aborted || replayRef.current?.cutoff !== cutoff) return;
+          const window = replayWindow(response.bars || [], cutoff, frame, nextBucket);
+          if (!window) throw Error('This timeframe has no earlier bars for the replay date. Replay ended.');
+          setReplay({ scope, ...window });
+        })
+        .catch((error) => {
+          if (request.signal.aborted || replayRef.current?.cutoff !== cutoff) return;
+          setReplay(null);
+          setNotice(error.message);
+        });
+    } else setReplay(null);
     setPlaying(false);
     setIsZoomed(false);
 
     // Hydrate cached bars immediately so historical candles never disappear on reload or timeframe switch.
-    const srcKey = workspaceKeyRef.current || 'mt5';
+    const srcKey = instrument ? `mt5/${instrument}` : isMT5 ? 'mt5' : 'gold';
     loadCachedBars(srcKey, frame)
       .then((cached) => {
-        if (gen !== generation.current || currentFrame.current !== frame) return;
+        if (gen !== generation.current || currentFrame.current !== frame || request.signal.aborted) return;
         if (cached.length) {
           setBars((old) => (old.length ? mergeBarBuffers(cached, old, MAX_BARS) : cached));
         }
       })
       .catch(() => {})
       .finally(() => {
-        if (gen === generation.current && currentFrame.current === frame) {
+        if (gen === generation.current && currentFrame.current === frame && !request.signal.aborted) {
           load(frame, 'initial');
         }
       });
-  }, [frame, load]);
+    return () => request.abort();
+  }, [dataContext, frame, instrument, isMT5, load]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setTool('cursor');
+    setHover(null);
+    setCrosshair(null);
+  }, [paneIndex, instrument]);
+
+  useEffect(() => {
+    if (!isMT5) setTab((value) => value === 'Watchlist' ? 'Market' : value);
+  }, [isMT5]);
+
+  useEffect(() => {
+    if (!instrument || !quote) return;
+    latestQuote.current = quote;
+    if (!detachedRef.current && barsContext === dataContext) setBars((old) => applyLiveQuote(old, quote, frame));
+  }, [instrument, quote, barsContext, dataContext, frame]);
 
   useEffect(() => {
     const es = new EventSource('/api/stream');
@@ -558,6 +681,7 @@ export default function Terminal() {
       try {
         const d = JSON.parse(e.data);
         if (d.status) setStatus((s) => ({ ...s, ...d.status }));
+        if (marketContextRef.current.instrument) return;
         if (
           d.quote &&
           (!latestQuote.current || (d.quote.time_msc ?? d.quote.time * 1000) >= (latestQuote.current.time_msc ?? latestQuote.current.time * 1000))
@@ -593,17 +717,17 @@ export default function Terminal() {
       } catch {}
     };
     const fallback = setInterval(() => {
-      if (!detachedRef.current) load(currentFrame.current);
+      if (!marketContextRef.current.instrument && !detachedRef.current) load(currentFrame.current);
     }, 15000);
     const timer = setInterval(
       () =>
-        fetch('/api/status', { cache: 'no-store' })
+        fetch('/api/status?brief=1', { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => d && setStatus((s) => ({ ...s, ...d })))
           .catch(() => {}),
       15000
     );
-    fetch('/api/status')
+    fetch('/api/status?brief=1')
       .then((r) => r.json())
       .then((d) => setStatus((s) => ({ ...s, ...d })))
       .catch(() => {});
@@ -614,39 +738,43 @@ export default function Terminal() {
     };
   }, [load]);
 
-  const digits = status.digits ?? 2;
-  const age = quote && now ? Math.floor((now - (quote.time_msc ?? quote.time * 1000)) / 1000) : null;
-  const isMT5 = status.source !== 'gold';
-  const sourceLabel = isMT5 ? status.broker || 'MT5' : 'Gold API';
-  const fresh = connected && age !== null && age >= -5 && age <= (isMT5 ? 15 : 90) && !status.error && (!isMT5 || status.connected === true);
-
   useEffect(() => {
-    if (!fresh || !quote || replayRef.current) return;
-    const fired = alerts.filter((a) => !a.fired && (a.direction === 'above' ? quote.price >= a.price : quote.price <= a.price));
-    if (fired.length) {
-      setAlerts((old) => old.map((a) => (fired.some((x) => x.id === a.id) ? { ...a, fired: quote.time } : a)));
-      setNotice(fired.map((a) => `Alert: gold ${a.direction} $${a.price}`).join(' · '));
-    }
-  }, [quote, fresh, alerts, replay]);
+    if (!instrument) return;
+    const timer = setInterval(() => {
+      if (!detachedRef.current) load(currentFrame.current);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [instrument, load]);
+
+  const digits = chosen?.digits ?? status.digits ?? 2;
+  const age = quote && now ? Math.floor((now - (quote.time_msc ?? quote.time * 1000)) / 1000) : null;
+  const sourceLabel = isMT5 ? status.broker || 'MT5' : 'Gold API';
+  const fresh = quoteIsFresh(quote, now, isMT5 ? 15 : 90) && connected &&
+    (!isMT5 || (instrument ? !quote?.cached : !status.error && status.connected === true));
+  const alertQuotes = useMemo(() => ({ ...quoteBatch, primary: primaryQuote }), [quoteBatch, primaryQuote]);
+  useEffect(() => {
+    if (replay || !connected || !workspaceReady) return;
+    const result = evaluateAlerts(alertScopes, alertQuotes, Date.now(), isMT5 ? 15 : 90);
+    if (!result.fired.length) return;
+    setAlertScopes(result.scopes);
+    setNotice(result.fired.map((a) => `${a.symbol || alertQuotes[a.scope]?.symbol || status.symbol} at or ${a.direction} ${a.price}`).join(' · '));
+  }, [alertQuotes, connected, alertScopes, replay, workspaceReady, isMT5, status.symbol]);
 
   const displayBars = useMemo(() => (replay ? replayBars(replay.bars, replay.bars[replay.index]?.time) : bars), [replay, bars]);
-  const replayCutoff = replay ? replay.bars[replay.index]?.time ?? null : null;
+  const replayCutoff = replay ? replay.bars[replay.index]?.time ?? replay.cutoff ?? null : null;
   const visibleDrawings = useMemo(
     () => (replay ? drawings.filter((d) => tvDrawingVisible(d, replayCutoff)) : drawings),
     [drawings, replay, replayCutoff]
   );
   const chartPrice = replay ? displayBars.at(-1)?.close : quote?.price ?? displayBars.at(-1)?.close;
   hoverPriceRef.current = hover?.close ?? chartPrice ?? null;
-  const remaining = !replay && now && displayBars.length ? Math.max(0, nextBucket(displayBars.at(-1).time, frame) - Math.floor(now / 1000)) : 0;
   const bar = hover || displayBars.at(-1);
   const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
   const selectedDrawing = selectedId ? drawings.find((x) => x.id === selectedId) : null;
   const pos = selectedDrawing ? tvPositionMetrics(selectedDrawing, (account * riskPct) / 100, isMT5 ? status.contractSize || 100 : 100) : null;
-  const prevBar = displayBars.length > 1 ? displayBars.at(-2) : null;
   const barChange = bar && Number.isFinite(bar.open) && Number.isFinite(bar.close) ? bar.close - bar.open : null;
   const barChangePct = bar && Number.isFinite(bar.open) && bar.open > 0 && barChange !== null ? (barChange / bar.open) * 100 : null;
-  const sessionChange = prevBar && Number.isFinite(chartPrice) ? chartPrice - prevBar.close : barChange;
-  const armedAlertsCount = alerts.filter((a) => !a.fired).length;
+
 
   const toggleIndicator = (id, p) =>
     setIndicators((old) =>
@@ -726,11 +854,17 @@ export default function Terminal() {
 
   const activePineResult = pineEvalMap.get(activeScriptId) || null;
 
+  const runVersion = useRef(0);
+  useEffect(() => {
+    runVersion.current++;
+    setBacktestState((state) => ({ ...state, result: null, running: false }));
+  }, [dataContext]);
   const runBacktestAll = useCallback(
     async (scriptId, overrideCode) => {
       const targetId = scriptId || activeScriptId || pineScripts[0]?.id;
       const script = pineScripts.find((s) => s.id === targetId);
       if (!script) return;
+      const version = ++runVersion.current;
       const codeToRun = typeof overrideCode === 'string' ? overrideCode : script.code;
       setBacktestState((prev) => ({ ...prev, running: true }));
       try {
@@ -738,6 +872,7 @@ export default function Terminal() {
           backtestState.scope === 'all'
             ? await loadAllHistory(currentFrame.current, { updateChart: false })
             : lastBars.current;
+        if (version !== runVersion.current) return;
         const barsToTest = sourceBars.length ? sourceBars : lastBars.current;
         const { startTime, endTime } = resolveBacktestWindow(barsToTest);
         const result = runPineScript(codeToRun, barsToTest, {
@@ -752,9 +887,9 @@ export default function Terminal() {
         setBacktestState((prev) => ({
           ...prev,
           running: false,
-          barsCount: barsToTest.length,
-          firstTime: barsToTest[0]?.time ?? null,
-          lastTime: barsToTest.at(-1)?.time ?? null,
+          barsCount: result.backtest?.barsCount ?? barsToTest.length,
+          firstTime: result.backtest?.firstTime ?? barsToTest[0]?.time ?? null,
+          lastTime: result.backtest?.lastTime ?? barsToTest.at(-1)?.time ?? null,
           result
         }));
       } catch (e) {
@@ -781,17 +916,20 @@ export default function Terminal() {
       id,
       name: `My Script ${pineScripts.length + 1}`,
       code: `//@version=5\nindicator("My Custom Indicator", overlay=true)\nlen = input.int(20, "EMA Length", minval=2, maxval=500)\nemaVal = ta.ema(close, len)\nplot(emaVal, "EMA", color=#2962ff, linewidth=2)\n`,
-      enabled: true,
+      enabled: false,
       inputs: {},
       updatedAt: Date.now()
     };
+    setBacktestState((state) => ({ ...state, result: null }));
     setPineScripts((old) => [blank, ...old]);
     setActiveScriptId(id);
     setDockTab('pine');
-    setDockOpen(true);
+    go('studio');
   }, [pineScripts.length]);
 
   const savePineScript = useCallback((id, patch) => {
+    runVersion.current++;
+    setBacktestState((state) => ({ ...state, result: null, running: false }));
     setPineScripts((old) => old.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: Date.now() } : s)));
   }, []);
 
@@ -808,6 +946,7 @@ export default function Terminal() {
         message: `Remove "${target.name}" from your saved scripts?`,
         confirmLabel: 'Delete',
         onConfirm: () => {
+          setBacktestState((state) => ({ ...state, result: null }));
           setPineScripts((old) => {
             const next = old.filter((s) => s.id !== id);
             if (activeScriptId === id) setActiveScriptId(next[0]?.id || '');
@@ -822,6 +961,7 @@ export default function Terminal() {
 
   const usePineTemplate = useCallback((tpl, { addToChart = true, openEditor = false } = {}) => {
     const existing = pineScripts.find((s) => s.id === tpl.id);
+    setBacktestState((state) => ({ ...state, result: null }));
     if (existing) {
       setPineScripts((old) =>
         old.map((s) => (s.id === tpl.id ? { ...s, enabled: addToChart ? true : s.enabled, updatedAt: Date.now() } : s))
@@ -841,7 +981,7 @@ export default function Terminal() {
     }
     if (openEditor) {
       setDockTab('pine');
-      setDockOpen(true);
+      go('studio');
     }
   }, [pineScripts]);
 
@@ -860,15 +1000,35 @@ export default function Terminal() {
     }
   }, []);
 
-  const onReady = useCallback((api) => {
-    chartApi.current = api;
-  }, []);
+  const onReady = useCallback((api) => { chartApi.current = api; }, []);
+  useEffect(() => {
+    const jump = jumpTime.current;
+    if (!jump || page !== 'chart') return;
+    if (jump.context !== dataContext) { jumpTime.current = null; return; }
+    if (!bars.length) return;
+    if (bars[0].time > jump.time && !jump.loading) {
+      jump.loading = true;
+      loadAllHistory(frame).then((history) => {
+        if (jumpTime.current !== jump || history.length && history[0].time <= jump.time) return;
+        jumpTime.current = null;
+        setNotice('The selected trade is outside the available chart history.');
+      });
+      return;
+    }
+    if (bars[0].time > jump.time) return;
+    const raf = requestAnimationFrame(() => {
+      if (jumpTime.current !== jump) return;
+      chartApi.current?.scrollToTime?.(jump.time);
+      jumpTime.current = null;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [page, bars, dataContext, frame, loadAllHistory]);
 
   const exportPng = useCallback(() => {
     const img = chartApi.current?.screenshot?.();
     if (img) {
       const a = document.createElement('a');
-      a.download = `XAUUSD-${currentFrame.current}.png`;
+      a.download = `${marketContextRef.current.symbol}-${currentFrame.current}.png`;
       a.href = img.toDataURL('image/png');
       a.click();
     }
@@ -881,7 +1041,7 @@ export default function Terminal() {
         [new Date(b.time * 1000).toISOString(), b.open, b.high, b.low, b.close, b.source, b.samples, b.tick_volume ?? '', b.spread ?? '', b.real_volume ?? ''].join(',')
       )
     ].join('\n');
-    saveFile('XAUUSD-' + frame + '.csv', csv, 'text/csv');
+    saveFile(marketContextRef.current.symbol + '-' + frame + '.csv', csv, 'text/csv');
   }, [displayBars, frame]);
 
   const jumpToLatest = useCallback(() => {
@@ -904,19 +1064,9 @@ export default function Terminal() {
   const openQuickAlert = useCallback((prefillPrice) => {
     const price = prefillPrice ?? hoverPriceRef.current;
     if (Number.isFinite(price) && price > 0) setAlertPrice(price.toFixed(digitsRef.current));
-    setTab('Alerts');
-    setPanel(true);
-    setTimeout(() => alertInputRef.current?.focus(), 40);
-  }, []);
-
-  const toggleRailTab = useCallback((nextTab) => {
-    if (replayRef.current && nextTab !== 'Market' && nextTab !== 'Data') return;
-    setPanel((isOpen) => {
-      if (isOpen && tab === nextTab) return false;
-      setTab(nextTab);
-      return true;
-    });
-  }, [tab]);
+    go('alerts');
+    setTimeout(() => alertInputRef.current?.focus(), 60);
+  }, [go]);
 
   const patchDrawing = useCallback(
     (id, patch) => {
@@ -939,10 +1089,13 @@ export default function Terminal() {
   };
 
   useEffect(() => {
-    if (!panel || tab !== 'Data') return;
+    if (page !== 'settings' || category !== 'connection') return;
     let stop = false;
     const refresh = () => {
-      fetch('/api/history?group=' + histGroup + '&aggregation=' + histAgg)
+      fetch('/api/status', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+        if (!stop) setStatus((old) => ({ ...old, ...d }));
+      }).catch(() => { if (!stop) setNotice('Could not load storage details.'); });
+      if (!isMT5) fetch('/api/history?group=' + histGroup + '&aggregation=' + histAgg)
         .then((r) => r.json())
         .then((d) => {
           if (!stop) setHistoryRows(d.rows || []);
@@ -960,23 +1113,21 @@ export default function Terminal() {
       stop = true;
       clearInterval(id);
     };
-  }, [panel, tab, histGroup, histAgg]);
+  }, [page, category, isMT5, histGroup, histAgg]);
 
   const startReplay = () => {
     if (bars.length < 2) return;
-    setReplay({ bars: [...bars], index: Math.max(0, bars.length - 101) });
+    setReplay({ scope: `${paneIndex}:${instrument}`, bars: [...bars], index: Math.max(0, bars.length - 101) });
     setTool('cursor');
     setSelectedIds([]);
-    if (panel && tab !== 'Market' && tab !== 'Data') setTab('Market');
+    if (tab === 'Draw') setTab(isMT5 ? 'Watchlist' : 'Market');
     setPlaying(false);
     setHover(null);
-    setResetKey((k) => k + 1);
   };
   const stopReplay = () => {
     setReplay(null);
     setPlaying(false);
     setHover(null);
-    setResetKey((k) => k + 1);
   };
   const setReplayIndex = (i) => {
     setReplay((r) => (r ? { ...r, index: Math.max(0, Math.min(r.bars.length - 1, i)) } : null));
@@ -1027,7 +1178,9 @@ export default function Terminal() {
 
   // Global TradingView keyboard shortcuts & arrow-key nudging.
   useEffect(() => {
+    if (page !== 'chart' || !workspaceReady || (isMT5 && !deskReady)) return;
     const fn = (e) => {
+      if (e.isComposing || document.querySelector('dialog[open]')) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName) || e.target?.isContentEditable) return;
       const k = e.key.toLowerCase();
 
@@ -1129,7 +1282,8 @@ export default function Terminal() {
         setModal('indicators');
         return;
       }
-      if (/^[0-9,]$/.test(e.key)) {
+      const mt5 = marketContextRef.current.isMT5;
+      if (e.key === ',' || !mt5 && /^[0-9]$/.test(e.key)) {
         e.preventDefault();
         setQuickFrame(e.key === ',' ? '' : e.key);
         return;
@@ -1156,6 +1310,13 @@ export default function Terminal() {
         return;
       }
 
+      if (mt5 && /^[\p{L}\p{N}]$/u.test(e.key) && !modalRef.current && quickFrameRef.current === null) {
+        e.preventDefault();
+        setTopMenu('');
+        setSearch({ initial: e.key });
+        return;
+      }
+
       if (tvShortcutsOnlyRef.current) return;
 
       const quickKeys = {
@@ -1179,7 +1340,7 @@ export default function Terminal() {
     };
     window.addEventListener('keydown', fn, true);
     return () => window.removeEventListener('keydown', fn, true);
-  }, [jumpToLatest, cycleMagnet, openQuickAlert, exportPng, setDrawings]);
+  }, [page, workspaceReady, deskReady, isMT5, jumpToLatest, cycleMagnet, openQuickAlert, exportPng, setDrawings]);
 
   const importWorkspace = async (e) => {
     try {
@@ -1187,31 +1348,41 @@ export default function Terminal() {
       if (!file) return;
       if (file.size > 2e6) throw Error('Workspace file too large');
       const x = JSON.parse(await file.text());
-      const { drawings: migrated, dropped } = normalizeToTvDrawings(x.drawings || [], account);
-      setDrawings(migrated);
-      setSelectedIds([]);
-      if (FRAMES.includes(x.frame)) setFrame(x.frame);
-      if (KINDS.includes(x.kind)) setKind(x.kind);
-      if (Array.isArray(x.indicators)) {
-        setIndicators(
-          x.indicators
-            .filter((i) => INDICATORS.some((j) => j[0] === i.id))
-            .slice(0, 20)
-            .map((i) => {
-              const def = INDICATORS.find((j) => j[0] === i.id)?.[2] ?? 14;
-              return { id: i.id, period: def === 0 ? 0 : Math.min(500, Math.max(2, Number(i.period) || def)) };
-            })
-        );
-      }
-      if (Array.isArray(x.pineScripts) && x.pineScripts.length) {
-        const parsedWs = parseWorkspace({ pineScripts: x.pineScripts });
-        if (parsedWs.data.pineScripts?.length) {
-          setPineScripts(parsedWs.data.pineScripts);
-          setActiveScriptId(parsedWs.data.pineScripts[0].id);
+      const complete = x?.format === 'aurum-workspace-v1';
+      if (complete && x.source !== workspaceKey) throw Error('The file belongs to another market source.');
+      const parsed = parseWorkspace(complete ? x.workspace : x);
+      if (parsed.parseError || !Array.isArray(parsed.data.drawings) || parsed.droppedDrawings > 0) throw Error('Invalid workspace or drawings. No changes made.');
+      if (complete && isMT5 && (!x.desk?.panes?.length || !x.desk?.lists?.length)) throw Error('This file has no valid chart layout or watchlists.');
+      const migrated = normalizeToTvDrawings(parsed.data.drawings, account);
+      if (migrated.dropped) throw Error('The file contains unsupported drawings.');
+      setConfirmModal({
+        title: complete ? 'Restore this workspace?' : 'Import this chart?',
+        message: complete ? 'This replaces the current charts, lists, scripts, drawings, alerts and preferences.' :
+          `This replaces the drawings for ${symbol} and imports any included settings, scripts and alerts.`,
+        confirmLabel: 'Import',
+        onConfirm: () => {
+          setReplay(null);
+          setSelectedIds([]);
+          if (complete) {
+            dispatchScoped({ action: { type: 'clearScopes' } });
+            applyParsedWorkspace(parsed);
+            if (isMT5) setDesk(readMarketWorkspace(x.desk));
+          } else {
+            const d = parsed.data;
+            setDrawings(migrated.drawings);
+            if (d.frame) setFrame(d.frame);
+            if (d.kind) setKind(d.kind);
+            if (d.indicators) setIndicators(d.indicators);
+            if (d.alerts) setAlerts(d.alerts);
+            if (d.pineScripts?.length) {
+              setPineScripts(d.pineScripts);
+              setActiveScriptId(d.pineScripts[0]?.id || '');
+            }
+          }
+          setConfirmModal(null);
+          setNotice('Workspace imported');
         }
-      }
-      setNotice(dropped ? `Workspace imported (${dropped} invalid drawings skipped)` : 'Workspace imported');
-      setModal('');
+      });
     } catch (e) {
       setNotice(e.message);
     } finally {
@@ -1221,404 +1392,226 @@ export default function Terminal() {
 
   const hintText = toolHint(tool);
   const selectedFrameOnly = selectedDrawing ? visibilityToFrameOnly(selectedDrawing.visibility, frame) : null;
-  const sellPrice = Number.isFinite(quote?.bid) ? quote.bid : chartPrice;
-  const buyPrice = Number.isFinite(quote?.ask) ? quote.ask : chartPrice;
+  const sellPrice = quote?.bid;
+  const buyPrice = quote?.ask;
   const spreadText = Number.isFinite(quote?.spread)
     ? quote.spread.toFixed(digits)
     : Number.isFinite(buyPrice) && Number.isFinite(sellPrice)
       ? Math.max(0, buyPrice - sellPrice).toFixed(digits)
       : '—';
 
-  const feedStatusText = replay
-    ? 'Replay'
-    : fresh
-      ? 'Live'
-      : status.loading
-        ? 'Syncing'
-        : connected
-          ? (displayBars.length ? 'Idle' : 'Ready')
-          : 'Offline';
-
-  const feedStatusTone = replay ? 'replay' : fresh ? 'live' : connected ? 'idle' : 'offline';
-
-  return (
-    <div className={'terminal ' + theme}>
-      {/* Single unified TradingView-style top toolbar */}
-      <header className="tv-topbar" ref={topbarRef}>
-        <button
-          type="button"
-          className="tv-brand-btn"
-          title="Aurum XAUUSD Workspace · Settings"
-          aria-label="Aurum Workspace settings"
-          onClick={() => setModal('settings')}
-        >
-          <span className="tv-brand-badge">Au</span>
-        </button>
-
-        {/* Symbol Selector inline in top bar */}
-        <div className="tv-menu-anchor">
-          <button
-            type="button"
-            className={'tv-symbol-btn' + (topMenu === 'symbol' ? ' open' : '')}
-            aria-label="Symbol XAUUSD details"
-            aria-expanded={topMenu === 'symbol'}
-            onClick={() => setTopMenu((m) => (m === 'symbol' ? '' : 'symbol'))}
-          >
-            <TvIcon name="search" size={15} />
-            <strong>{status.symbol || 'XAUUSD'}</strong>
-          </button>
-          {topMenu === 'symbol' && (
-            <div className="tv-popover tv-symbol-popover" role="dialog" aria-label="Symbol summary">
-              <div className="tv-pop-title">
-                <GoldCoinMark size={20} />
-                <div>
-                  <strong>{status.symbol || 'XAUUSD'}</strong>
-                  <span>Gold Spot / U.S. Dollar · {sourceLabel}</span>
-                </div>
-              </div>
-              <div className="tv-pop-price">
-                <span>{moneyComma(chartPrice, digits)}</span>
-                <em className={(sessionChange ?? 0) >= 0 ? 'up' : 'down'}>
-                  {sessionChange === null ? '—' : `${sessionChange >= 0 ? '+' : ''}${money(sessionChange, digits)}`}
-                </em>
-              </div>
-              <div className="tv-pop-meta">
-                <div><span>Bid</span><b>{moneyComma(sellPrice, digits)}</b></div>
-                <div><span>Ask</span><b>{moneyComma(buyPrice, digits)}</b></div>
-                <div><span>Spread</span><b>{spreadText}</b></div>
-              </div>
-              <button
-                type="button"
-                className="tv-pop-link"
-                onClick={() => {
-                  setTopMenu('');
-                  setTab('Market');
-                  setPanel(true);
-                }}
-              >
-                Open Position Planner & Market Panel
-              </button>
-            </div>
-          )}
-        </div>
-
-        <span className="tv-sep" />
-
-        {/* Timeframe Selector */}
-        <div className="tv-timeframes" role="group" aria-label="Timeframes">
-          {favorites.map((f) => (
-            <button
-              key={f}
-              type="button"
-              className={'tv-tf-btn' + (frame === f ? ' active' : '')}
-              onClick={() => {
-                setFrame(f);
-                setActiveRange('');
-              }}
-            >
-              {f}
-            </button>
-          ))}
-          {!favorites.includes(frame) && (
-            <button type="button" className="tv-tf-btn active">
-              {frame}
-            </button>
-          )}
-          <div className="tv-menu-anchor">
-            <button
-              type="button"
-              className={'tv-icon-btn tv-tf-drop' + (topMenu === 'frames' ? ' active' : '')}
-              title="All timeframes & favorites"
-              aria-label="All timeframes"
-              aria-expanded={topMenu === 'frames'}
-              onClick={() => setTopMenu((m) => (m === 'frames' ? '' : 'frames'))}
-            >
-              <TvIcon name="chevron-down" size={14} />
-            </button>
-            {topMenu === 'frames' && (
-              <div className="tv-popover tv-frames-popover" role="menu" aria-label="All timeframes">
-                <div className="tv-pop-head">Timeframes</div>
-                <div className="tv-frames-list">
-                  {FRAMES.map((f) => {
-                    const isFav = favorites.includes(f);
-                    return (
-                      <div key={f} className={'tv-frame-row' + (frame === f ? ' active' : '')}>
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="tv-frame-pick"
-                          onClick={() => {
-                            setFrame(f);
-                            setActiveRange('');
-                            setTopMenu('');
-                          }}
-                        >
-                          {f}
-                        </button>
-                        <button
-                          type="button"
-                          className={'tv-frame-star' + (isFav ? ' starred' : '')}
-                          title={isFav ? `Unpin ${f}` : `Pin ${f} to top bar`}
-                          aria-label={isFav ? `Unpin ${f}` : `Pin ${f}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setFavorites((old) =>
-                              old.includes(f)
-                                ? old.length > 1 ? old.filter((x) => x !== f) : old
-                                : FRAMES.filter((x) => old.includes(x) || x === f).slice(0, 10)
-                            );
-                          }}
-                        >
-                          <TvIcon name={isFav ? 'star-filled' : 'star'} size={13} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <span className="tv-sep" />
-
-        {/* Chart Style Selector (All 21 TradingView Styles + Favorites) */}
-        <div className="tv-kind-group">
-          {favKinds.map((fk) => (
-            <button
-              key={fk}
-              type="button"
-              className={'tv-icon-btn sm' + (kind === fk ? ' active' : '')}
-              title={fk}
-              aria-label={`Chart style ${fk}`}
-              onClick={() => setKind(fk)}
-            >
-              <ChartKindIcon kind={fk} size={17} />
-            </button>
-          ))}
-          <div className="tv-menu-anchor">
-            <button
-              type="button"
-              className={'tv-tool-btn' + (topMenu === 'kind' ? ' active' : '')}
-              title={`Chart style: ${kind}`}
-              aria-label={`Chart style ${kind}`}
-              aria-expanded={topMenu === 'kind'}
-              onClick={() => setTopMenu((m) => (m === 'kind' ? '' : 'kind'))}
-            >
-              <ChartKindIcon kind={kind} size={18} />
-              <TvIcon name="chevron-down" size={12} />
-            </button>
-            {topMenu === 'kind' && (
-              <div className="tv-popover tv-kind-popover" role="menu" aria-label="Chart styles">
-                {CHART_STYLE_SECTIONS.map((sec, sIdx) => (
-                  <div className="tv-kind-section" key={sec.id}>
-                    {sIdx > 0 && <div className="tv-kind-sep" />}
-                    {sec.items.map((item) => {
-                      const starred = favKinds.includes(item.id);
-                      const isActive = kind === item.id;
-                      return (
-                        <div key={item.id} className={'tv-kind-row' + (isActive ? ' active' : '')}>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className="tv-kind-item"
-                            onClick={() => {
-                              setKind(item.id);
-                              setTopMenu('');
-                            }}
-                          >
-                            <ChartKindIcon kind={item.id} size={18} />
-                            <span>{item.id}</span>
-                          </button>
-                          <button
-                            type="button"
-                            className={'tv-kind-star' + (starred ? ' starred' : '')}
-                            title={starred ? 'Remove from top bar favorites' : 'Add to top bar favorites'}
-                            aria-label={starred ? `Unstar ${item.id}` : `Star ${item.id}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setFavKinds((prev) =>
-                                prev.includes(item.id)
-                                  ? prev.filter((x) => x !== item.id)
-                                  : [...prev, item.id].slice(0, 8)
-                              );
-                            }}
-                          >
-                            <TvIcon name={starred ? 'star-filled' : 'star'} size={14} />
-                          </button>
+  const chooseInstrument = (item) => {
+    setDesk((current) => updatePane(current, 'instrument', item.id === status.primaryInstrument ? null : item));
+    setAlertPrice('');
+    setMobilePanel(false);
+  };
+  const pin = (item, force) => {
+    if (!pinned.has(item.id) && watchlist?.groups.length && watchlist.groups.every((group) => group.items.length >= 250)) {
+      setNotice('This watchlist is full. Create another group or list in Markets.');
+      return;
+    }
+    setDesk((current) => pinInstrument(current, item, force));
+  };
+  const activatePane = (index) => {
+    if (index === paneIndex) return;
+    setReplay(null);
+    setPlaying(false);
+    setDesk((current) => ({ ...current, active: index }));
+  };
+  const layout = isMT5 ? desk.layout : 'single';
+  const currency = chosen?.currency || 'USD';
+  const linkedCrosshair = desk.sync.crosshair ? crosshair : null;
+  const chartCrosshair = (index, time) => setCrosshair((current) => current?.index === index && current?.time === time ? current : { index, time });
+  const tradeClick = (side) => {
+    if (trade.canOpen && fresh && quoteIsFresh(quote, Date.now()) && quote?.bid > 0 && quote?.ask >= quote.bid && !replay && !trade.busy) {
+      trade.submit('open', { side });
+    } else {
+      setTradeSide(side);
+      go('trade');
+    }
+  };
+  const watch = { desk, setDesk, quotes: quoteBatch, onVisible: setWatchIds,
+    onSearch: () => setSearch({ initial: '', pinOnly: true }), selectedId: instrumentId, now };
+  const onSearch = () => setSearch({ initial: '' });
+  const onChart = () => go('chart');
+  const chooseChart = (item) => { chooseInstrument(item); onChart(); };
+  const toggleTools = () => {
+    if (drawToolsOpen) setTool('cursor');
+    setDrawToolsOpen(!drawToolsOpen);
+  };
+  const shortcuts = (
+              <div className="shortcut-groups">
+                {isMT5 && <p>Type a symbol to search. Use comma for quick timeframe entry.</p>}
+                {SHORTCUT_GROUPS.map(([title, rows]) => (
+                  <div key={title} className="shortcut-group">
+                    <div className="sectionlabel">{title}</div>
+                    <div className="shortcut-list">
+                      {rows.filter(([k]) => !isMT5 || !['L / S / B / R / T / C', 'M'].includes(k)).map(([k, v]) => (
+                        <div key={k}>
+                          <span>{v}</span><kbd>{isMT5 ? ({ 'Alt + R / F': 'Alt + R', 'Alt + G / G': 'Alt + G', '0–9 or ,': ',' }[k] || k) : k}</kbd>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
-            )}
+  );
+  const data = page === 'settings' && category === 'connection' && (
+    <div className="connection-info">
+      <p className="page-note">{isMT5 ? 'Open MetaTrader 5 and sign in to your demo account to receive broker prices. Trading permissions are shown on the Demo trading page.' : 'Market data is provided by the Gold API.'}</p>
+      <div className="data-row"><span>Local server</span><b>{connected ? 'Connected' : 'Reconnecting'}</b></div>
+      <div className="data-row"><span>{sourceLabel}</span><b>{isMT5 && !status.connected ? 'Disconnected' : fresh ? 'Live' : 'Waiting for quotes'}</b></div>
+      <div className="data-row"><span>Last quote for {symbol}</span><b>{dt(quote?.time, zone)}</b></div>
+      {(status.error || err || quote?.error) && <p className="page-note">{status.error || err || quote?.error}</p>}
+      <div className="data-row"><span>Loaded candles</span><b>{displayBars.length.toLocaleString()}</b></div>
+      {isMT5 && <div className="data-row"><span>History</span><b>{!status.historyConnected ? 'Connecting' : status.loading ? 'Updating' : 'Connected'}</b></div>}
+      {status.historyBridgeError && <p className="page-note">{status.historyBridgeError}</p>}
+      {age < -5 && <p>Broker timestamps are ahead of UTC. Check the broker time offset.</p>}
+      <button className="action" onClick={() => load(frame, 'initial')}>Refresh candles</button>
+      <details><summary>Local database</summary>
+                  <div className="data-row">
+                    <span>Database size</span>
+                    <b>
+                      {bytesFmt(status.storage?.dbBytes)} (+{bytesFmt(status.storage?.walBytes)} WAL)
+                    </b>
+                  </div>
+                  <div className="data-row">
+                    <span>Stored quotes</span>
+                    <b>{status.quotes ?? '—'}</b>
+                  </div>
+                  {(status.official || []).map((x) => (
+                    <div className="data-row" key={x.frame} title={`${dt(x.first, zone)} → ${dt(x.last, zone)}`}>
+                      <span>
+                        {x.frame} OHLC <small>({x.first ? new Date(x.first * 1000).toISOString().slice(0, 10) : '—'})</small>
+                      </span>
+                      <b>{x.n}</b>
+                    </div>
+                  ))}
+      </details>
+      <details><summary>Browser cache</summary>
+                  {cacheStats.length === 0 && <p className="sub">Bars automatically cache locally as you browse timeframes.</p>}
+                  {cacheStats.map((row) => (
+                    <div className="data-row" key={row.key}>
+                      <span>
+                        {row.source} · {row.frame}
+                      </span>
+                      <b>{row.count.toLocaleString()} bars</b>
+                    </div>
+                  ))}
+                  <div className="twobuttons">
+                    <button
+                      type="button"
+                      disabled={allHistoryLoading}
+                      onClick={async () => {
+                        const all = await loadAllHistory(frame, { updateChart: true });
+                        setNotice(`Loaded ${all.length.toLocaleString()} ${frame} bars from storage & local cache.`);
+                      }}
+                    >
+                      {allHistoryLoading ? 'Loading…' : `Load saved ${frame}`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await clearBarCache();
+                        setCacheStats([]);
+                        setNotice('Cleared browser bar cache.');
+                      }}
+                    >
+                      Clear browser cache
+                    </button>
+                  </div>
+      </details>
+      {!isMT5 && <details><summary>Gold history</summary>
+                  <div className="data-row">
+                    <span>Gold API reference</span>
+                    <b>{money(status.goldReference?.price)}</b>
+                  </div>
+                  <div className="data-row">
+                    <span>History key</span>
+                    <b>{status.keyConfigured ? 'Configured' : 'Missing'}</b>
+                  </div>
+                  <label>
+                    Grouping
+                    <select value={histGroup} onChange={(e) => setHistGroup(e.target.value)}>
+                      {['day', 'week', 'month', 'year'].map((g) => (
+                        <option key={g}>{g}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Aggregation
+                    <select value={histAgg} onChange={(e) => setHistAgg(e.target.value)}>
+                      {['avg', 'min', 'max'].map((g) => (
+                        <option key={g}>{g}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {!historyRows.length && <p className="sub">Not collected yet.</p>}
+                  {historyRows.map((x, i) => (
+                    <div className="data-row" key={i}>
+                      <span>
+                        {x.period} {x.aggregation}
+                      </span>
+                      <b>{money(x.value)}</b>
+                    </div>
+                  ))}
+      </details>}
+    </div>
+  );
+  const prefs = { theme, setTheme, zone, setZone, magnet, setMagnet, isMT5, grid, setGrid, logScale, setLogScale, invertScale, setInvertScale,
+    showDrawings, setShowDrawings, showFavBar, setShowFavBar, stayInDrawingMode, setStayInDrawingMode, lockAllDrawings, setLockAllDrawings,
+    showIndicators, setShowIndicators, tvShortcutsOnly, setTvShortcutsOnly, drawToolsOpen, setDrawToolsOpen, reduceMotion, setReduceMotion, panel,
+    setPanel: (value) => { setPanel(value); setTab('Watchlist'); } };
+  const prefsReady = workspaceReady && (!isMT5 || deskReady);
+  useDesktopSession(prefsReady);
+  const canPlan = !isMT5 || (!instrument && symbol === 'XAUUSD' && status.contractSize > 0);
+  const activeLabel = chosen?.description || (symbol === 'XAUUSD' ? 'Gold / US Dollar' : symbol);
+  const openMenuItem = (action) => () => { setTopMenu(''); action(); };
+  const pickFrame = (value) => { setFrame(value); setModal(''); };
+  const kindItems = CHART_STYLE_SECTIONS.flatMap((group) => group.items);
+  const pageUnavailable = !isMT5 && ['trade', 'markets'].includes(page);
+  return (
+    <div className={`terminal aurum ${theme}${reduceMotion ? ' reduce-motion' : ''}`}>
+      <Navigation {...{ page, go, theme, setTheme, isMT5, fresh, replay }} connected={connected && (!isMT5 || status.connected)} armed={trade.armed} onStatus={() => openSettings('connection')} />
+      {!prefsReady && <div className="sync-banner" role="status">
+        {retryingSettings ? 'Could not read your settings. Retrying…' : deskState === 'Retrying watchlists' ? 'Could not read watchlists. Retrying…' : 'Opening your workspace…'}
+      </div>}
+      {prefsReady && /only|failed/.test(syncState) && <div className="sync-banner" role="status">{syncState}. Retrying…</div>}
+      {page === 'chart' && <main className="chart-page" aria-label="Chart" inert={!prefsReady}>
+        <header className="chart-tools" ref={topbarRef}>
+          <button type="button" aria-label="Symbol search" title="Type to search symbols" className="symbol-pick" disabled={!isMT5} onClick={onSearch}><Search size={18} /><strong>{symbol}</strong></button>
+          <span className="bar-divider" />
+          <div className="intervals">
+            {favorites.map((f) => <button key={f} type="button" aria-pressed={frame === f} onClick={() => pickFrame(f)}>{f}</button>)}
           </div>
-        </div>
-
-        <span className="tv-sep" />
-
-        {/* Indicators */}
-        <button
-          type="button"
-          className="tv-tool-btn"
-          title="Indicators, metrics, and strategies (/)"
-          onClick={() => setModal('indicators')}
-        >
-          <TvIcon name="indicators" size={18} />
-          <span className="tv-btn-label">Indicators</span>
-          {indicators.length + enabledPineScripts.length > 0 && (
-            <span className="tv-inline-count">{indicators.length + enabledPineScripts.length}</span>
-          )}
-        </button>
-
-        <span className="tv-sep" />
-
-        {/* Alert */}
-        <button
-          type="button"
-          className="tv-tool-btn"
-          title="Create price alert (Alt+A)"
-          onClick={() => openQuickAlert()}
-        >
-          <TvIcon name="alert-add" size={18} />
-          <span className="tv-btn-label">Alert</span>
-        </button>
-
-        {/* Replay */}
-        <button
-          type="button"
-          className={'tv-tool-btn' + (replay ? ' active' : '')}
-          disabled={bars.length < 2}
-          title="Bar Replay"
-          onClick={() => (replay ? stopReplay() : startReplay())}
-        >
-          <TvIcon name="replay" size={17} />
-          <span className="tv-btn-label">Replay</span>
-        </button>
-
-        <span className="tv-sep desktop-only" />
-
-        {/* Undo / Redo */}
-        <button
-          type="button"
-          className="tv-icon-btn desktop-only"
-          title="Undo drawing (Ctrl+Z)"
-          aria-label="Undo drawing"
-          disabled={!drawingState.past.length || !!replay}
-          onClick={() => dispatchDraw({ type: 'undo' })}
-        >
-          <TvIcon name="undo" size={17} />
-        </button>
-        <button
-          type="button"
-          className="tv-icon-btn desktop-only"
-          title="Redo drawing (Ctrl+Shift+Z)"
-          aria-label="Redo drawing"
-          disabled={!drawingState.future.length || !!replay}
-          onClick={() => dispatchDraw({ type: 'redo' })}
-        >
-          <TvIcon name="redo" size={17} />
-        </button>
-
-        <div className="topspacer" />
-
-        {/* Right utility controls */}
-        {detached && (
-          <button
-            type="button"
-            className="tv-tool-btn active"
-            title="Jump back to latest live candle (G)"
-            onClick={jumpToLatest}
-          >
-            <TvIcon name="latest" size={16} />
-            <span>Live</span>
+          <button className="select-frame" type="button" aria-label="All timeframes" onClick={() => setModal('frames')} title="Timeframes and favorites">
+            <b className={favorites.includes(frame) ? 'current-interval' : ''}>{frame}</b><ChevronDown size={16} />
           </button>
-        )}
-
-        <button
-          type="button"
-          className="tv-icon-btn"
-          title="Go to latest candle (G / Alt+G)"
-          aria-label="Go to latest candle"
-          onClick={jumpToLatest}
-        >
-          <TvIcon name="latest" size={17} />
-        </button>
-
-        <button
-          type="button"
-          className="tv-icon-btn"
-          title={theme === 'light' ? 'Switch to Dark theme' : 'Switch to Light theme'}
-          aria-label={theme === 'light' ? 'Switch to Dark theme' : 'Switch to Light theme'}
-          onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-        >
-          <TvIcon name={theme === 'light' ? 'moon' : 'sun'} size={17} />
-        </button>
-
-        <button
-          type="button"
-          className="tv-icon-btn"
-          title="Chart settings"
-          aria-label="Chart settings"
-          onClick={() => setModal('settings')}
-        >
-          <TvIcon name="settings" size={17} />
-        </button>
-
-        <button
-          type="button"
-          className="tv-icon-btn"
-          title="Fit chart (F / Alt+R)"
-          aria-label="Fit chart"
-          onClick={() => setResetKey((x) => x + 1)}
-        >
-          <TvIcon name="fullscreen" size={17} />
-        </button>
-
-        <div className="tv-menu-anchor">
-          <button
-            type="button"
-            className={'tv-icon-btn' + (topMenu === 'camera' ? ' active' : '')}
-            title="Take snapshot / Export data"
-            aria-label="Export snapshot or CSV"
-            aria-expanded={topMenu === 'camera'}
-            onClick={() => setTopMenu((m) => (m === 'camera' ? '' : 'camera'))}
-          >
-            <TvIcon name="camera" size={17} />
-          </button>
-          {topMenu === 'camera' && (
-            <div className="tv-popover tv-camera-popover" role="menu" aria-label="Snapshot and export">
-              <button
-                type="button"
-                role="menuitem"
-                className="tv-menu-item"
-                onClick={() => {
-                  exportPng();
-                  setTopMenu('');
-                }}
-              >
-                <span>Download PNG image</span>
-                <kbd>Alt+S</kbd>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="tv-menu-item"
-                onClick={() => {
-                  exportCsv();
-                  setTopMenu('');
-                }}
-              >
-                <span>Export candles CSV</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
-
-      <main className="workspace">
-        <DrawingToolbar
+          <span className="bar-divider" />
+          <button className="style-picker" aria-label={'Chart style ' + kind} title={kind} onClick={() => setModal('style')}><ChartKindIcon kind={kind} size={20}/><ChevronDown size={14} /></button>
+          <button aria-label="Indicators" title="Indicators (/)" onClick={() => setModal('indicators')}><ChartNoAxesCombined size={19} /><span className="tool-name">Indicators</span></button>
+          <button aria-label="Drawing tools" title="Drawing tools" aria-pressed={drawToolsOpen} onClick={toggleTools}><PencilRuler size={18} /><span className="tool-name">Draw</span></button>
+          <button className="quick-replay" title="Bar replay" aria-pressed={!!replay} disabled={bars.length < 2 && !replay} onClick={replay ? stopReplay : startReplay}><History size={18} />Replay</button>
+          <div className="toolbar-spacer" />
+          {isMT5 && <button aria-label="Chart layout" title="Chart layout" onClick={() => setModal('layout')}><Grid2X2 size={19} /><span className="layout-text">Layout</span></button>}
+          {isMT5 && <button className="watch-toggle" aria-label="Watchlist" title="Watchlist" aria-pressed={showPanel && tab === 'Watchlist'} onClick={() => showPanel && tab === 'Watchlist' ? closePanel() : openPanel('Watchlist')}><List size={21} /><span className="layout-text">Watchlist</span></button>}
+          <div className="more-anchor">
+            <button aria-label="More chart actions" aria-expanded={topMenu === 'more'} onClick={() => setTopMenu(topMenu ? '' : 'more')}><Ellipsis size={21} /></button>
+            {topMenu === 'more' && <div className="more-menu" aria-label="Chart actions">
+              <button onClick={openMenuItem(() => openQuickAlert())} disabled={!!replay}><BellPlus />Create price alert</button>
+              <button className="menu-replay" onClick={openMenuItem(replay ? stopReplay : startReplay)} disabled={bars.length < 2 && !replay}><History />{replay ? 'Exit replay' : 'Bar replay'}</button>
+              <button onClick={openMenuItem(() => openPanel('Draw'))} disabled={!!replay}><Layers />Manage drawings</button>
+              <button onClick={openMenuItem(() => openPanel('Market'))}><ChartNoAxesCombined />{canPlan ? 'Price & position planner' : 'Price details'}</button>
+              <button onClick={openMenuItem(() => setModal('style'))} className="menu-style"><ChartNoAxesCombined />Chart style</button>
+              <button onClick={openMenuItem(exportPng)} disabled={!displayBars.length}><Download />Save chart image</button>
+              <button onClick={openMenuItem(exportCsv)} disabled={!displayBars.length}><Download />Export candles as CSV</button>
+              <button onClick={openMenuItem(() => openSettings('chart'))}><SlidersHorizontal />Chart settings</button>
+              <button onClick={openMenuItem(() => setModal('shortcuts'))}>Keyboard shortcuts<kbd>?</kbd></button>
+            </div>}
+          </div>
+        </header>
+      <div className="workspace">
+        {drawToolsOpen && <DrawingToolbar
           tool={tool}
           onSelectTool={(id) => {
             setTool(id);
@@ -1690,35 +1683,15 @@ export default function Terminal() {
               }
             });
           }}
-        />
+        />}
 
         <section className="chart-area">
-          <div className="chartwrap">
-            {/* Floating TradingView-style top-left chart legend & optimistic live feed status */}
-            <div className="tv-chart-legend" ref={feedPopoverRef}>
+          <div className={`aurum-chart-grid ${layout}`}>
+          <div className={'chartwrap aurum-active-pane' + (layout !== 'single' ? ' framed' : '')} style={{ order: paneIndex }}>
+            <div className="tv-chart-legend">
               <div className="tv-legend-row">
-                <GoldCoinMark size={18} />
-                <span className="tv-legend-title">
-                  <b>{isMT5 ? 'Gold Spot / U.S. Dollar' : 'Gold Spot / U.S. Dollar'}</b>
-                  <span className="tv-legend-meta">
-                    · {frame} · {replay ? 'Replay' : sourceLabel}
-                  </span>
-                </span>
-
-                {/* Optimistic Feed Status indicator (replaces wasted bottom status bars) */}
-                <button
-                  type="button"
-                  className={'tv-feed-status ' + feedStatusTone}
-                  aria-expanded={topMenu === 'feed'}
-                  aria-label={`Feed status: ${feedStatusText}`}
-                  title="Click to inspect feed health and candle sync"
-                  onClick={() => setTopMenu((m) => (m === 'feed' ? '' : 'feed'))}
-                >
-                  <span className="tv-status-dot" />
-                  <span>{feedStatusText}</span>
-                </button>
-
-                {/* Inline OHLC readout */}
+                {symbol === 'XAUUSD' && <GoldCoinMark size={21} />}
+                <span className="tv-legend-title"><b title={activeLabel}>{layout === 'single' ? activeLabel : symbol}</b><span className="tv-legend-meta"> · {frame}</span></span>
                 {bar && (
                   <div className="tv-ohlc">
                     {['open', 'high', 'low', 'close'].map((k) => (
@@ -1737,98 +1710,12 @@ export default function Terminal() {
                   </div>
                 )}
               </div>
-
-              {/* Feed health popover anchored directly under optimistic status chip */}
-              {topMenu === 'feed' && (
-                <div className="tv-popover tv-feed-popover" role="dialog" aria-label="Feed health">
-                  <div className="tv-pop-head">
-                    Feed & History Status
-                    <button type="button" className="tv-pop-close" aria-label="Close feed status" onClick={() => setTopMenu('')}>
-                      <TvIcon name="close" size={14} />
-                    </button>
-                  </div>
-                  <div className="data-row">
-                    <span>Stream</span>
-                    <b className={connected ? 'up' : 'down'}>{connected ? 'Connected' : 'Reconnecting'}</b>
-                  </div>
-                  <div className="data-row">
-                    <span>Source</span>
-                    <b>{isMT5 ? (status.broker && status.broker !== 'MT5' ? `MT5 (${status.broker})` : 'MT5 Broker') : 'Gold API'}</b>
-                  </div>
-                  <div className="data-row">
-                    <span>Loaded candles</span>
-                    <b>
-                      {displayBars.length}
-                      {detached ? ' (history)' : ''}
-                    </b>
-                  </div>
-                  <div className="data-row">
-                    <span>Candle close</span>
-                    <b>
-                      {replay
-                        ? 'Replay mode'
-                        : remaining
-                          ? `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`
-                          : 'Awaiting next tick'}
-                    </b>
-                  </div>
-                  <div className="data-row">
-                    <span>Quote age</span>
-                    <b>{age === null ? '—' : age < -5 ? 'Clock offset' : `${Math.max(0, age)}s`}</b>
-                  </div>
-                  {isMT5 && (
-                    <div className="data-row">
-                      <span>History worker</span>
-                      <b>{status.historyConnected ? (status.loading ? 'Importing' : 'Ready') : 'Connecting'}</b>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    className="tv-pop-link"
-                    onClick={() => {
-                      setTopMenu('');
-                      setTab('Data');
-                      setPanel(true);
-                    }}
-                  >
-                    Open full Data & Storage panel
-                  </button>
-                </div>
-              )}
-
-              {/* TradingView-style compact Bid/Ask quote boxes */}
-              {legendExpanded && !replay && Number.isFinite(sellPrice) && (
-                <div className="tv-trade-strip">
-                  <button
-                    type="button"
-                    className="tv-quote-box sell"
-                    title="Open Position Planner (Short)"
-                    onClick={() => {
-                      setTab('Market');
-                      setPanel(true);
-                    }}
-                  >
-                    <strong>{moneyComma(sellPrice, digits)}</strong>
-                    <span>SELL</span>
-                  </button>
-                  <span className="tv-spread-val" title="Current spread">
-                    {spreadText}
-                  </span>
-                  <button
-                    type="button"
-                    className="tv-quote-box buy"
-                    title="Open Position Planner (Long)"
-                    onClick={() => {
-                      setTab('Market');
-                      setPanel(true);
-                    }}
-                  >
-                    <strong>{moneyComma(buyPrice, digits)}</strong>
-                    <span>BUY</span>
-                  </button>
-                </div>
-              )}
-
+              {layout === 'single' && isMT5 && !replay && <div className={'quote-actions' + (!fresh ? ' last-quotes' : '')} title={!fresh ? 'Last available bid and ask. Open demo setup to check availability.' : undefined}>
+                <button className="sell-price" disabled={trade.busy} onClick={() => tradeClick('sell')}>{fresh ? 'Sell' : 'Last bid'} <b>{moneyComma(sellPrice, digits)}</b></button>
+                <button className="buy-price" disabled={trade.busy} onClick={() => tradeClick('buy')}>{fresh ? 'Buy' : 'Last ask'} <b>{moneyComma(buyPrice, digits)}</b></button>
+                <button className="demo-jump" onClick={() => go('trade')}>{trade.armed ? 'Demo armed' : 'Demo setup'}</button>
+              </div>}
+              {isMT5 && !replay && trade.result && <button className="aurum-demo-result" onClick={() => go('trade')} role="status">{trade.result.message}</button>}
               {/* Active indicator & Pine script legend chips */}
               {legendExpanded && showIndicators && (indicators.length > 0 || enabledPineScripts.length > 0) && (
                 <div className="tv-indicator-list">
@@ -1860,7 +1747,7 @@ export default function Terminal() {
                           onClick={() => {
                             setActiveScriptId(s.id);
                             setDockTab('pine');
-                            setDockOpen(true);
+                            go('studio');
                           }}
                         >
                           <TvIcon name="pine-code" size={12} />
@@ -1879,7 +1766,7 @@ export default function Terminal() {
                 </div>
               )}
 
-              {(Number.isFinite(sellPrice) || indicators.length > 0 || enabledPineScripts.length > 0) && (
+              {(indicators.length > 0 || enabledPineScripts.length > 0) && (
                 <button
                   type="button"
                   className="tv-legend-toggle"
@@ -1891,11 +1778,6 @@ export default function Terminal() {
                 </button>
               )}
             </div>
-
-            <span className="tv-axis-unit" aria-hidden="true">
-              USD
-            </span>
-
             {/* Favorite drawings bar anchored cleanly at bottom-left above time axis */}
             {showFavBar && !replay && favTools.length > 0 && (
               <div className="favbar" role="toolbar" aria-label="Favorite drawing tools">
@@ -1925,6 +1807,7 @@ export default function Terminal() {
             )}
 
             <MarketChart
+              key={`active:${paneIndex}:${instrument || (isMT5 ? 'primary' : 'gold')}`}
               bars={displayBars}
               frame={frame}
               kind={kind}
@@ -1959,18 +1842,20 @@ export default function Terminal() {
               riskBudget={(account * riskPct) / 100}
               account={account}
               onOpenDrawing={() => {
-                setTab('Draw');
-                setPanel(true);
+                openPanel('Draw');
               }}
               onCreateAlert={openQuickAlert}
               onReachLeftEdge={handleReachLeftEdge}
               onZoomChange={setIsZoomed}
               onOpenTester={() => {
                 setDockTab('tester');
-                setDockOpen(true);
+                go('studio');
               }}
-              priceDigits={digits}
+              quoteCurrency={currency} priceDigits={digits}
               stale={!replay && !fresh}
+              viewportKey={`${pane.slot ?? paneIndex}:${instrument || (isMT5 ? 'primary' : 'gold')}:${frame}${replay ? ':replay' : ''}`}
+              linkedTime={linkedCrosshair && linkedCrosshair.index !== paneIndex ? linkedCrosshair.time : undefined}
+              onCrosshair={desk.sync.crosshair ? (time) => chartCrosshair(paneIndex, time) : undefined}
             />
 
             {!displayBars.length && (
@@ -1986,7 +1871,7 @@ export default function Terminal() {
                     (isMT5
                       ? status.importingFrame
                         ? `Importing ${status.importingFrame} · ${status.importingCount} bars from broker…`
-                        : 'Keep MetaTrader 5 open to stream XAUUSD history and live quotes.'
+                        : `Keep MetaTrader 5 open to stream ${symbol} history and live quotes.`
                       : 'Live samples will appear as quotes arrive.')}
                 </p>
                 <button type="button" onClick={() => load(frame, 'initial')}>
@@ -1997,131 +1882,35 @@ export default function Terminal() {
 
             {tool !== 'cursor' && hintText && <div className="toolhint">{hintText}</div>}
           </div>
+          {isMT5 && desk.panes.slice(0, panelCount[layout]).map((item, index) => index === paneIndex ? null : (
+            <PreviewPane key={index} index={index} pane={item} fallbackFrame={legacyFrame} fallbackKind={legacyKind}
+              symbol={item.instrument?.symbol || status.symbol || 'XAUUSD'} quote={quoteBatch[item.instrument?.id || status.primaryInstrument]}
+              drawings={drawingScopes[item.instrument?.id || 'primary']?.present} showDrawings={showDrawings}
+              indicators={item.indicators ?? legacyIndicators} showIndicators={showIndicators}
+              zone={zone} theme={theme} grid={grid} logScale={logScale} invertScale={invertScale} onActivate={() => activatePane(index)}
+              linkedTime={linkedCrosshair && linkedCrosshair.index !== index ? linkedCrosshair.time : undefined}
+              onCrosshair={desk.sync.crosshair ? (time) => chartCrosshair(index, time) : undefined} />
+          ))}
+          </div>
 
           {replay && (
-            <Replay bars={replay.bars} index={replay.index} {...{ playing, setPlaying, speed, setSpeed }} setIndex={setReplayIndex} onClose={stopReplay} />
+            <Replay bars={replay.bars} index={replay.index} {...{ playing, setPlaying, speed, setSpeed }} zone={zone} setIndex={setReplayIndex} onClose={stopReplay} />
           )}
-
-          {/* Resizable TradingView Bottom Dock: Pine Editor & Strategy Tester */}
-          <BottomDock
-            open={dockOpen}
-            tab={dockTab}
-            onTabChange={setDockTab}
-            onClose={() => {
-              setDockOpen(false);
-              setDockMaximized(false);
-            }}
-            height={dockHeight}
-            onResizeHeight={setDockHeight}
-            maximized={dockMaximized}
-            onToggleMaximize={() => setDockMaximized((v) => !v)}
-            pineScripts={pineScripts}
-            activeScriptId={activeScriptId}
-            onSelectScript={(id) => {
-              setActiveScriptId(id);
-              setBacktestState((prev) => ({ ...prev, result: null }));
-            }}
-            onSaveScript={savePineScript}
-            onCreateScript={createPineScript}
-            onApplyTemplate={(tpl) => usePineTemplate(tpl, { addToChart: true, openEditor: true })}
-            onToggleScriptEnabled={togglePineScript}
-            onUpdateScriptInputs={(id, inputs) => savePineScript(id, { inputs })}
-            activeResult={activePineResult}
-            backtestState={backtestState}
-            chartFirstTime={displayBars[0]?.time ?? null}
-            chartLastTime={displayBars.at(-1)?.time ?? null}
-            chartBarsCount={displayBars.length}
-            onUpdateBacktestConfig={(patch) => setBacktestState((prev) => ({ ...prev, ...patch }))}
-            onRunBacktestAll={runBacktestAll}
-            onJumpToTime={(sec) => chartApi.current?.scrollToTime?.(sec)}
-            frame={frame}
-            zone={zone}
-          />
-
-          {/* Single slim TradingView-style bottom bar (range presets + Pine/Tester + clock + scale toggles) */}
-          <div className="tv-bottombar">
-            <div className="tv-ranges" role="group" aria-label="Date range presets">
-              {BOTTOM_RANGES.map(([label, targetFrame]) => (
-                <button
-                  key={label}
-                  type="button"
-                  className={activeRange === label ? 'active' : ''}
-                  onClick={() => {
-                    setActiveRange(label);
-                    setFrame(targetFrame);
-                    setResetKey((x) => x + 1);
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-              <span className="tv-sep-sm" />
-              <button
-                type="button"
-                className="tv-older-btn"
-                disabled={!bars.length || olderLoading || !!replay || hasMore[frame] === false}
-                title={hasMore[frame] === false ? 'Earliest stored candle reached' : 'Load older stored candles'}
-                aria-label="Load older stored candles"
-                onClick={() => load(frame, 'older', lastBars.current[0]?.time, { force: true })}
-              >
-                <TvIcon name="older" size={14} />
-                <span>{olderLoading ? 'Loading…' : 'Older'}</span>
-              </button>
-              <span className="tv-sep-sm" />
-              <button
-                type="button"
-                className={'tv-dock-trigger' + (dockOpen && dockTab === 'pine' ? ' active' : '')}
-                title="Open Pine Editor"
-                onClick={() => {
-                  if (dockOpen && dockTab === 'pine') setDockOpen(false);
-                  else {
-                    setDockTab('pine');
-                    setDockOpen(true);
-                  }
-                }}
-              >
-                <TvIcon name="pine-code" size={13} />
-                <span>Pine Editor</span>
-              </button>
-              <button
-                type="button"
-                className={'tv-dock-trigger' + (dockOpen && dockTab === 'tester' ? ' active' : '')}
-                title="Open Strategy Tester"
-                onClick={() => {
-                  if (dockOpen && dockTab === 'tester') setDockOpen(false);
-                  else {
-                    setDockTab('tester');
-                    setDockOpen(true);
-                  }
-                }}
-              >
-                <TvIcon name="strategy-tester" size={13} />
-                <span>Strategy Tester</span>
-              </button>
-            </div>
-
-            <div className="tv-bottom-right">
-              <span className="tv-clock" title={`Clock timezone: ${zone}`}>
-                {clockFmt(now, zone)} {zoneShort(zone)}
-              </span>
-              <span className="tv-sep-sm" />
-              <div className="scale-toggles">
-                <button type="button" className={logScale ? 'active' : ''} title="Logarithmic scale (Alt+L)" onClick={() => setLogScale((v) => !v)}>
-                  log
-                </button>
-                <button type="button" className={invertScale ? 'active' : ''} title="Invert scale (Alt+I)" onClick={() => setInvertScale((v) => !v)}>
-                  inv
-                </button>
-                <button type="button" title="Auto fit chart (F / Alt+R)" onClick={() => setResetKey((x) => x + 1)}>
-                  auto
-                </button>
-              </div>
-            </div>
-          </div>
+          <footer className="chart-footer">
+            <button onClick={jumpToLatest} disabled={!!replay} title="Go to latest candle (Alt+G)" className={detached ? 'text-link' : ''}><ChevronsRight size={17}/>Latest</button>
+            <button onClick={() => setResetKey((v) => v + 1)} title="Reset view (Alt+R)"><RotateCcw size={15}/>Reset view</button>
+            <button className="older-link" disabled={!bars.length || olderLoading || !!replay || hasMore[frame] === false}
+              onClick={() => load(frame, 'older', lastBars.current[0]?.time, { force: true })}>{olderLoading ? 'Loading…' : 'Load older'}</button>
+            {drawToolsOpen && <><button className="undo" title="Undo" disabled={!drawingState.past.length || !!replay} onClick={() => dispatchDraw({ type: 'undo' })}><Undo2 size={17}/></button>
+            <button className="undo" title="Redo" disabled={!drawingState.future.length || !!replay} onClick={() => dispatchDraw({ type: 'redo' })}><Redo2 size={17}/></button></>}
+            <div className="toolbar-spacer" />
+            {(err || quote?.error) && <button className="chart-error" title={err || quote?.error} onClick={() => openSettings('connection')}>Check feed</button>}
+            <label className="aurum-clock"><span>{clockFmt(now, zone)}</span>{zoneShort(now, zone)}<ChevronDown size={14} /><ZonePicker zone={zone} setZone={setZone} /></label>
+          </footer>
         </section>
 
-        {/* Collapsible Right Inspector Drawer (only opens on explicit user request) */}
-        {panel && (
+        {showPanel && <>
+          {mobile && <button className="drawer-scrim" aria-label="Dismiss panel" onClick={closePanel} />}
           <aside className="side" style={{ '--side-width': sideWidth + 'px' }} aria-label={`${tab} panel`}>
             <div
               className="resize-handle"
@@ -2144,22 +1933,31 @@ export default function Terminal() {
             />
             <div className="sidehead">
               <strong>
-                {({ Market: 'Market & Planner', Draw: 'Object Tree', Alerts: 'Price Alerts', Data: 'Feed & Storage' })[tab] || tab}
+                {({ Market: canPlan ? 'Price & planner' : 'Price details', Draw: 'Drawings' })[tab] || tab}
               </strong>
-              <button type="button" className="tv-icon-btn" title="Close panel" aria-label="Close panel" onClick={() => setPanel(false)}>
+              <button type="button" className="tv-icon-btn" title="Close panel" aria-label="Close panel" onClick={closePanel}>
                 <TvIcon name="close" size={16} />
               </button>
             </div>
             <div className="sidebody">
+              {tab === 'Watchlist' && isMT5 && <>
+                <Watchlist {...watch} compact onChoose={chooseInstrument} onManage={() => go('markets')} />
+                <div className="quote-summary">
+                  <div><strong>{symbol}</strong><span>{replay ? 'Replay' : fresh ? 'Live' : 'Last price'}</span></div>
+                  <b>{moneyComma(chartPrice, digits)} <small>{currency}</small></b>
+                  <span>{dt(replay ? replayCutoff : quote?.time ?? displayBars.at(-1)?.time, zone)}</span>
+                  <button className="text-link" onClick={() => openPanel('Market')}>{canPlan ? 'Price details & planner' : 'Price details'}</button>
+                </div>
+              </>}
               {tab === 'Market' && (
                 <>
                   <div className="sectionlabel">
-                    {isMT5 ? 'BROKER GOLD' : 'SPOT GOLD'} <span>{status.symbol || 'XAUUSD'}</span>
+                    {isMT5 ? 'Broker price' : 'Spot gold'} <span>{symbol}</span>
                   </div>
                   <div className="bigprice">
-                    {moneyComma(chartPrice, digits)} <small>USD</small>
+                    {moneyComma(chartPrice, digits)} <small>{currency}</small>
                   </div>
-                  <p className="sub">Per troy ounce · {replay ? 'Historical replay' : fresh ? 'Connected' : 'Waiting for tick'}</p>
+                  <p className="sub">{replay ? 'Historical replay' : fresh ? 'Connected' : 'Waiting for tick'}</p>
                   {isMT5 && !replay && (
                     <div className="quote-strip">
                       <div>
@@ -2189,9 +1987,10 @@ export default function Terminal() {
                       </div>
                     ))}
                   </div>
-                  <div className="sectionlabel">POSITION PLANNER</div>
+                  {canPlan ? <>
+                  <div className="sectionlabel">Position planner</div>
                   <label>
-                    Account size (USD)
+                    Planning balance (USD)
                     <input type="number" min="1" value={account} onChange={(e) => setAccount(Number(e.target.value))} />
                   </label>
                   <label>
@@ -2203,15 +2002,16 @@ export default function Terminal() {
                     <b>${money((account * riskPct) / 100)}</b>
                   </div>
                   <Planner contractSize={isMT5 ? status.contractSize : undefined} price={chartPrice} {...{ account, riskPct }} onCreate={createPosition} disabled={!!replay || !displayBars.length} />
+                  </> : null}
+                  {isMT5 && <button type="button" className="action" onClick={() => go('trade')}>Demo trading</button>}
                 </>
               )}
-
               {tab === 'Draw' && (
                 <>
                   <div className="sectionlabel">
-                    OBJECTS <span>{visibleDrawings.length}</span>
+                    Objects <span>{visibleDrawings.length}</span>
                   </div>
-                  {visibleDrawings.length === 0 && <p className="sub">Choose a tool from the left toolbar or press Alt+T / Alt+H / L / S to draw on the chart.</p>}
+                  {visibleDrawings.length === 0 && <p className="sub">Choose a drawing tool or use Alt+T for a trend line and Alt+H for a horizontal line.</p>}
                   {visibleDrawings.map((d) => (
                     <div className={'object-row ' + (selectedIds.includes(d.id) ? 'on' : '')} key={d.id}>
                       <button
@@ -2285,11 +2085,11 @@ export default function Terminal() {
 
                       {selectedDrawing.points.slice(0, 4).map((p, i) => (
                         <label key={i}>
-                          {['long-position', 'short-position'].includes(selectedDrawing.kind) ? (i === 0 ? 'Entry' : 'End time') : `Point ${i + 1}`}
+                          {canPlan && ['long-position', 'short-position'].includes(selectedDrawing.kind) ? (i === 0 ? 'Entry' : 'End time') : `Point ${i + 1}`}
                           {!(i === 1 && ['long-position', 'short-position'].includes(selectedDrawing.kind)) && (
                             <input
                               type="number"
-                              step=".01"
+                              step={10 ** -digits}
                               disabled={selectedDrawing.locked}
                               value={Number.isFinite(p.price) ? Number(p.price.toFixed(Math.max(2, digits))) : p.price}
                               onChange={(e) => updatePoint(i, 'price', e.target.value)}
@@ -2325,7 +2125,7 @@ export default function Terminal() {
                             <input
                               type="number"
                               min=".01"
-                              step=".01"
+                              step={10 ** -digits}
                               disabled={selectedDrawing.locked}
                               value={selectedDrawing.style?.stopLevel ?? ''}
                               onChange={(e) => {
@@ -2339,7 +2139,7 @@ export default function Terminal() {
                             <input
                               type="number"
                               min=".01"
-                              step=".01"
+                              step={10 ** -digits}
                               disabled={selectedDrawing.locked}
                               value={selectedDrawing.style?.profitLevel ?? ''}
                               onChange={(e) => {
@@ -2353,7 +2153,7 @@ export default function Terminal() {
                             <input
                               type="number"
                               min=".01"
-                              step=".01"
+                              step={10 ** -digits}
                               disabled={selectedDrawing.locked}
                               value={selectedDrawing.style?.riskAmount ?? (account * riskPct) / 100}
                               onChange={(e) => {
@@ -2406,238 +2206,66 @@ export default function Terminal() {
                   )}
                 </>
               )}
-
-              {tab === 'Alerts' && (
-                <>
-                  <div className="sectionlabel">PRICE ALERTS</div>
-                  <p className="sub">One-shot alerts fire while this tab is open with live quotes.</p>
-                  <label>
-                    Trigger
-                    <select value={direction} onChange={(e) => setDirection(e.target.value)}>
-                      <option value="above">At or above</option>
-                      <option value="below">At or below</option>
-                    </select>
-                  </label>
-                  <label>
-                    Price (USD)
-                    <input ref={alertInputRef} type="number" step=".01" value={alertPrice} onChange={(e) => setAlertPrice(e.target.value)} />
-                  </label>
-                  <button
-                    type="button"
-                    className="primary-action"
-                    disabled={!(Number(alertPrice) > 0)}
-                    onClick={() => {
-                      setAlerts((a) => [...a, { id: crypto.randomUUID(), direction, price: Number(alertPrice) }]);
-                      setAlertPrice('');
-                    }}
-                  >
-                    <TvIcon name="alert-add" size={16} /> Add alert
-                  </button>
-                  {alerts.map((a) => (
-                    <div className="alertitem" key={a.id}>
-                      <span>
-                        {a.direction} ${money(a.price, digits)}
-                        <small>{a.fired ? 'Triggered' : 'Armed'}</small>
-                      </span>
-                      <button type="button" aria-label="Delete alert" onClick={() => setAlerts((old) => old.filter((x) => x.id !== a.id))}>
-                        <TvIcon name="close" size={15} />
-                      </button>
-                    </div>
-                  ))}
-                </>
-              )}
-
-              {tab === 'Data' && (
-                <>
-                  <div className="sectionlabel">{replay ? 'BACKGROUND LIVE FEED' : 'FEED HEALTH'}</div>
-                  <div className="data-row">
-                    <span>Transport</span>
-                    <b className={connected ? 'up' : 'down'}>{connected ? 'Connected' : 'Reconnecting'}</b>
-                  </div>
-                  <div className="data-row">
-                    <span>Quote age</span>
-                    <b>{age ?? '—'}s</b>
-                  </div>
-                  <div className="data-row">
-                    <span>Loaded bars</span>
-                    <b>{displayBars.length}</b>
-                  </div>
-                  {isMT5 && (
-                    <>
-                      <div className="data-row">
-                        <span>History worker</span>
-                        <b>{status.historyConnected ? (status.loading ? 'Importing' : 'Connected') : 'Connecting'}</b>
-                      </div>
-                      <div className="data-row">
-                        <span>Broker clock delta</span>
-                        <b>{Number.isFinite(status.clockDeltaMs) ? Math.round(status.clockDeltaMs / 1000) + 's' : '—'}</b>
-                      </div>
-                      {status.historyBridgeError && <p className="sub">{status.historyBridgeError}</p>}
-                      {age < -5 && <p className="sub">Broker timestamp is ahead of UTC. Verify MT5_TIME_OFFSET_MINUTES or MT5_BROKER_TZ.</p>}
-                    </>
-                  )}
-                  <div className="data-row">
-                    <span>Gold API reference</span>
-                    <b>{money(status.goldReference?.price)}</b>
-                  </div>
-                  <div className="data-row">
-                    <span>History key</span>
-                    <b>{status.keyConfigured ? 'Configured' : 'Missing'}</b>
-                  </div>
-
-                  <div className="sectionlabel">LOCAL STORAGE (SQLITE / WAL)</div>
-                  <div className="data-row">
-                    <span>Database size</span>
-                    <b>
-                      {bytesFmt(status.storage?.dbBytes)} (+{bytesFmt(status.storage?.walBytes)} WAL)
-                    </b>
-                  </div>
-                  <div className="data-row">
-                    <span>Stored quotes</span>
-                    <b>{status.quotes ?? '—'}</b>
-                  </div>
-                  {(status.official || []).map((x) => (
-                    <div className="data-row" key={x.frame} title={`${dt(x.first, zone)} → ${dt(x.last, zone)}`}>
-                      <span>
-                        {x.frame} OHLC <small>({x.first ? new Date(x.first * 1000).toISOString().slice(0, 10) : '—'})</small>
-                      </span>
-                      <b>{x.n}</b>
-                    </div>
-                  ))}
-                  <div className="sectionlabel">BROWSER BAR CACHE (INDEXEDDB)</div>
-                  {cacheStats.length === 0 && <p className="sub">Bars automatically cache locally as you browse timeframes.</p>}
-                  {cacheStats.map((row) => (
-                    <div className="data-row" key={row.key}>
-                      <span>
-                        {row.source} · {row.frame}
-                      </span>
-                      <b>{row.count.toLocaleString()} bars</b>
-                    </div>
-                  ))}
-                  <div className="twobuttons">
-                    <button
-                      type="button"
-                      disabled={allHistoryLoading}
-                      onClick={async () => {
-                        const all = await loadAllHistory(frame, { updateChart: true });
-                        setNotice(`Loaded ${all.length.toLocaleString()} ${frame} bars from storage & local cache.`);
-                      }}
-                    >
-                      {allHistoryLoading ? 'Loading…' : `Load All ${frame}`}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await clearBarCache();
-                        setCacheStats([]);
-                        setNotice('Cleared browser bar cache.');
-                      }}
-                    >
-                      Clear Cache
-                    </button>
-                  </div>
-                  {Object.keys(quote?.raw || {}).length > 0 && (
-                    <>
-                      <div className="sectionlabel">RAW QUOTE METADATA</div>
-                      {Object.entries(quote.raw).map(([k, v]) => (
-                        <div className="data-row" key={k}>
-                          <span>{k}</span>
-                          <b>{String(v)}</b>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                  <div className="sectionlabel">GOLD API HISTORY AGGREGATES</div>
-                  <label>
-                    Grouping
-                    <select value={histGroup} onChange={(e) => setHistGroup(e.target.value)}>
-                      {['day', 'week', 'month', 'year'].map((g) => (
-                        <option key={g}>{g}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Aggregation
-                    <select value={histAgg} onChange={(e) => setHistAgg(e.target.value)}>
-                      {['avg', 'min', 'max'].map((g) => (
-                        <option key={g}>{g}</option>
-                      ))}
-                    </select>
-                  </label>
-                  {!historyRows.length && <p className="sub">Not collected yet.</p>}
-                  {historyRows.map((x, i) => (
-                    <div className="data-row" key={i}>
-                      <span>
-                        {x.period} {x.aggregation}
-                      </span>
-                      <b>{money(x.value)}</b>
-                    </div>
-                  ))}
-                </>
-              )}
             </div>
           </aside>
-        )}
-
-        {/* TradingView-style Slim Right Icon Rail */}
-        <aside className="tv-right-rail" aria-label="Workspace panels">
-          <button
-            type="button"
-            className={panel && tab === 'Market' ? 'active' : ''}
-            title="Market & Position Planner"
-            aria-label="Market and Position Planner"
-            aria-pressed={panel && tab === 'Market'}
-            onClick={() => toggleRailTab('Market')}
-          >
-            <TvIcon name="watchlist" size={20} />
-          </button>
-          <button
-            type="button"
-            className={panel && tab === 'Alerts' ? 'active' : ''}
-            disabled={!!replay}
-            title="Price Alerts"
-            aria-label="Price Alerts"
-            aria-pressed={panel && tab === 'Alerts'}
-            onClick={() => toggleRailTab('Alerts')}
-          >
-            <TvIcon name="alert" size={20} />
-            {armedAlertsCount > 0 && <span className="rail-badge">{armedAlertsCount}</span>}
-          </button>
-          <button
-            type="button"
-            className={panel && tab === 'Draw' ? 'active' : ''}
-            disabled={!!replay}
-            title="Object Tree & Drawing Properties"
-            aria-label="Object Tree"
-            aria-pressed={panel && tab === 'Draw'}
-            onClick={() => toggleRailTab('Draw')}
-          >
-            <TvIcon name="object-tree" size={20} />
-            {visibleDrawings.length > 0 && <span className="rail-badge">{visibleDrawings.length}</span>}
-          </button>
-          <button
-            type="button"
-            className={panel && tab === 'Data' ? 'active' : ''}
-            title={`Feed Health & Storage (${feedStatusText})`}
-            aria-label="Feed Health and Storage"
-            aria-pressed={panel && tab === 'Data'}
-            onClick={() => toggleRailTab('Data')}
-          >
-            <TvIcon name="data-feed" size={19} />
-            <span className={'rail-dot ' + feedStatusTone} />
-          </button>
-          <div className="rail-spacer" />
-          <button
-            type="button"
-            title="Keyboard Shortcuts (?)"
-            aria-label="Keyboard Shortcuts"
-            onClick={() => setModal('shortcuts')}
-          >
-            <TvIcon name="help" size={20} />
-          </button>
-        </aside>
-      </main>
-
+        </>}
+        </div>
+      </main>}
+      {page !== 'chart' && page !== 'studio' && <main className="page-scroll" key={page} inert={!prefsReady}>
+        <div className="page-body">
+          {pageUnavailable && <PageTitle title="MT5 is required" description="The current source supplies gold prices only. Switch to MT5 to browse broker symbols and place demo trades."><button className="action" onClick={onChart}>Back to chart</button></PageTitle>}
+          {page === 'markets' && isMT5 && <MarketsPage {...{ watch, pin, pinned }} onChoose={chooseChart} />}
+          {page === 'trade' && isMT5 && <DemoTradePage key={instrumentId} {...{ trade, symbol, onSearch, onChart, replay, quote, digits }}
+            side={tradeSide} instrument={instrumentId} onStopReplay={stopReplay} />}
+          {page === 'alerts' && <AlertsPage {...{ symbol, digits, currency, isMT5, onSearch, alertPrice, direction, setDirection, setAlertPrice,
+            alertInputRef, now, replay, zone }} scopes={alertScopes} quotes={alertQuotes} primary={status.symbol || 'XAUUSD'}
+            onCreate={() => {
+              setAlerts((items) => [...items, { id: crypto.randomUUID(), direction, price: Number(alertPrice), symbol, digits }]);
+              setAlertPrice('');
+            }}
+            onChange={({ scope, id }, rearm) => setAlertScopes((old) => ({ ...old, [scope]: rearm
+              ? old[scope].map((item) => item.id === id ? { ...item, fired: null } : item)
+              : old[scope].filter((item) => item.id !== id) }))} />}
+          {page === 'settings' && <SettingsPage {...{ prefs, data, category, shortcuts, symbol }} select={setCategory} saveState={syncState}
+            onExport={() => saveFile('tickspire-workspace.json', JSON.stringify({ format: 'aurum-workspace-v1', source: workspaceKey, workspace: payload, desk: isMT5 ? desk : null }), 'application/json')}
+            onImport={() => fileInput.current?.click()} />}
+        </div>
+      </main>}
+      <div className="studio-page" hidden={!dockOpen} inert={!prefsReady}>
+        <PageTitle title="Studio" description={`${symbol} · ${frame} · ${displayBars.length.toLocaleString()} candles`}>
+          <button className="action" onClick={onChart}>View chart</button>
+        </PageTitle>
+        <div className="studio-content">
+          <BottomDock
+            open={dockOpen}
+            tab={dockTab}
+            onTabChange={setDockTab}
+            priceDigits={digits} quoteCurrency={currency} onDeleteScript={deletePineScript}
+            pineScripts={pineScripts}
+            activeScriptId={activeScriptId}
+            onSelectScript={(id) => {
+              setActiveScriptId(id);
+              setBacktestState((prev) => ({ ...prev, result: null }));
+            }}
+            onSaveScript={savePineScript}
+            onCreateScript={createPineScript}
+            onApplyTemplate={(tpl) => usePineTemplate(tpl, { addToChart: false, openEditor: true })}
+            onToggleScriptEnabled={togglePineScript}
+            onUpdateScriptInputs={(id, inputs) => savePineScript(id, { inputs })}
+            activeResult={activePineResult}
+            backtestState={backtestState}
+            chartFirstTime={displayBars[0]?.time ?? null}
+            chartLastTime={displayBars.at(-1)?.time ?? null}
+            chartBarsCount={displayBars.length}
+            onUpdateBacktestConfig={(patch) => { runVersion.current++; setBacktestState((prev) => ({ ...prev, ...patch, running: false, result: null })); }}
+            onRunBacktestAll={runBacktestAll}
+            onJumpToTime={(sec) => { jumpTime.current = { time: sec, context: dataContext }; stopReplay(); onChart(); }}
+            frame={frame}
+            zone={zone}
+          />
+        </div>
+      </div>
+      <input hidden ref={fileInput} type="file" accept="application/json,.json" onChange={importWorkspace} />
       {notice && (
         <div className="toast" role="status">
           <span>{notice}</span>
@@ -2646,39 +2274,33 @@ export default function Terminal() {
           </button>
         </div>
       )}
-
-      {quickFrame !== null && (
-        <div className="modalback" onClick={() => setQuickFrame(null)}>
-          <form
-            className="modal quick-frame-modal"
-            onClick={(e) => e.stopPropagation()}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const target = resolveQuickFrame(quickFrame);
-              if (target) setFrame(target);
-              setQuickFrame(null);
-            }}
-          >
-            <div className="modalhead">
-              <b>Change Timeframe</b>
-              <button type="button" aria-label="Close" onClick={() => setQuickFrame(null)}>
-                <TvIcon name="close" size={18} />
-              </button>
-            </div>
-            <input
-              autoFocus
-              aria-label="Timeframe interval"
-              placeholder="e.g. 5, 15, 1h, 4h, 1D, 1W, 30s"
-              value={quickFrame}
-              onChange={(e) => setQuickFrame(e.target.value)}
-            />
-            <p className="sub">
-              Matched: <b>{resolveQuickFrame(quickFrame) || '—'}</b> · Press Enter to apply
-            </p>
-          </form>
-        </div>
-      )}
-
+      {quickFrame !== null && <WorkspaceDialog title="Change timeframe" onClose={() => setQuickFrame(null)}>
+        <form className="quick-entry" onSubmit={(e) => {
+          e.preventDefault();
+          const target = resolveQuickFrame(quickFrame);
+          if (target) { pickFrame(target); setQuickFrame(null); }
+        }}>
+          <input autoFocus aria-label="Timeframe interval" placeholder="5, 15, 1h, 4h, 1D, 1W or 30s" value={quickFrame} onChange={(e) => setQuickFrame(e.target.value)} />
+          <button className="action solid" disabled={!resolveQuickFrame(quickFrame)}>Apply {resolveQuickFrame(quickFrame)}</button>
+        </form>
+      </WorkspaceDialog>}
+      {modal === 'frames' && <WorkspaceDialog title="Timeframes" onClose={() => setModal('')}>
+        <p className="aurum-message">Star up to ten intervals for the chart toolbar.</p>
+        <div className="choice-grid">{FRAMES.map((f) => <div key={f}>
+          <button aria-pressed={f === frame} onClick={() => pickFrame(f)}>{f}</button>
+          <button aria-label={favorites.includes(f) ? 'Unpin ' + f : 'Pin ' + f} aria-pressed={favorites.includes(f)}
+            disabled={!favorites.includes(f) && favorites.length >= 10} onClick={() => setFavorites((prev) => prev.includes(f) ? prev.filter((v) => v !== f) : FRAMES.filter((v) => prev.includes(v) || v === f))}>
+            <Star size={16} fill={favorites.includes(f) ? 'currentColor' : 'none'} /></button>
+        </div>)}</div>
+      </WorkspaceDialog>}
+      {modal === 'style' && <WorkspaceDialog title="Chart style" onClose={() => setModal('')} wide>
+        <div className="choice-grid chart-kinds">{[...kindItems].sort((a, b) => Number(favKinds.includes(b.id)) - Number(favKinds.includes(a.id))).map(({ id }) => <div key={id}>
+          <button aria-pressed={kind === id} onClick={() => { setKind(id); setModal(''); }}><ChartKindIcon kind={id} size={19} />{id}</button>
+          <button aria-label={favKinds.includes(id) ? 'Unstar ' + id : 'Star ' + id} aria-pressed={favKinds.includes(id)}
+            disabled={!favKinds.includes(id) && favKinds.length >= 8} onClick={() => setFavKinds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}>
+            <Star size={16} fill={favKinds.includes(id) ? 'currentColor' : 'none'}/></button>
+        </div>)}</div>
+      </WorkspaceDialog>}
       <IndicatorsModal
         open={modal === 'indicators'}
         onClose={() => setModal('')}
@@ -2692,114 +2314,33 @@ export default function Terminal() {
         onCreatePineScript={createPineScript}
         onEditPineScript={(id) => {
           setActiveScriptId(id);
+          setBacktestState((state) => ({ ...state, result: null }));
           setDockTab('pine');
-          setDockOpen(true);
+          go('studio');
         }}
         onBacktestPineScript={(id) => {
           setActiveScriptId(id);
           setDockTab('tester');
-          setDockOpen(true);
+          go('studio');
           runBacktestAll(id);
         }}
         onDeletePineScript={deletePineScript}
         onUseTemplate={usePineTemplate}
       />
 
-      {modal && modal !== 'indicators' && (
-        <div className="modalback" onClick={() => setModal('')}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modalhead">
-              <b>{({ settings: 'Chart Settings', shortcuts: 'Keyboard Shortcuts' })[modal]}</b>
-              <button type="button" aria-label="Close modal" onClick={() => setModal('')}>
-                <TvIcon name="close" size={18} />
-              </button>
-            </div>
-            {modal === 'shortcuts' ? (
-              <div className="shortcut-groups">
-                {SHORTCUT_GROUPS.map(([title, rows]) => (
-                  <div key={title} className="shortcut-group">
-                    <div className="sectionlabel">{title}</div>
-                    <div className="shortcut-list">
-                      {rows.map(([k, v]) => (
-                        <div key={k}>
-                          <span>{v}</span>
-                          <kbd>{k}</kbd>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <>
-                <label>
-                  Theme
-                  <select value={theme} onChange={(e) => setTheme(e.target.value)}>
-                    <option value="light">Light (TradingView)</option>
-                    <option value="dark">Dark (TradingView)</option>
-                  </select>
-                </label>
-                <label>
-                  Display clock timezone
-                  <select value={zone} onChange={(e) => setZone(e.target.value)}>
-                    {['UTC', 'Asia/Kolkata', 'America/New_York', 'Europe/London', 'Asia/Tokyo'].map((z) => (
-                      <option key={z}>{z}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={grid} onChange={(e) => setGrid(e.target.checked)} /> Show chart grid
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={magnet !== 'off'} onChange={(e) => setMagnet(e.target.checked ? 'weak' : 'off')} /> Magnet to OHLC ({magnet})
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={stayInDrawingMode} onChange={(e) => setStayInDrawingMode(e.target.checked)} /> Stay in drawing mode
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={showFavBar} onChange={(e) => setShowFavBar(e.target.checked)} /> Show favorite drawings toolbar
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={tvShortcutsOnly} onChange={(e) => setTvShortcutsOnly(e.target.checked)} /> Strict TradingView Alt-only tool shortcuts
-                </label>
-                <button
-                  type="button"
-                  className="wide"
-                  onClick={() => saveFile('aurum-workspace.json', JSON.stringify({ drawings, indicators, pineScripts, frame, kind, alerts }, null, 2), 'application/json')}
-                >
-                  Export workspace JSON
-                </button>
-                <button type="button" className="wide" onClick={() => fileInput.current?.click()}>
-                  <Upload size={15} /> Import workspace JSON
-                </button>
-                <input hidden ref={fileInput} type="file" accept="application/json,.json" onChange={importWorkspace} />
-              </>
-            )}
+      {search && isMT5 && <SymbolSearch initial={search.initial} pinOnly={search.pinOnly} onClose={() => setSearch(null)}
+        onChoose={chooseInstrument} onPin={pin} pinned={pinned} />}
+      {modal === 'layout' && <LayoutDialog desk={desk} setDesk={setDesk} onClose={() => setModal('')} />}
+      {modal === 'shortcuts' && <WorkspaceDialog title="Keyboard shortcuts" onClose={() => setModal('')}>{shortcuts}</WorkspaceDialog>}
+      {confirmModal && <WorkspaceDialog title={confirmModal.title} onClose={() => setConfirmModal(null)}>
+        <div className="confirm-body">
+          <p>{confirmModal.message}</p>
+          <div className="confirm-actions">
+            <button type="button" className="action" onClick={() => setConfirmModal(null)}>Cancel</button>
+            <button type="button" className="action solid" onClick={confirmModal.onConfirm}>{confirmModal.confirmLabel || 'Confirm'}</button>
           </div>
         </div>
-      )}
-
-      {confirmModal && (
-        <div className="modalback" role="dialog" aria-modal="true" aria-label={confirmModal.title} onClick={() => setConfirmModal(null)}>
-          <div className="modal confirm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modalhead">
-              <b>{confirmModal.title}</b>
-              <button type="button" aria-label="Close confirmation" onClick={() => setConfirmModal(null)}>
-                <TvIcon name="close" size={18} />
-              </button>
-            </div>
-            <p className="sub">{confirmModal.message}</p>
-            <div className="confirm-actions">
-              <button type="button" className="confirm-cancel" onClick={() => setConfirmModal(null)}>
-                Cancel
-              </button>
-              <button type="button" className="confirm-danger" onClick={confirmModal.onConfirm}>
-                {confirmModal.confirmLabel || 'Confirm'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </WorkspaceDialog>}
     </div>
   );
 }

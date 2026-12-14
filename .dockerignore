@@ -1,5 +1,8 @@
 node_modules
 .next
+.tickspire-next
+desktop
+data-*
 data
 .env
 .env.local

@@ -17,6 +17,16 @@ import {
   createSessionVolumeProfileSeries, createTpoSeries, createVolumeCandlesSeries, createVolumeFootprintSeries
 } from './chart-custom-series';
 import { frameToInterval, tvDrawingVisible } from '../lib/tv-drawings.mjs';
+import { captureViewport, linkedCandle, loadViewport, restoreViewport, saveViewport, viewportForFit } from '../lib/chart-viewport.mjs';
+
+const noop = () => {};
+const empty = [];
+
+function chartDate(time) {
+  if (typeof time === 'number') return new Date(time * 1000);
+  if (typeof time === 'string') return new Date(`${time}T12:00:00Z`);
+  return new Date(Date.UTC(time.year, time.month - 1, time.day, 12));
+}
 
 const CUSTOM_SERIES_FACTORIES = {
   'Volume candles': createVolumeCandlesSeries,
@@ -29,8 +39,8 @@ const CUSTOM_SERIES_FACTORIES = {
   'Point & figure': createPointAndFigureSeries
 };
 
-const green = '#089981';
-const red = '#f23645';
+const green = '#079683';
+const red = '#e15364';
 
 function createMainSeriesForKind(c, kind, theme) {
   const customFactory = CUSTOM_SERIES_FACTORIES[kind];
@@ -69,12 +79,12 @@ function createMainSeriesForKind(c, kind, theme) {
         0
       );
     case 'Line':
-      return c.addSeries(LineSeries, { color: '#2962ff', lineWidth: 2, lastValueVisible: false, priceLineVisible: false }, 0);
+      return c.addSeries(LineSeries, { color: '#4b50ca', lineWidth: 2, lastValueVisible: false, priceLineVisible: false }, 0);
     case 'Line with markers':
       return c.addSeries(
         LineSeries,
         {
-          color: '#2962ff',
+          color: '#4b50ca',
           lineWidth: 2,
           pointMarkersVisible: true,
           pointMarkersRadius: 3,
@@ -87,7 +97,7 @@ function createMainSeriesForKind(c, kind, theme) {
       return c.addSeries(
         LineSeries,
         {
-          color: '#2962ff',
+          color: '#4b50ca',
           lineWidth: 2,
           lineType: LineType.WithSteps,
           lastValueVisible: false,
@@ -99,9 +109,9 @@ function createMainSeriesForKind(c, kind, theme) {
       return c.addSeries(
         AreaSeries,
         {
-          lineColor: '#2962ff',
-          topColor: 'rgba(41, 98, 255, 0.28)',
-          bottomColor: 'rgba(41, 98, 255, 0.02)',
+          lineColor: '#4b50ca',
+          topColor: 'rgba(75, 80, 202, 0.22)',
+          bottomColor: 'rgba(75, 80, 202, 0.01)',
           lineWidth: 2,
           lastValueVisible: false,
           priceLineVisible: false
@@ -114,11 +124,11 @@ function createMainSeriesForKind(c, kind, theme) {
         {
           baseValue: { type: 'price', price: 0 },
           topLineColor: green,
-          topFillColor1: 'rgba(8, 153, 129, 0.28)',
-          topFillColor2: 'rgba(8, 153, 129, 0.02)',
+          topFillColor1: 'rgba(7, 150, 131, 0.28)',
+          topFillColor2: 'rgba(7, 150, 131, 0.02)',
           bottomLineColor: red,
-          bottomFillColor1: 'rgba(242, 54, 69, 0.02)',
-          bottomFillColor2: 'rgba(242, 54, 69, 0.28)',
+          bottomFillColor1: 'rgba(225, 83, 100, 0.02)',
+          bottomFillColor2: 'rgba(225, 83, 100, 0.28)',
           lineWidth: 2,
           lastValueVisible: false,
           priceLineVisible: false
@@ -194,14 +204,14 @@ function readFileAsDataUrl(file) {
 }
 
 export default function MarketChart({
-  bars, frame, kind, indicators, showIndicators = true, pineOutputs = [],
-  drawings, onCommitDrawings, tool, onToolChange, activeGlyph = null,
-  selectedIds, onSelectionChange, magnet, stayInDrawingMode, lockAllDrawings,
+  bars, frame, kind, indicators = empty, showIndicators = true, pineOutputs = empty,
+  drawings = empty, onCommitDrawings = noop, tool = 'cursor', onToolChange = noop, activeGlyph = null,
+  selectedIds = empty, onSelectionChange = noop, magnet, stayInDrawingMode, lockAllDrawings,
   grid, theme, zone = 'UTC', invertScale = false, logScale = false,
-  onHover, onReady, resetKey, showDrawings, onShowDrawingsChange, liveKey,
-  replayMode, replayCutoff = null, livePrice, countdown, priceDigits = 2,
+  onHover = noop, onReady = noop, resetKey, showDrawings, onShowDrawingsChange = noop, liveKey,
+  replayMode, replayCutoff = null, livePrice, countdown, priceDigits = 2, quoteCurrency,
   stale = false, riskBudget = 10, account = 1000, onOpenDrawing, onCreateAlert,
-  onReachLeftEdge, onZoomChange, onOpenTester
+  onReachLeftEdge, onZoomChange, onOpenTester, viewportKey, linkedTime, onCrosshair
 }) {
   const host = useRef(null);
   const chart = useRef(null);
@@ -219,6 +229,13 @@ export default function MarketChart({
   const lastSyncedJson = useRef('[]');
   const scheduleRef = useRef(() => {});
   const leftEdgeCooldown = useRef(0);
+  const viewportRestoring = useRef(false);
+  const rememberZoom = useRef(noop);
+  const linkedWasSet = useRef(false);
+  const restoreFrame = useRef(0);
+  const lastFit = useRef('');
+  const digits = Number.isInteger(priceDigits) ? Math.max(0, Math.min(9, priceDigits)) : 2;
+  const viewportIdentity = viewportKey ? `${viewportKey}:${logScale ? 'log' : 'linear'}` : '';
 
   const [render, setRender] = useState(0);
   const [editingText, setEditingText] = useState(null);
@@ -232,7 +249,7 @@ export default function MarketChart({
     bars, frame, zone, onHover, tool, onToolChange, activeGlyph, onSelectionChange,
     onShowDrawingsChange, onCommitDrawings, drawings, replayMode, replayCutoff,
     lockAllDrawings, magnet, stayInDrawingMode, riskBudget, account, showDrawings,
-    onReachLeftEdge, onZoomChange
+    onReachLeftEdge, onZoomChange, viewportIdentity, logScale, onCrosshair, digits, quoteCurrency
   };
 
   useEffect(() => {
@@ -246,12 +263,12 @@ export default function MarketChart({
       autoSize: true,
       layout: {
         background: { color: '#ffffff' },
-        textColor: '#131722',
-        fontFamily: "'Plus Jakarta Sans', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, sans-serif",
-        fontSize: 11,
+        textColor: '#475164',
+        fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontSize: 12,
         attributionLogo: true
       },
-      grid: { vertLines: { color: '#f0f3fa' }, horzLines: { color: '#f0f3fa' } },
+      grid: { vertLines: { color: '#eef0f4' }, horzLines: { color: '#eef0f4' } },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: { color: '#9598a1', style: 2, labelBackgroundColor: '#131722' },
@@ -266,6 +283,7 @@ export default function MarketChart({
     const hover = (p) => {
       const hoveredBar = barIndex.current.get(p.time) || null;
       latest.current.onHover(hoveredBar);
+      if (p.sourceEvent) latest.current.onCrosshair?.(typeof p.time === 'number' ? p.time : null);
       if (rulerStartRef.current && p.point && main.current) {
         const price = main.current.coordinateToPrice(p.point.y);
         const logical = c.timeScale().coordinateToLogical(p.point.x);
@@ -293,7 +311,7 @@ export default function MarketChart({
         range &&
         range.from < 80 &&
         latest.current.bars.length > 0 &&
-        !latest.current.replayMode &&
+        !latest.current.replayMode && !viewportRestoring.current &&
         typeof latest.current.onReachLeftEdge === 'function'
       ) {
         const nowMs = Date.now();
@@ -304,6 +322,52 @@ export default function MarketChart({
       }
     };
     c.timeScale().subscribeVisibleLogicalRangeChange(onRangeChange);
+    let gesture = false;
+    let gestureFrame = 0;
+    const element = host.current;
+    const rememberGesture = () => {
+      const context = latest.current.viewportIdentity;
+      if (!context || viewportRestoring.current) return;
+      cancelAnimationFrame(gestureFrame);
+      gestureFrame = requestAnimationFrame(() => {
+        gestureFrame = requestAnimationFrame(() => {
+          if (latest.current.viewportIdentity !== context || viewportRestoring.current) return;
+          const index = previous.current.length - 1;
+          const range = c.timeScale().getVisibleLogicalRange();
+          if (!range || index < 0) return;
+          const anchorIndex = Math.max(0, Math.min(index, Math.floor(range.to)));
+          const anchor = previous.current[anchorIndex];
+          const scale = c.priceScale('right');
+          const viewport = captureViewport(range, index, scale.options().autoScale ? null : scale.getVisibleRange(),
+            anchor.close ?? anchor.value, latest.current.logScale);
+          if (viewport && range.to < index) viewport.padding = loadViewport(context)?.padding ?? 8;
+          if (viewport) saveViewport(context, viewport);
+        });
+      });
+    };
+    rememberZoom.current = rememberGesture;
+    const beginGesture = () => { gesture = true; };
+    const endGesture = () => {
+      if (!gesture) return;
+      gesture = false;
+      rememberGesture();
+    };
+    const leave = () => latest.current.onCrosshair?.(null);
+    element.addEventListener('pointerdown', beginGesture);
+    element.addEventListener('pointerleave', leave);
+    element.addEventListener('wheel', rememberGesture, { passive: true });
+    element.addEventListener('dblclick', rememberGesture);
+    window.addEventListener('pointerup', endGesture);
+    // DrawingManager listens on window, including when a native dialog has
+    // focus. Let the focused control handle the event before it reaches there.
+    const guardDrawingKeys = (event) => {
+      if (!['Backspace', 'Delete', 'Escape'].includes(event.key)) return;
+      if (latest.current.lockAllDrawings || latest.current.replayMode) return;
+      if (event.target?.closest?.('select, dialog, [role="dialog"], .modalback') ||
+          document.querySelector('dialog[open], [aria-modal="true"], .modalback') ||
+          !element.getClientRects().length) event.stopPropagation();
+    };
+    document.addEventListener('keydown', guardDrawingKeys);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
     if (ro && host.current) ro.observe(host.current);
 
@@ -362,6 +426,7 @@ export default function MarketChart({
           from: Math.max(-5, center - nextSpan / 2),
           to: Math.min(total + 12, center + nextSpan / 2)
         });
+        rememberGesture();
         if (nextSpan >= total * 0.9) latest.current.onZoomChange?.(false);
       },
       scrollToTime: (targetTime) => {
@@ -399,6 +464,17 @@ export default function MarketChart({
 
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      cancelAnimationFrame(gestureFrame);
+      rememberZoom.current = noop;
+      cancelAnimationFrame(restoreFrame.current);
+      viewportRestoring.current = false;
+      lastFit.current = '';
+      element.removeEventListener('pointerdown', beginGesture);
+      element.removeEventListener('pointerleave', leave);
+      element.removeEventListener('wheel', rememberGesture);
+      element.removeEventListener('dblclick', rememberGesture);
+      window.removeEventListener('pointerup', endGesture);
+      document.removeEventListener('keydown', guardDrawingKeys);
       ro?.disconnect();
       c.timeScale().unsubscribeVisibleLogicalRangeChange(onRangeChange);
       markersApiRef.current?.detach?.();
@@ -419,10 +495,16 @@ export default function MarketChart({
     const c = chart.current;
     if (!c) return;
     const light = theme === 'light';
+    const dateTime = new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'medium' });
+    const formatters = [
+      { year: 'numeric' }, { month: 'short' }, { day: 'numeric' },
+      { hour: '2-digit', minute: '2-digit' }, { hour: '2-digit', minute: '2-digit', second: '2-digit' }
+    ].map((options) => new Intl.DateTimeFormat('en-GB', { timeZone: zone, hourCycle: 'h23', ...options }));
     c.applyOptions({
-      localization: { priceFormatter: (v) => v.toFixed(Math.max(0, Math.min(6, priceDigits))) },
-      layout: { background: { color: light ? '#ffffff' : '#131722' }, textColor: light ? '#131722' : '#d1d4dc' },
-      grid: { vertLines: { visible: grid, color: light ? '#f0f3fa' : '#1e222d' }, horzLines: { visible: grid, color: light ? '#f0f3fa' : '#1e222d' } },
+      localization: { priceFormatter: (v) => v.toFixed(digits),
+        timeFormatter: (time) => dateTime.format(chartDate(time)) },
+      layout: { background: { color: light ? '#ffffff' : '#151922' }, textColor: light ? '#475164' : '#c1cad8' },
+      grid: { vertLines: { visible: grid, color: light ? '#eef0f4' : '#232935' }, horzLines: { visible: grid, color: light ? '#eef0f4' : '#232935' } },
       crosshair: {
         vertLine: { color: light ? '#9598a1' : '#5d606b', labelBackgroundColor: light ? '#131722' : '#2a2e39' },
         horzLine: { color: light ? '#9598a1' : '#5d606b', labelBackgroundColor: light ? '#131722' : '#2a2e39' }
@@ -432,10 +514,11 @@ export default function MarketChart({
         invertScale,
         mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal
       },
-      timeScale: { borderColor: light ? '#e0e3eb' : '#2a2e39', secondsVisible: frame === '30s', rightOffset: 10 }
+      timeScale: { borderColor: light ? '#e0e3eb' : '#2a2e39', secondsVisible: frame === '30s',
+        tickMarkFormatter: (time, type) => formatters[type]?.format(chartDate(time)) ?? null }
     });
     scheduleRef.current();
-  }, [theme, grid, frame, priceDigits, invertScale, logScale]);
+  }, [theme, grid, frame, digits, invertScale, logScale, zone]);
 
   // Build main series & attach DrawingManager per series lifecycle.
   useEffect(() => {
@@ -460,19 +543,22 @@ export default function MarketChart({
       dragToPlace: true,
       clampToPane: true,
       touchHitTolerance: 22,
-      interactive: !latest.current.replayMode && !latest.current.lockAllDrawings,
+      interactive: !latest.current.replayMode && !latest.current.lockAllDrawings && latest.current.tool !== 'zoom-in',
       timeInfo: () => ({
         timeZone: latest.current.zone || 'UTC',
         intraday: !['1D', '1W', '1M', '3M', '6M', '1Y'].includes(latest.current.frame)
       }),
       formatLabel: (label) => {
+        const { digits, quoteCurrency } = latest.current;
+        const pnlText = Number.isFinite(label.pnl)
+          ? ` · ${label.pnl >= 0 ? '+' : '−'}${Math.abs(label.pnl).toFixed(2)}${quoteCurrency ? ' ' + quoteCurrency : ''}`
+          : '';
         if (label.id === 'position-middle') {
-          const pnlText = label.pnl != null ? ` · ${label.pnl >= 0 ? '+' : '-'}$${Math.abs(label.pnl).toFixed(2)}` : '';
-          return `${label.qty.toFixed(2)} oz · R:R ${label.ratio.toFixed(2)}${pnlText}`;
+          return `Qty ${label.qty.toFixed(2)} · R:R ${label.ratio.toFixed(2)}${pnlText}`;
         }
         if (label.id === 'position-target' || label.id === 'position-stop') {
           const tag = label.id === 'position-target' ? 'TP' : 'SL';
-          return `${tag}: ${label.distance.toFixed(2)} (${label.percent.toFixed(2)}%) · ${label.pnl >= 0 ? '+' : '-'}$${Math.abs(label.pnl).toFixed(2)}`;
+          return `${tag} ${label.distance.toFixed(digits)} (${label.percent.toFixed(2)}%)${pnlText}`;
         }
         return undefined;
       }
@@ -572,6 +658,16 @@ export default function MarketChart({
     };
   }, [kind]);
 
+  // The drawing manager uses the series minimum move for price snapping.
+  // A chart-wide label formatter alone leaves this at 0.01 for FX pairs.
+  useEffect(() => {
+    main.current?.applyOptions({
+      priceFormat: { type: 'price', precision: digits, minMove: 10 ** -digits },
+      ...(CUSTOM_SERIES_FACTORIES[kind] ? { textColor: theme === 'light' ? '#434651' : '#b2b5be' } : {})
+    });
+    dmRef.current?.redraw();
+  }, [digits, quoteCurrency, theme, kind]);
+
   // Sync DrawingManager reactive options without recreating it.
   useEffect(() => {
     const dm = dmRef.current;
@@ -637,10 +733,10 @@ export default function MarketChart({
     } finally {
       suppressRef.current = false;
     }
-  }, [selectedIds, replayMode]);
+  }, [selectedIds, replayMode, kind]);
 
   // Update candle/bar series data across all 21 chart styles.
-  const lastFit = useRef('');
+  const previousView = useRef(null);
   useEffect(() => {
     const c = chart.current;
     const s = main.current;
@@ -653,44 +749,96 @@ export default function MarketChart({
     const old = previous.current;
     const ts = c.timeScale();
     const range = ts.getVisibleLogicalRange();
-    const nonTimeKind = ['Renko', 'Line break', 'Kagi', 'Point & figure', 'Range'].includes(kind);
-    const fit = frame + ':' + resetKey + ':' + (nonTimeKind ? kind : 'time');
+    const fit = `${viewportIdentity}:${frame}:${resetKey}:${kind}`;
     const changedFrame = lastFrame.current !== frame;
     const following = range && range.to >= old.length - 2;
     const sameFrame = !changedFrame && old.length;
     const isComplex = Boolean(CUSTOM_SERIES_FACTORIES[kind]) || ['Hollow candles', 'Columns', 'Renko', 'Line break', 'Range'].includes(kind);
-    const tail = !isComplex && sameFrame && seriesChange(old, data) === 'tail';
+    const tail = !isComplex && sameFrame && lastFit.current === fit && seriesChange(old, data) === 'tail';
     if (tail) {
       for (const item of data.slice(old.length - 1)) s.update(item);
     } else {
       s.setData(data);
-      if (range && sameFrame && data.length && lastFit.current === fit && !replayMode) {
+      if (range && sameFrame && data.length && lastFit.current === fit && !replayMode && !viewportRestoring.current) {
         const oldIndex = Math.max(0, Math.min(old.length - 1, Math.floor(range.from)));
         const anchor = old[oldIndex]?.time;
         const newIndex = data.findIndex((x) => x.time === anchor);
-        if (following && data.at(-1)?.time > old.at(-1)?.time) ts.scrollToRealTime();
+        if (following && data.at(-1)?.time > old.at(-1)?.time) {
+          const shift = data.length - old.length;
+          ts.setVisibleLogicalRange({ from: range.from + shift, to: range.to + shift });
+        }
         else if (newIndex >= 0) {
           const shift = newIndex - oldIndex;
           ts.setVisibleLogicalRange({ from: range.from + shift, to: range.to + shift });
         }
       }
     }
-    if (data.length && lastFit.current !== fit) {
-      if (nonTimeKind || (!changedFrame && lastFit.current && !replayMode)) ts.fitContent();
-      else ts.setVisibleLogicalRange({ from: Math.max(0, data.length - 120), to: data.length + 8 });
+    if (!data.length) {
+      lastFit.current = '';
+      cancelAnimationFrame(restoreFrame.current);
+      viewportRestoring.current = false;
+    } else if (lastFit.current !== fit) {
       lastFit.current = fit;
-    } else if (replayMode && data.length && following && data.length > old.length) {
-      ts.scrollToRealTime();
+      const view = { key: viewportIdentity, resetKey, replay: replayMode, frame };
+      const saved = viewportForFit(previousView.current, view);
+      previousView.current = view;
+      viewportRestoring.current = true;
+      cancelAnimationFrame(restoreFrame.current);
+      restoreFrame.current = requestAnimationFrame(() => {
+        if (chart.current !== c || lastFit.current !== fit) return;
+        const plotted = previous.current;
+        const last = plotted.at(-1);
+        if (last) {
+          const { range: target, priceRange } = restoreViewport(saved, plotted.length - 1, last.close ?? last.value, logScale);
+          const scale = c.priceScale('right');
+          if (priceRange) scale.setVisibleRange(priceRange);
+          else scale.setAutoScale(true);
+          ts.setVisibleLogicalRange(target);
+        }
+        viewportRestoring.current = false;
+      });
+    } else if (replayMode && following && data.length !== old.length) {
+      // Follow a seek or a step in either direction. A one-second animation
+      // per step makes the screen lag behind the playback cursor at 4×/8×.
+      const shift = data.length - old.length;
+      ts.setVisibleLogicalRange({ from: range.from + shift, to: range.to + shift });
     }
     previous.current = data;
     lastFrame.current = frame;
     dmRef.current?.redraw();
     scheduleRef.current();
-  }, [bars, kind, frame, resetKey, replayMode]);
+  }, [bars, kind, frame, resetKey, replayMode, viewportIdentity, logScale]);
 
   useEffect(() => {
-    if (liveKey) chart.current?.timeScale().scrollToRealTime();
-  }, [liveKey]);
+    if (!chart.current || !main.current) return;
+    if (linkedTime === undefined) {
+      if (linkedWasSet.current) chart.current.clearCrosshairPosition();
+      linkedWasSet.current = false;
+      return;
+    }
+    const item = linkedCandle(previous.current, linkedTime, frame);
+    if (item) chart.current.setCrosshairPosition(item.close ?? item.value, item.time, main.current);
+    else chart.current.clearCrosshairPosition();
+    linkedWasSet.current = Boolean(item);
+  }, [linkedTime, frame, viewportIdentity, bars, kind]);
+
+  const lastLiveKey = useRef(liveKey);
+  useEffect(() => {
+    if (lastLiveKey.current === liveKey) return;
+    lastLiveKey.current = liveKey;
+    const c = chart.current;
+    const last = previous.current.at(-1);
+    if (!c || !last) return;
+    const price = last.close ?? last.value;
+    const scale = c.priceScale('right');
+    const current = scale.getVisibleRange();
+    const saved = restoreViewport(loadViewport(viewportIdentity), previous.current.length - 1, price, logScale);
+    if (current && (price < current.from || price > current.to)) {
+      if (saved.priceRange) scale.setVisibleRange(saved.priceRange);
+      else scale.setAutoScale(true);
+    }
+    c.timeScale().scrollToPosition(saved.range.to - (previous.current.length - 1), !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, [liveKey, viewportIdentity, logScale]);
 
   // Update built-in indicators + Pine Script plots, hlines, and series markers.
   useEffect(() => {
@@ -898,6 +1046,7 @@ export default function MarketChart({
           const l2 = ts.coordinateToLogical(Math.max(start.x, endX));
           if (l1 != null && l2 != null && l2 - l1 >= 2) {
             ts.setVisibleLogicalRange({ from: l1, to: l2 });
+            rememberZoom.current();
             latest.current.onZoomChange?.(true);
           }
         }
@@ -1025,7 +1174,7 @@ export default function MarketChart({
       w: Math.max(1, Math.abs(x2 - x1)),
       h: Math.max(1, Math.abs(y2 - y1)),
       up: dp >= 0,
-      text: `${dp >= 0 ? '+' : ''}${dp.toFixed(priceDigits)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%) · ${barDiff} bars · ${mins >= 60 ? (mins / 60).toFixed(1) + 'h' : mins + 'm'}`
+      text: `${dp >= 0 ? '+' : ''}${dp.toFixed(digits)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%) · ${barDiff} bars · ${mins >= 60 ? (mins / 60).toFixed(1) + 'h' : mins + 'm'}`
     };
   })();
 
@@ -1393,7 +1542,7 @@ export default function MarketChart({
         <div className="live-price-layer" style={{ top: labelY, '--price-color': labelColor, '--axis-width': `${Math.max(0, width - plotWidth)}px` }}>
           <div className="live-price-line" />
           <div className="live-price-label">
-            <strong>{labelPrice.toFixed(Math.max(0, Math.min(6, priceDigits)))}</strong>
+            <strong>{labelPrice.toFixed(digits)}</strong>
             {countdown && !replayMode && <small>{countdown}</small>}
             {stale && !replayMode && <small>STALE</small>}
           </div>

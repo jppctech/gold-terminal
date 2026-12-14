@@ -3,7 +3,10 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "aurum-terminal",
+      "name": "tickspire",
+      "devDependencies": {
+        "sharp": "0.35.5",
+      },
       "dependencies": {
         "lightweight-charts": "^5.0.9",
         "lucide-react": "^0.468.0",

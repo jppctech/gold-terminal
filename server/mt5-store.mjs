@@ -6,8 +6,21 @@ const MONTHLY_DERIVED = new Set(['3M', '6M', '1Y']);
 const MAX_BATCH_BARS = 50000;
 
 /** Open MT5 bar and quote storage tables on an existing SQLite DatabaseSync handle. */
-export function openMT5Store(db) {
-  db.exec(`
+export function openMT5Store(db, scope = '') {
+  if (scope) db.exec(`
+    CREATE TABLE IF NOT EXISTS mt5_instrument_bars(
+      instrument TEXT NOT NULL,
+      frame TEXT NOT NULL, time INTEGER NOT NULL,
+      open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL,
+      tick_volume INTEGER, spread INTEGER, real_volume REAL,
+      PRIMARY KEY(instrument, frame, time)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS mt5_instrument_quotes(
+      instrument TEXT NOT NULL, time_msc INTEGER NOT NULL, price REAL NOT NULL, received INTEGER NOT NULL, raw TEXT NOT NULL,
+      PRIMARY KEY(instrument)
+    ) WITHOUT ROWID;
+  `);
+  else db.exec(`
     CREATE TABLE IF NOT EXISTS mt5_identity(id INTEGER PRIMARY KEY CHECK(id=1), feed TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS mt5_bars(
       frame TEXT NOT NULL,
@@ -30,11 +43,16 @@ export function openMT5Store(db) {
     CREATE INDEX IF NOT EXISTS mt5_quotes_received ON mt5_quotes(received);
   `);
 
-  const identityStmt = db.prepare('SELECT feed FROM mt5_identity WHERE id=1');
-  const bindInsertStmt = db.prepare('INSERT OR IGNORE INTO mt5_identity VALUES(1,?)');
+  const identityStmt = scope ? null : db.prepare('SELECT feed FROM mt5_identity WHERE id=1');
+  const bindInsertStmt = scope ? null : db.prepare('INSERT OR IGNORE INTO mt5_identity VALUES(1,?)');
+  const barsTable = scope ? 'mt5_instrument_bars' : 'mt5_bars';
+  const quotesTable = scope ? 'mt5_instrument_quotes' : 'mt5_quotes';
+  const instrumentWhere = scope ? 'instrument=? AND ' : '';
+  const instrumentArg = scope ? '?,' : '';
+  const scoped = (...args) => scope ? [scope, ...args] : args;
   const putBarStmt = db.prepare(`
-    INSERT INTO mt5_bars VALUES(?,?,?,?,?,?,?,?,?)
-    ON CONFLICT(frame,time) DO UPDATE SET
+    INSERT INTO ${barsTable} VALUES(${instrumentArg}?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(${scope ? 'instrument,' : ''}frame,time) DO UPDATE SET
       open=excluded.open,
       high=excluded.high,
       low=excluded.low,
@@ -43,14 +61,15 @@ export function openMT5Store(db) {
       spread=excluded.spread,
       real_volume=excluded.real_volume
   `);
-  const quoteInsertStmt = db.prepare('INSERT OR REPLACE INTO mt5_quotes VALUES(?,?,?,?)');
-  const latestQuoteStmt = db.prepare('SELECT raw FROM mt5_quotes ORDER BY time_msc DESC LIMIT 1');
-  const barsBeforeStmt = db.prepare('SELECT * FROM mt5_bars WHERE frame=? AND time<? ORDER BY time DESC LIMIT ?');
-  const coverageStmt = db.prepare('SELECT frame, count(*) n, min(time) first, max(time) last FROM mt5_bars GROUP BY frame');
-  const maxQuoteMscStmt = db.prepare('SELECT max(time_msc) m FROM mt5_quotes');
-  const pruneQuotesStmt = db.prepare('DELETE FROM mt5_quotes WHERE time_msc<?');
+  const selection = scope ? ' WHERE instrument=?' : '';
+  const quoteInsertStmt = db.prepare(`INSERT OR REPLACE INTO ${quotesTable} VALUES(${instrumentArg}?,?,?,?)`);
+  const latestQuoteStmt = db.prepare(`SELECT raw FROM ${quotesTable}${selection} ORDER BY time_msc DESC LIMIT 1`);
+  const barsBeforeStmt = db.prepare(`SELECT frame,time,open,high,low,close,tick_volume,spread,real_volume FROM ${barsTable} WHERE ${instrumentWhere}frame=? AND time<? ORDER BY time DESC LIMIT ?`);
+  const coverageStmt = db.prepare(`SELECT frame, count(*) n, min(time) first, max(time) last FROM ${barsTable}${selection} GROUP BY frame`);
+  const maxQuoteMscStmt = db.prepare(`SELECT max(time_msc) m FROM ${quotesTable}${selection}`);
+  const pruneQuotesStmt = db.prepare(`DELETE FROM ${quotesTable} WHERE ${instrumentWhere}time_msc<?`);
 
-  const identity = () => identityStmt.get()?.feed;
+  const identity = () => scope || identityStmt.get()?.feed;
 
   function offsetSecondsFromIdentity() {
     const feed = identity() || '';
@@ -62,7 +81,7 @@ export function openMT5Store(db) {
     if (typeof feed !== 'string' || !feed || feed.length > 500) throw Error('Invalid broker identity');
     const old = identity();
     if (old && old !== feed) throw Error('Broker/symbol changed: choose a separate DATA_DIR to avoid mixing prices');
-    bindInsertStmt.run(feed);
+    bindInsertStmt?.run(feed);
   }
 
   function saveBars(frame, rows) {
@@ -78,7 +97,7 @@ export function openMT5Store(db) {
     db.exec('BEGIN IMMEDIATE');
     try {
       for (const r of rows) {
-        putBarStmt.run(
+        putBarStmt.run(...scoped(
           frame,
           r.time,
           r.open,
@@ -88,7 +107,7 @@ export function openMT5Store(db) {
           r.tick_volume ?? null,
           r.spread ?? null,
           r.real_volume ?? null
-        );
+        ));
       }
       db.exec('COMMIT');
     } catch (e) {
@@ -112,11 +131,11 @@ export function openMT5Store(db) {
     ) {
       throw Error('Invalid MT5 quote');
     }
-    quoteInsertStmt.run(q.time_msc, q.price, q.receivedAt, JSON.stringify(q));
+    quoteInsertStmt.run(...scoped(q.time_msc, q.price, q.receivedAt, JSON.stringify(q)));
   }
 
   function latest() {
-    const r = latestQuoteStmt.get();
+    const r = latestQuoteStmt.get(...scoped());
     return r ? JSON.parse(r.raw) : null;
   }
 
@@ -176,7 +195,7 @@ export function openMT5Store(db) {
     const mult = DERIVED_MULT[frame] || 1;
     const queryLimit = isDerived ? limit * mult + mult * 2 + (isMonthlyDerived ? 2 : 0) : limit;
     const bound = isMonthlyDerived ? before + 86400 : before;
-    const rows = barsBeforeStmt.all(base, bound, queryLimit).reverse();
+    const rows = barsBeforeStmt.all(...scoped(base, bound, queryLimit)).reverse();
     return formatBars(frame, rows, isDerived, isMonthlyDerived, before, limit, queryLimit);
   }
 
@@ -189,7 +208,7 @@ export function openMT5Store(db) {
     const mult = DERIVED_MULT[frame] || 1;
     const baseCap = Math.min(250000, isDerived ? cap * mult + mult * 2 : cap);
     const before = Math.floor(Date.now() / 1000) + 86400;
-    const rows = barsBeforeStmt.all(base, before, baseCap).reverse();
+    const rows = barsBeforeStmt.all(...scoped(base, before, baseCap)).reverse();
     return formatBars(frame, rows, isDerived, isMonthlyDerived, before, cap, 0);
   }
 
@@ -198,16 +217,16 @@ export function openMT5Store(db) {
   }
 
   function coverage() {
-    return coverageStmt.all();
+    return coverageStmt.all(...scoped());
   }
 
   function pruneQuotes(retentionHours = Number(process.env.MT5_QUOTES_RETENTION_HOURS ?? 48)) {
     if (!Number.isFinite(retentionHours) || retentionHours <= 0) return 0;
-    const maxMsc = maxQuoteMscStmt.get()?.m;
+    const maxMsc = maxQuoteMscStmt.get(...scoped())?.m;
     if (!Number.isSafeInteger(maxMsc)) return 0;
     const cutoff = maxMsc - Math.trunc(retentionHours * 3600000);
     if (cutoff <= 0) return 0;
-    return Number(pruneQuotesStmt.run(cutoff).changes || 0);
+    return Number(pruneQuotesStmt.run(...scoped(cutoff)).changes || 0);
   }
 
   return { bind, saveBars, ingest, latest, candles, allCandles, hasOlder, coverage, identity, pruneQuotes };

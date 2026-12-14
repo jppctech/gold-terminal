@@ -5,6 +5,30 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import MetaTrader5 as mt5
 
 
+def _watch_desktop_server():
+    # python.exe may be behind the venv launcher. Watch Node's process handle
+    # directly so a crashed desktop also stops an idle or disconnected bridge.
+    parent = os.environ.pop('TICKSPIRE_PARENT_PID', None)
+    if os.name != 'nt' or not parent:
+        return
+    import ctypes
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel.OpenProcess(0x00100000, False, int(parent))  # SYNCHRONIZE
+    if not handle:
+        raise SystemExit(0)
+
+    def wait_for_exit():
+        kernel.WaitForSingleObject(ctypes.c_void_p(handle), 0xffffffff)
+        kernel.CloseHandle(ctypes.c_void_p(handle))
+        os._exit(0)
+
+    threading.Thread(target=wait_for_exit, daemon=True).start()
+
+
+_watch_desktop_server()
+
+
 def _last_sunday(year, month):
     if month == 12:
         dt = datetime(year, 12, 31, tzinfo=timezone.utc)
@@ -364,12 +388,14 @@ def run(role, cmd_queue):
                     dict.fromkeys(
                         [j[1] for j in jobs if len(j) > 1 and j[1] in FRAMES]
                         + [f for f, _, _ in deep_queue]
-                        + [k[0] for k in retry]
+                        + [k[1] for k in retry]
                     )
                 )
                 emit('health', connected=True, role=role, loading=busy, pendingFrames=pending_frames)
                 last_heartbeat = now
 
+            # A sleeping retry must not block another frame's history or the forming candles.
+            ready_key = next((k for k, v in retry.items() if now >= v[0]), None)
             if jobs:
                 job = jobs.pop(0)
                 kind = job[0]
@@ -429,37 +455,35 @@ def run(role, cmd_queue):
                     if not found:
                         exhausted.add('30s')
                         emit('exhausted', frame='30s')
-            elif retry:
-                ready_key = next((k for k, v in retry.items() if now >= v[0]), None)
-                if ready_key:
-                    _, tries, count, prev_len = retry.pop(ready_key)
-                    if ready_key[0] == 'quick':
-                        frame = ready_key[1]
-                        rows, err = rates(symbol, frame, count)
-                        if rows:
-                            emit('bars', frame=frame, rows=rows, bulk=len(rows) > 10)
-                        if not rows and tries < 4:
-                            retry[ready_key] = (time.monotonic() + 30 * (tries + 1), tries + 1, count, len(rows))
-                        elif 0 < len(rows) < count and len(rows) > prev_len and tries < 3:
-                            retry[ready_key] = (time.monotonic() + 20, tries + 1, count, len(rows))
-                    elif ready_key[0] == 'older':
-                        _, frame, before_utc = ready_key
-                        rows, err = rates_before(symbol, frame, before_utc, count)
-                        if rows:
-                            emit('bars', frame=frame, rows=rows, bulk=True)
-                            cov = coverage.setdefault(frame, {'frame': frame, 'n': 0, 'first': rows[0]['time'], 'last': rows[-1]['time']})
-                            cov['first'] = min(int(cov.get('first') or rows[0]['time']), rows[0]['time'])
-                            cov['n'] = int(cov.get('n') or 0) + len(rows)
-                            # Resume deep queue if history continues further back.
-                            oldest = rows[0]['time']
-                            if oldest < before_utc and (MAX_HISTORY == 0 or cov['n'] < MAX_HISTORY):
-                                deep_queue.append((frame, oldest, cov['n']))
-                        elif tries < 4:
-                            delay = (3, 6, 10, 15)[min(tries, 3)] if not is_transient_error(err) else 20 * (tries + 1)
-                            retry[ready_key] = (time.monotonic() + delay, tries + 1, count, 0)
-                        else:
-                            exhausted.add(frame)
-                            emit('exhausted', frame=frame)
+            elif ready_key:
+                _, tries, count, prev_len = retry.pop(ready_key)
+                if ready_key[0] == 'quick':
+                    frame = ready_key[1]
+                    rows, err = rates(symbol, frame, count)
+                    if rows:
+                        emit('bars', frame=frame, rows=rows, bulk=len(rows) > 10)
+                    if not rows and tries < 4:
+                        retry[ready_key] = (time.monotonic() + 30 * (tries + 1), tries + 1, count, len(rows))
+                    elif 0 < len(rows) < count and len(rows) > prev_len and tries < 3:
+                        retry[ready_key] = (time.monotonic() + 20, tries + 1, count, len(rows))
+                elif ready_key[0] == 'older':
+                    _, frame, before_utc = ready_key
+                    rows, err = rates_before(symbol, frame, before_utc, count)
+                    if rows:
+                        emit('bars', frame=frame, rows=rows, bulk=True)
+                        cov = coverage.setdefault(frame, {'frame': frame, 'n': 0, 'first': rows[0]['time'], 'last': rows[-1]['time']})
+                        cov['first'] = min(int(cov.get('first') or rows[0]['time']), rows[0]['time'])
+                        cov['n'] = int(cov.get('n') or 0) + len(rows)
+                        # Resume deep queue if history continues further back.
+                        oldest = rows[0]['time']
+                        if oldest < before_utc and (MAX_HISTORY == 0 or cov['n'] < MAX_HISTORY):
+                            deep_queue.append((frame, oldest, cov['n']))
+                    elif tries < 4:
+                        delay = (3, 6, 10, 15)[min(tries, 3)] if not is_transient_error(err) else 20 * (tries + 1)
+                        retry[ready_key] = (time.monotonic() + delay, tries + 1, count, 0)
+                    else:
+                        exhausted.add(frame)
+                        emit('exhausted', frame=frame)
             elif deep_queue:
                 frame, cursor_utc, stored_n = deep_queue.pop(0)
                 if frame not in exhausted and (MAX_HISTORY == 0 or stored_n < MAX_HISTORY):
@@ -483,7 +507,8 @@ def run(role, cmd_queue):
                     else:
                         exhausted.add(frame)
                         emit('exhausted', frame=frame)
-            else:
+            # Keep refreshing the latest bars even when a long backfill is in progress.
+            if not jobs:
                 frame = min(due, key=due.get)
                 if due[frame] <= now:
                     rows, _ = rates(symbol, frame, 5)
