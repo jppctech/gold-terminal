@@ -126,3 +126,16 @@ Run `npm test` for JavaScript tests and `.\.venv\Scripts\python.exe -m unittest 
 - [ ] Verify actual broker contract size and lot step before using planner calculations; estimated lots are not rounded or executable orders.
 
 Official documentation: https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesfrompos_py ; https://www.mql5.com/en/docs/python_metatrader5/mt5copyticksrange_py ; https://www.mql5.com/en/docs/python_metatrader5/mt5initialize_py .
+
+## Contributing
+
+Contributions, bug reports, and documentation improvements are welcome. Before opening a pull request:
+
+1. Fork the repository and create a feature branch.
+2. Run `npm test` (JavaScript test suite) and `.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` (Python bridge tests).
+3. Keep `DATA_DIR` pointed at a Git-ignored folder (such as `./data-mt5-local`), and never commit `.env` files, API keys, broker credentials, or local SQLite databases.
+4. Open a pull request describing the change and how it was tested.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Third-party libraries (including TradingView Lightweight Charts and `lightweight-charts-drawing`) remain under their own licenses. Tickspire is an independent project and is not affiliated with TradingView, MetaQuotes, or Gold API. Analysis and demo simulation software only — no financial advice.

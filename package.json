@@ -1,6 +1,12 @@
 {
   "name": "tickspire",
   "version": "4.0.0",
+  "description": "Local-first Windows desktop and web technical analysis terminal for MetaTrader 5 (MT5) with multi-charting, drawing tools, order flow, replay, and a pure-JS Pine Script v5/v6 interpreter.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jppctech/gold-terminal.git"
+  },
   "private": true,
   "type": "module",
   "engines": {
