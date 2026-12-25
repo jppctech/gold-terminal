@@ -1,0 +1,36 @@
+{
+  "source": "https://github.com/3650326613-png/dukascopy_xauusd_1m_data",
+  "commit": "1d8e4c008fe177be455f6de05f5057ebdde901ae",
+  "files": [
+    [
+      "paired-2021-01.bin",
+      "f535e9cb7bf2f47202fc92acb396161be149e6773aa226b1b6a202c3e4e1bda7",
+      44640
+    ],
+    [
+      "paired-2021-02.bin",
+      "19a6dcc1003ea55f83231f78b7de7c1dc3b165ba021309b43ccf6e20b09bfebb",
+      40320
+    ],
+    [
+      "paired-2021-03.bin",
+      "3acbaded347897fcf1ba92e1f430682fa9b033232d9ccf9cf1c114997ed6aba2",
+      44640
+    ],
+    [
+      "paired-2021-04.bin",
+      "b03fcf847a298903d043c1db6366aa39fe91317eeed2a4973890118ba23d5465",
+      43200
+    ],
+    [
+      "paired-2021-05.bin",
+      "909bdc82447355acfd372f0ff0b3ee81e8320b98f2e5d6ba018b4d1140389822",
+      44640
+    ],
+    [
+      "paired-2021-06.bin",
+      "4f53066f7a68023231fe012b1799a068258ca5b03eed04010ec6494ed7b813f7",
+      43200
+    ]
+  ]
+}

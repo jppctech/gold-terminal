@@ -1,0 +1,460 @@
+{
+  "engineSHA256": {
+    "lib/xau-zone-bot": "b60352ced7a222006dac05a4a94173d0156931a803d06189b39ba1a2e4a16dd8",
+    "lib/xau-zones": "2ebc4b4429857e7fee5a6ca26a7382343da7a92d22f99711c28ec823296bc1ef",
+    "lib/xau-zone-learning": "94849ca960ee630ffad76b8a3d4563dfcee85fb74dab030b66221306203a185a",
+    "lib/trading-sessions": "fcb48bd3f234d4253ce1c1b1d64345c735a4ae0ae3dc629a31be4b5c6f85016c",
+    "lib/gold-history-clock": "8fcfd4eecf00561d39f1e2ecd31a745cafb8114c96edef8705ee407e0297bbf4",
+    "server/xau-bot": "d90994e256aef656190ddf879d6f23a8d715ef51ebbc0ef5762281bcb487faf7"
+  },
+  "samples": [
+    {
+      "kind": "charts",
+      "start": "13 04:15",
+      "end": "14 00:20",
+      "quotes": 331926,
+      "repeatedMs": 14,
+      "minutes": 1205,
+      "delivered": 1204,
+      "fives": 241,
+      "gaps": [
+        [
+          "2026-10-13 19:27:07.805",
+          "2026-10-13 19:27:58.571",
+          true
+        ]
+      ],
+      "historySHA256": "985676a7d8037c8ea2bdb5d9dd8bdeaccaa6860ac26bf2b893c72339082371a0",
+      "ticksSHA256": "520af4669c171d58847dc76965a700f0a3acd00d0e9b2e660a280712a2f59909"
+    },
+    {
+      "kind": "charts",
+      "start": "20 07:55",
+      "end": "21 20:20",
+      "quotes": 697479,
+      "repeatedMs": 3,
+      "minutes": 2065,
+      "delivered": 2064,
+      "fives": 413,
+      "gaps": [
+        [
+          "2026-10-21 00:41:14.348",
+          "2026-10-21 00:42:12.805",
+          false
+        ],
+        [
+          "2026-10-21 01:29:59.975",
+          "2026-10-21 03:30:10.324",
+          false
+        ]
+      ],
+      "historySHA256": "6541ecbb5493b95f5056f3df28c5c99cb75c3a0d2d9406d3657379b3c262d938",
+      "ticksSHA256": "9aa8a5af43e8deb9cf92ebdd16a68e608f2d285a7758f619616239238887a0aa"
+    },
+    {
+      "kind": "other",
+      "start": "01 03:30",
+      "end": "02 01:30",
+      "quotes": 470562,
+      "repeatedMs": 4,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-01 03:57:13.970",
+          "2026-10-01 03:57:57.408",
+          false
+        ]
+      ],
+      "historySHA256": "71ed27a7fdebcd954c473c8634825eb08a8464d761b248d3460031d92474bbb7",
+      "ticksSHA256": "12c65bee08fc551b3fd4fed6c8c297d63ed38cc4cf3f8c0e2ed2bc21663d0b11"
+    },
+    {
+      "kind": "other",
+      "start": "02 03:30",
+      "end": "03 01:30",
+      "quotes": 535775,
+      "repeatedMs": 5,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "19b6ffdbc607c47daa53347b202fbabd5c81f71482d5101840adedf3e784e4d8",
+      "ticksSHA256": "778f0d6be4b8658a48e482645f450af6031dbf3418cbba04c7d2065c642402c8"
+    },
+    {
+      "kind": "other",
+      "start": "05 03:30",
+      "end": "06 01:30",
+      "quotes": 393757,
+      "repeatedMs": 9,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "aab19951bc1408dadac95f6ca9114467bb33a70471d6fef612c973736abc3888",
+      "ticksSHA256": "1f33a7ecd4dde2a0543d737fbec65c23939dd1a2b56f5490c081c45f36879575"
+    },
+    {
+      "kind": "other",
+      "start": "06 03:30",
+      "end": "07 01:30",
+      "quotes": 333344,
+      "repeatedMs": 1,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "a91e85f5a6b3f4c86ca6dedf8c33ab398d0e6f58b3a4094a437cc190aa97b7f9",
+      "ticksSHA256": "13e22cab41f06132dd73bda3be27be11f9731aa4f83cf8c128de77b065ab7eab"
+    },
+    {
+      "kind": "other",
+      "start": "07 03:30",
+      "end": "08 01:30",
+      "quotes": 491526,
+      "repeatedMs": 6,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-07 03:58:10.001",
+          "2026-10-07 03:58:44.666",
+          false
+        ],
+        [
+          "2026-10-07 20:13:34.549",
+          "2026-10-07 20:14:27.529",
+          false
+        ]
+      ],
+      "historySHA256": "a4d5db36ba1e16f1ac43bb4b3824de7ce9765a6bf8e97e9427dcc33412e020ec",
+      "ticksSHA256": "6e126bd5437678e79634f1c020089b3929b43571fe4bdb0e9bf15785ac24caa4"
+    },
+    {
+      "kind": "other",
+      "start": "08 03:30",
+      "end": "09 01:30",
+      "quotes": 413856,
+      "repeatedMs": 5,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-08 04:49:31.463",
+          "2026-10-08 04:50:01.965",
+          false
+        ],
+        [
+          "2026-10-08 19:50:58.694",
+          "2026-10-08 19:51:30.383",
+          false
+        ]
+      ],
+      "historySHA256": "e96b426fcaf18f6623bc28f037729520accd12efc6e58845a000a6150b207c5c",
+      "ticksSHA256": "0de9d49e5904d870398a02f61f05e8aa71fc66ccdb566f2c70bd0347ca2b7890"
+    },
+    {
+      "kind": "other",
+      "start": "09 03:30",
+      "end": "10 01:30",
+      "quotes": 363606,
+      "repeatedMs": 11,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "73bcf2711def2d7098bcee0e6f8b02f09afe1a39ddd127fff6ec3544e37bc488",
+      "ticksSHA256": "3dcac1e1d1dcdfe38dacbd03b9977929df8b05275162a013b3347db1d32d4e8c"
+    },
+    {
+      "kind": "other",
+      "start": "12 03:30",
+      "end": "13 01:30",
+      "quotes": 367787,
+      "repeatedMs": 3,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "c42faf9f8d5199ad319272939a74eba29c8aaad97e90c822ff69a5cc4a85ad02",
+      "ticksSHA256": "d1678e8a9706fd64f514aa63feba0258e07f76c0b9957cdf96efe41168dbc90d"
+    },
+    {
+      "kind": "other",
+      "start": "14 03:30",
+      "end": "15 01:30",
+      "quotes": 446543,
+      "repeatedMs": 17,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-14 04:17:28.984",
+          "2026-10-14 04:18:00.045",
+          false
+        ]
+      ],
+      "historySHA256": "f641bb88ff79ac473c0df3571c7c9f92f075109f8ae4758222da651a669c081b",
+      "ticksSHA256": "e9c38b777a288a117335742dc0dda02380a7429fd18a8c21d1a8034baa752bf7"
+    },
+    {
+      "kind": "other",
+      "start": "15 03:30",
+      "end": "16 01:30",
+      "quotes": 456074,
+      "repeatedMs": 13,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-15 19:11:40.480",
+          "2026-10-15 19:12:34.098",
+          true
+        ],
+        [
+          "2026-10-16 00:57:11.344",
+          "2026-10-16 00:57:50.836",
+          false
+        ]
+      ],
+      "historySHA256": "276c68d854a2761c1633dc04f2424c0c488a6f566547b4c0861491ff46904d94",
+      "ticksSHA256": "8fc1fb64967b0b00966fdc308863a922b513137acde477e174eadc8278489c10"
+    },
+    {
+      "kind": "other",
+      "start": "16 03:30",
+      "end": "17 01:30",
+      "quotes": 446650,
+      "repeatedMs": 6,
+      "minutes": 1319,
+      "delivered": 1318,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-16 19:04:04.933",
+          "2026-10-16 19:04:34.935",
+          false
+        ],
+        [
+          "2026-10-16 22:25:53.598",
+          "2026-10-16 22:26:25.632",
+          false
+        ],
+        [
+          "2026-10-17 00:57:47.866",
+          "2026-10-17 00:59:01.925",
+          false
+        ]
+      ],
+      "historySHA256": "bf9012ec0e9b880b8576b09041f664c4d20462bebe6087a1eb4878c0785a6559",
+      "ticksSHA256": "3b9c3b2d02de19c8a8a3816bef0bdaa515f9266251001abcc9fff80bd120fc62"
+    },
+    {
+      "kind": "other",
+      "start": "19 03:30",
+      "end": "20 01:30",
+      "quotes": 510670,
+      "repeatedMs": 1,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "7c78e95fa5b7fd19b37fa14762a29d8d2d97584360a75544f4ebf4bb54a39cc0",
+      "ticksSHA256": "8796841f1c11240e4a81832ed6c600ba1834e9b38437ed16ecfde3c870fa8c63"
+    },
+    {
+      "kind": "other",
+      "start": "22 03:30",
+      "end": "23 01:30",
+      "quotes": 563848,
+      "repeatedMs": 62,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [
+        [
+          "2026-10-22 06:46:28.454",
+          "2026-10-22 06:47:00.925",
+          false
+        ]
+      ],
+      "historySHA256": "57d96c1491ce994b15c076aad409f23c91f95b98f855eb6490ebf96a1667f49e",
+      "ticksSHA256": "c573b62e8ac946f6b0debcbea885d8878087b6242c0c0143039b179b2c69e8a8"
+    },
+    {
+      "kind": "other",
+      "start": "23 03:30",
+      "end": "24 01:30",
+      "quotes": 529247,
+      "repeatedMs": 23,
+      "minutes": 1320,
+      "delivered": 1319,
+      "fives": 264,
+      "gaps": [],
+      "historySHA256": "1cf93db85d5f829da6f54a297dc8c0002a4544823029b547bf2f810dcdcc172c",
+      "ticksSHA256": "491545f9f81ab0e8e3094cf1a362e86b1224086baf9758a184f037ccb24880fe"
+    }
+  ],
+  "reactions": 246,
+  "selected": 101,
+  "selection": {
+    "Hours": 34,
+    "Outranked": 92,
+    "selected": 101,
+    "Already waiting": 9,
+    "Position open": 9,
+    "Warm-up": 1
+  },
+  "screening": {
+    "reward": 42,
+    "far edge": 24,
+    "target before entry": 10,
+    "pass": 7,
+    "risk": 17,
+    "gap": 1
+  },
+  "otherQualifying": {
+    "Already waiting": 1,
+    "Outranked": 4
+  },
+  "charts": {
+    "baseline": {
+      "trades": 7,
+      "wins": 1,
+      "losses": 6,
+      "unresolved": 0,
+      "R": -4.0053,
+      "USD": -102
+    },
+    "nearest": {
+      "trades": 6,
+      "wins": 1,
+      "losses": 5,
+      "unresolved": 0,
+      "R": -2.9344,
+      "USD": -75.72
+    },
+    "reclaim": {
+      "trades": 6,
+      "wins": 1,
+      "losses": 5,
+      "unresolved": 0,
+      "R": -3.0029,
+      "USD": -76.74
+    },
+    "both": {
+      "trades": 5,
+      "wins": 1,
+      "losses": 4,
+      "unresolved": 0,
+      "R": -1.932,
+      "USD": -50.46
+    },
+    "strong": {
+      "trades": 5,
+      "wins": 1,
+      "losses": 4,
+      "unresolved": 0,
+      "R": -1.8846,
+      "USD": -45.06
+    },
+    "combined": {
+      "trades": 3,
+      "wins": 1,
+      "losses": 2,
+      "unresolved": 0,
+      "R": 0.1887,
+      "USD": 6.48
+    }
+  },
+  "replicas": {
+    "zero": {
+      "trades": 7,
+      "wins": 1,
+      "losses": 6,
+      "unresolved": 0,
+      "R": -3.7462,
+      "USD": -100.74
+    },
+    "four": {
+      "trades": 7,
+      "wins": 1,
+      "losses": 6,
+      "unresolved": 0,
+      "R": -3.937,
+      "USD": -102.18
+    },
+    "frozen": {
+      "trades": 7,
+      "wins": 1,
+      "losses": 6,
+      "unresolved": 0,
+      "R": -4.0053,
+      "USD": -102
+    },
+    "polling": {
+      "trades": 7,
+      "wins": 1,
+      "losses": 6,
+      "unresolved": 0,
+      "R": -3.7413,
+      "USD": -99
+    }
+  },
+  "controls": {
+    "baseline": {
+      "trades": 35,
+      "wins": 7,
+      "losses": 28,
+      "unresolved": 0,
+      "R": -11.1835,
+      "USD": -350.04
+    },
+    "nearest": {
+      "trades": 32,
+      "wins": 6,
+      "losses": 26,
+      "unresolved": 0,
+      "R": -11.7761,
+      "USD": -364.2
+    },
+    "reclaim": {
+      "trades": 34,
+      "wins": 7,
+      "losses": 27,
+      "unresolved": 0,
+      "R": -10.1713,
+      "USD": -330.24
+    },
+    "both": {
+      "trades": 31,
+      "wins": 6,
+      "losses": 25,
+      "unresolved": 0,
+      "R": -10.7638,
+      "USD": -344.4
+    },
+    "strong": {
+      "trades": 25,
+      "wins": 6,
+      "losses": 19,
+      "unresolved": 0,
+      "R": -4.3753,
+      "USD": -187.62
+    },
+    "combined": {
+      "trades": 18,
+      "wins": 4,
+      "losses": 14,
+      "unresolved": 0,
+      "R": -5.2998,
+      "USD": -220.5
+    }
+  }
+}

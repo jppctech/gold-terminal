@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="326" viewBox="0 0 900 326" role="img">
+<title>#28  ·  Demand   3,612.03 – 3,615.40</title><desc>Drawn band. Source 23 Nov 17:55, test 23 Nov 19:20 IST. Price runs from 3,611.47 to 3,631.88 on both panels.</desc>
+<style>text{font:14px system-ui,sans-serif;fill:#364861;font-variant-numeric:tabular-nums}.title{font-size:19px;font-weight:650;fill:#172c46}.label{font-weight:600;fill:#6235a3}.time{font-size:13px}.mark{fill:#1559b8}</style>
+<rect width="900" height="326" rx="12" fill="#fafbfd"/>
+<text x="20" y="30" class="title">#28  ·  Demand   3,612.03 – 3,615.40</text>
+<text x="877" y="29" text-anchor="end">Drawn zone · 5m · IST</text>
+<text x="18" y="63" class="label">Origin  ·  23 Nov, 17:55</text>
+<rect x="18" y="79" width="370" height="210" rx="4" fill="#fff"/>
+<path d="M18 93h370" stroke="#e7ecf3"/>
+<path d="M18 184.0h370" stroke="#e7ecf3"/>
+<path d="M18 275h370" stroke="#e7ecf3"/>
+<rect x="18" y="239.96" width="370" height="30.05" fill="#ecdafa"/>
+<path d="M18 270.01h370" stroke="#9661c9" stroke-width="1.4"/>
+<path d="M18 239.96h370" stroke="#9661c9" stroke-width="1.4"/>
+<g><title>17:35 · O 3619.87 H 3621.20 L 3617.21 C 3617.69</title><path d="M43 188.24V223.82" stroke="#d54455" stroke-width="1.6"/><rect x="34" y="200.10" width="18" height="19.44" fill="#d54455"/></g>
+<text x="43" y="311" text-anchor="middle" class="time">17:35</text>
+<g><title>17:40 · O 3617.67 H 3618.49 L 3614.50 C 3614.85</title><path d="M83 212.40V247.98" stroke="#d54455" stroke-width="1.6"/><rect x="74" y="219.71" width="18" height="25.15" fill="#d54455"/></g>
+<g><title>17:45 · O 3614.86 H 3615.45 L 3612.40 C 3614.18</title><path d="M123 239.51V266.71" stroke="#d54455" stroke-width="1.6"/><rect x="114" y="244.77" width="18" height="6.06" fill="#d54455"/></g>
+<g><title>17:50 · O 3614.19 H 3615.21 L 3612.73 C 3613.57</title><path d="M163 241.65V263.76" stroke="#d54455" stroke-width="1.6"/><rect x="154" y="250.75" width="18" height="5.53" fill="#d54455"/></g>
+<g><title>17:55 · O 3613.57 H 3615.57 L 3612.24 C 3614.83</title><path d="M203 238.44V268.13" stroke="#008677" stroke-width="1.6"/><rect x="194" y="245.04" width="18" height="11.24" fill="#008677"/></g>
+<text x="203" y="311" text-anchor="middle" class="label">17:55</text>
+<path d="M198 290l5 -6 5 6z" fill="#6235a3"/>
+<g><title>18:00 · O 3614.83 H 3618.14 L 3613.14 C 3618.10</title><path d="M243 215.52V260.11" stroke="#008677" stroke-width="1.6"/><rect x="234" y="215.88" width="18" height="29.16" fill="#008677"/></g>
+<g><title>18:05 · O 3618.09 H 3623.12 L 3618.09 C 3621.31</title><path d="M283 171.11V215.97" stroke="#008677" stroke-width="1.6"/><rect x="274" y="187.25" width="18" height="28.71" fill="#008677"/></g>
+<g><title>18:10 · O 3621.32 H 3621.37 L 3617.14 C 3618.15</title><path d="M323 186.72V224.44" stroke="#d54455" stroke-width="1.6"/><rect x="314" y="187.17" width="18" height="28.27" fill="#d54455"/></g>
+<g><title>18:15 · O 3618.16 H 3618.55 L 3612.96 C 3615.81</title><path d="M363 211.87V261.71" stroke="#d54455" stroke-width="1.6"/><rect x="354" y="215.34" width="18" height="20.96" fill="#d54455"/></g>
+<text x="363" y="311" text-anchor="middle" class="time">18:15</text>
+<text x="404" y="63" class="label">Retest  ·  23 Nov, 19:20</text>
+<rect x="404" y="79" width="370" height="210" rx="4" fill="#fff"/>
+<path d="M404 93h370" stroke="#e7ecf3"/>
+<path d="M404 184.0h370" stroke="#e7ecf3"/>
+<path d="M404 275h370" stroke="#e7ecf3"/>
+<rect x="404" y="239.96" width="370" height="30.05" fill="#ecdafa"/>
+<path d="M404 270.01h370" stroke="#9661c9" stroke-width="1.4"/>
+<path d="M404 239.96h370" stroke="#9661c9" stroke-width="1.4"/>
+<g><title>18:40 · O 3622.10 H 3625.56 L 3618.12 C 3621.32</title><path d="M429 149.36V215.70" stroke="#d54455" stroke-width="1.6"/><rect x="420" y="180.21" width="18" height="6.96" fill="#d54455"/></g>
+<text x="429" y="311" text-anchor="middle" class="time">18:40</text>
+<g><title>18:45 · O 3621.32 H 3623.80 L 3618.68 C 3623.33</title><path d="M469 165.05V210.71" stroke="#008677" stroke-width="1.6"/><rect x="460" y="169.24" width="18" height="17.92" fill="#008677"/></g>
+<g><title>18:50 · O 3623.67 H 3627.71 L 3622.23 C 3626.88</title><path d="M509 130.18V179.05" stroke="#008677" stroke-width="1.6"/><rect x="500" y="137.59" width="18" height="28.62" fill="#008677"/></g>
+<g><title>18:55 · O 3626.98 H 3631.88 L 3626.33 C 3626.94</title><path d="M549 93.00V142.49" stroke="#d54455" stroke-width="1.6"/><rect x="540" y="136.69" width="18" height="1.00" fill="#d54455"/></g>
+<g><title>19:00 · O 3626.95 H 3627.48 L 3619.18 C 3619.56</title><path d="M589 132.24V206.25" stroke="#d54455" stroke-width="1.6"/><rect x="580" y="136.96" width="18" height="65.90" fill="#d54455"/></g>
+<text x="589" y="311" text-anchor="middle" class="time">19:00</text>
+<g><title>19:05 · O 3619.54 H 3622.46 L 3616.02 C 3616.45</title><path d="M629 177.00V234.43" stroke="#d54455" stroke-width="1.6"/><rect x="620" y="203.04" width="18" height="27.55" fill="#d54455"/></g>
+<g><title>19:10 · O 3616.45 H 3621.94 L 3614.66 C 3618.45</title><path d="M669 181.64V246.55" stroke="#008677" stroke-width="1.6"/><rect x="660" y="212.76" width="18" height="17.83" fill="#008677"/></g>
+<g><title>19:15 · O 3618.61 H 3620.62 L 3614.24 C 3615.43</title><path d="M709 193.41V250.30" stroke="#d54455" stroke-width="1.6"/><rect x="700" y="211.33" width="18" height="28.36" fill="#d54455"/></g>
+<g><title>19:20 · O 3615.60 H 3616.56 L 3611.47 C 3615.19</title><path d="M749 229.61V275.00" stroke="#d54455" stroke-width="1.6"/><rect x="740" y="238.17" width="18" height="3.66" fill="#d54455"/></g>
+<text x="749" y="311" text-anchor="middle" class="label">19:20</text>
+<path d="M744 290l5 -6 5 6z" fill="#6235a3"/>
+<path d="M774 239.96L790 239.96h8" fill="none" stroke="#9661c9"/><text class="label" x="805" y="244.96">3,615.40</text>
+<path d="M774 270.01L790 270.01h8" fill="none" stroke="#9661c9"/><text class="label" x="805" y="275.01">3,612.03</text>
+</svg>

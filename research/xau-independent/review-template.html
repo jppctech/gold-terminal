@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Tickspire | XAUUSD zone review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#1b2942;font:15px/1.48 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1440px,96%);margin:auto;padding:24px 0 60px}
+header,.nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:26px;letter-spacing:-.7px;margin:2px 0}h2{font-size:18px;margin:0;font-weight:650}
+.small,small,.sub{color:#596982;font-size:13px}.cap{font-size:11px;letter-spacing:1.5px;color:#455578;font-weight:700;text-transform:uppercase}
+.tag{border:1px solid #d5dded;border-radius:6px;padding:5px 10px;background:white;color:#465875;font-size:13px}
+.nav{padding:15px 0}select,button{padding:9px 12px;background:white;border:1px solid #cdd6e3;border-radius:7px;font:inherit;color:inherit;max-width:100%}
+button{cursor:pointer}button:hover{background:#e6edfa}select:focus,button:focus{outline:2px solid #285dd2}
+#example{flex:1;min-width:min(100%,300px)}.panel{border:1px solid #dbe1eb;border-radius:12px;background:white;padding:16px 20px;margin-bottom:12px}
+.row{justify-content:space-between}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.journal{color:#8031b4}.bot{color:#ab4a05}.draw{overflow:auto}svg{display:block;width:100%;min-width:740px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap}td,th{padding:8px;border-top:1px solid #e1e8f1}
+th{font-weight:500;color:#596982}td:first-child,th:first-child{text-align:left;font-weight:650}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols .panel{min-width:0}p{margin:7px 0 0}#headline{font-weight:700;color:#1a4a84}
+#explain{background:#eef4fe;border-radius:8px;padding:11px 13px;margin:10px 0}
+#status{font-size:13px;font-weight:600;color:#244c81}
+@media(max-width:820px){.cols{grid-template-columns:1fr}main{padding-top:10px}.panel{padding:12px}.legend{gap:7px}}
+</style></head>
+<body><main>
+<header><div><div class="cap">Tickspire &nbsp;/&nbsp; Research &nbsp;·&nbsp; XAUUSD</div><h1>Journal and scanner replay</h1></div>
+<div class="tag">Simulation only &nbsp; · &nbsp; IST &nbsp; · &nbsp; Grouped date exclusions</div></header>
+<div class="nav"><select aria-label="Filter" id="filter"><option value="eligible">Eligible trades</option><option value="miss">Missed entries</option><option value="match">Matched entries</option><option value="bands">Annotated bands</option><option value="negative">Negative labels</option><option value="audits">October audits</option><option value="all">All journal views</option></select>
+<button id="back" aria-label="Previous case">←</button><select id="example" aria-label="Case"></select><button id="next" aria-label="Next case">→</button>
+<select id="mode" aria-label="Model"><option value="held">Filter on</option><option value="unfiltered">Filter off</option></select></div>
+<section class="panel"><div class="row"><h2 id="title"></h2><div class="legend"><span class="journal">■ Journal</span><span class="bot">■ Scanner selection</span><span>┆ M5 test</span></div></div>
+<div class="draw" id="five"></div><div class="row small"><span id="status"></span><label><input type="checkbox" id="zoom"> Last 48 candles</label></div>
+<p id="explain"></p>
+<div class="draw"><table><thead><tr><th>Source</th><th>Side</th><th>Origin</th><th>Low</th><th>High</th><th>Signal time</th><th>Entry</th><th>Stop</th><th>Target</th></tr></thead><tbody id="levels"></tbody></table></div>
+<p class="small">The M5 chart ends at the reaction. A box starts at its source candle and needs two more closed candles to form. Journal entry uses the reconstructed quote. Scanner execution columns show fills at this return. A later setup appears in the execution log only.</p></section>
+<div class="cols"><section class="panel"><div class="row"><h2>M1 confirmation</h2><span class="small">Signals at candle close</span></div><div id="one"></div><div class="legend"><span class="journal">┆ Journal signal</span><span class="bot">┆ Scanner signal</span></div>
+<p class="small">The lower chart shows the minutes after the M5 test. The signal precedes the executable quote. An overlapping marker indicates the same close.</p></section>
+<section class="panel"><h2>Execution log</h2><div id="events"></div><p id="diff"></p><p id="lesson" class="sub"></p></section></div>
+<div class="small">Each view starts at a known journal return. Alternative views share the same trade. These examples were studied during development. Confidence measures setup recognition and is not a win probability. The price overlap score uses the union of the two price intervals.</div>
+</main>
+<script>
+const data=/*DATA*/[];
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null?'—':Number(n).toFixed(2);
+const pct=n=>n==null?'—':(100*n).toFixed(1)+'%';
+const secs=t=>t?Date.parse(t.replace(' ','T')+':00+05:30')/1000:NaN;
+const time=t=>new Date((t+19800)*1000).toISOString().slice(11,16);
+const filters={eligible:r=>r.eligible,miss:r=>r.eligible&&!r.held.matchedEntry,match:r=>r.eligible&&r.held.matchedEntry,
+  negative:r=>r.label===0,bands:r=>r.primary&&['drawing','chart test'].includes(r.kind),audits:r=>r.kind==='audit',all:r=>true};
+function list(){
+  const el=$('example');el.replaceChildren();
+  const subset=data.filter(filters[$('filter').value]);
+  subset.forEach((r,i)=>el.add(new Option((i+1)+' / '+subset.length+'   ·   '+r.id+'   ·   '+r.expected.anchor+'   ·   '+r.kind,data.indexOf(r))));
+  render();
+}
+function plot(id,rows,bands,lines){
+  if(!rows.length){$(id).textContent='No complete bars.';return}
+  const big=id==='five',W=big?1300:620,H=big?330:198,L=12,R=W-74,T=15,B=H-27;
+  const prices=rows.flatMap(b=>[b[2],b[3]]).concat(bands.flatMap(z=>[z.low,z.high]));
+  const lo=Math.min(...prices),span=Math.max(.01,Math.max(...prices)-lo);
+  const dx=(R-L)/rows.length,x=i=>L+dx*(i+.5),y=p=>B-(B-T)*(.04+.92*(p-lo)/span);
+  const locate=t=>rows.findIndex(b=>b[0]>=t);
+  const wd=Math.max(.8,Math.min(13,.66*dx));
+  let svg='<svg role="img" aria-label="'+(big?'Five minute bands':'One minute confirmation')+'" viewBox="0 0 '+W+' '+H+'">';
+  const rect=(l,t,w,h,c,attr='')=>{svg+='<rect x="'+l+'" y="'+t+'" width="'+w+'" height="'+h+'" fill="'+c+'" '+attr+'/>'};
+  const line=(l,t,r,b,c,w=1,dash='')=>{svg+='<path d="M'+l+' '+t+' L'+r+' '+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'};
+  const text=(l,t,v)=>{svg+='<text x="'+l+'" y="'+t+'" fill="#56657b" font-size="12">'+v+'</text>'};
+  const n=big?6:4;
+  for(let i=0;i<=n;i++){let p=lo+span*i/n;line(L,y(p),R,y(p),'#e5ebf3');text(R+7,y(p)+4,fmt(p))}
+  const stride=Math.ceil(rows.length/(big?10:6));
+  for(let i=0;i<rows.length;i+=stride){line(x(i),T,x(i),B,'#edf1f7');text(Math.max(2,x(i)-16),B+19,time(rows[i][0]))}
+  bands.forEach((z,i)=>{
+    const color=i?'#cb5c0c':'#9036ba', idx=locate(secs(z.origin));
+    if(idx<0)return;
+    const left=x(idx)-dx/2;
+    rect(left,y(z.high),R-left,Math.max(1,y(z.low)-y(z.high)),color,'fill-opacity=".14" stroke="'+color+'" stroke-width="1.5" '+(i?'stroke-dasharray="7 3"':''));
+  });
+  rows.forEach(([t,o,h,l,c],i)=>{
+    const color=c>=o?'#078774':'#db475e';
+    svg+='<g><title>'+time(t)+'  O '+fmt(o)+'  H '+fmt(h)+'  L '+fmt(l)+'  C '+fmt(c)+'</title>';
+    line(x(i),y(h),x(i),y(l),color,1.15);rect(x(i)-wd/2,Math.min(y(o),y(c)),wd,Math.max(1.1,Math.abs(y(o)-y(c))),color);
+    svg+='</g>';
+  });
+  lines.forEach(([t,col],i)=>{
+    const j=rows.findIndex(r=>r[0]===t);
+    if(j>=0){const xx=x(j)+(big?0:dx/2)+(i?1:-1);line(xx,T,xx,B,col,2,'4 3')}
+  });
+  $(id).innerHTML=svg+'</svg>';
+}
+function render(){
+  const r=data[+$('example').value],v=r[$('mode').value],e=r.expected,z=v.selection;
+  const at=v.position?.anchor===e.anchor?v.position:null;
+  const correct=v.chosen&&v.pass;
+  const signal=v.attempts.find(a=>a.zone.origin===z?.origin&&a.zone.side===z?.side&&v.sameClock);
+  $('title').textContent='M5   ·   '+e.anchor+'   ·   '+e.side.toUpperCase()+'   /   '+e.event;
+  plot('five',$('zoom').checked?r.candles.slice(-48):r.candles,[e,z].filter(Boolean),[[r.anchor,'#355076']]);
+  plot('one',r.m,[],[[secs(e.clock)-60,'#9036ba'],[secs(v.attempts[0]?.clock)-60,'#cb5c0c']]);
+  $('status').textContent='Overlap at the journal source  '+pct(v.iou)+'   ·   '+(v.chosen?'Same source':z?'Different source':'No selection')+'   ·   Model score there  '+pct(v.intent)+'   ·   Learned cutoff  '+pct(v.cut);
+  $('explain').textContent=(r.label===0?(at?'Negative example entered.':'No fill at the negative return.'):v.matchedEntry?'Matched the source, band, event and entry. Check the stop and target separately.':
+    !v.chosen?'The scanner did not select the recorded source.':!correct?'The source matched. The band or contact type differed.':v.decision)+
+    '  Initial scanner target '+fmt(v.target)+'.  With the filter '+($('mode').value==='held'?'off':'on')+', '+(r[$('mode').value==='held'?'unfiltered':'held'].matchedEntry?'the annotated entry matched.':'the annotated entry did not match.');
+  $('levels').replaceChildren();
+  const draw=(title,k,clock,entry,sl,tp,cls)=>{
+    const tr=document.createElement('tr');
+    for(const [i,val] of [title,k?.side,k?.origin?.slice(5),fmt(k?.low),fmt(k?.high),clock?.slice(11),fmt(entry),fmt(sl),fmt(tp)].entries()){
+      const td=document.createElement('td');td.textContent=val??'—';if(i===0)td.className=cls;tr.append(td);
+    }
+    $('levels').append(tr);
+  };
+  draw('Journal',e,e.clock,e.entry,e.sl,e.tp,'journal');
+  draw('Selected',z,at?timeLabel(at.time):signal?.clock,at?.entry,at?.sl,at?.tp,'bot');
+  draw('At known origin',v.before,null,null,null,v.givenSourceTP,'');
+  $('events').replaceChildren();
+  for(const a of v.attempts) {
+    const p=document.createElement('p');p.textContent=a.clock.slice(11)+' IST · '+a.zone.side+' from '+a.zone.origin.slice(5)+' · TP '+fmt(a.target)+' · '+a.decision;$('events').append(p);
+  }
+  if(!v.attempts.length)$('events').textContent='No executable signal in the replay window.';
+  $('diff').textContent='At the journal origin, the scanner classified the return as '+v.visit+'. '+(r.eligible?'This plan passed the original paper limits.':'This view is outside the 14 eligible reference entries.');
+  $('lesson').textContent=r.lesson||'';
+  $('one').querySelector('svg')?.style.setProperty('min-width','0');
+}
+function timeLabel(t){return new Date((t+19800)*1000).toISOString().slice(0,16)}
+function step(delta){let el=$('example');el.selectedIndex=(el.selectedIndex+delta+el.length)%el.length;render()}
+$('filter').onchange=list;$('example').onchange=$('mode').onchange=$('zoom').onchange=render;
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);list();
+</script></body></html>

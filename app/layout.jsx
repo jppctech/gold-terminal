@@ -1,6 +1,7 @@
 import './globals.css';
 import './market-workspace.css';
 import './workspace-ui.css';
+import './order-flow.css';
 
 export const metadata = {
   icons: { icon: [{ url: '/tickspire.ico' }, { url: '/tickspire.svg', type: 'image/svg+xml' }], apple: '/tickspire.png' },

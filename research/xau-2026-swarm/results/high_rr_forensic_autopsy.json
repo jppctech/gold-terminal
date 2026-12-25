@@ -1,0 +1,15 @@
+{
+  "n_signals_3yr_existing_h4_nochop": 10697,
+  "pct_reach_2_2R": 26.18,
+  "pct_reach_3_0R": 18.3,
+  "pct_reach_4_0R": 11.87,
+  "pct_reach_5_0R": 7.71,
+  "pct_reach_6_0R": 5.41,
+  "of_22R_winners_pct_reach_3R": 69.9,
+  "of_22R_winners_pct_reach_4R": 45.3,
+  "of_22R_winners_pct_reach_5R": 29.5,
+  "of_22R_winners_pct_reach_6R": 20.7,
+  "of_winners_pct_dip_ge_030R_first": 60.4,
+  "median_mae_of_winners_R": 0.386,
+  "of_losers_pct_dead_under_035R_at_60m": 73.9
+}

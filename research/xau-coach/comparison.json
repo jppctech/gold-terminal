@@ -1,0 +1,492 @@
+{
+  "days": 43,
+  "first": "2026-08-03",
+  "last": "2026-09-30",
+  "ticks": 21660325,
+  "parity": {
+    "zone": 3.4397766801586016e-8,
+    "entry": 2.7227706561605558e-8
+  },
+  "runs": [
+    {
+      "set": "Aug-Sep",
+      "name": "original",
+      "lag": 2000,
+      "n": 111,
+      "wins": 23,
+      "unknown": 2,
+      "netR": -25.03,
+      "usd": -1092.54,
+      "drawdownR": 30.58
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "repaired",
+      "lag": 2000,
+      "n": 45,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 12.13,
+      "usd": 201.66,
+      "drawdownR": 6.25
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "historical",
+      "lag": 2000,
+      "n": 40,
+      "wins": 9,
+      "unknown": 1,
+      "netR": -3.42,
+      "usd": -377.04,
+      "drawdownR": 6.7
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "coached",
+      "lag": 2000,
+      "n": 29,
+      "wins": 7,
+      "unknown": 1,
+      "netR": -1.32,
+      "usd": -234.42,
+      "drawdownR": 7.35
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "shadow",
+      "lag": 2000,
+      "n": 45,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 12.13,
+      "usd": 201.66,
+      "drawdownR": 6.25
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "original",
+      "lag": 100,
+      "n": 113,
+      "wins": 25,
+      "unknown": 2,
+      "netR": -20.11,
+      "usd": -996.42,
+      "drawdownR": 25.84
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "repaired",
+      "lag": 100,
+      "n": 52,
+      "wins": 14,
+      "unknown": 3,
+      "netR": 0.57,
+      "usd": -210.3,
+      "drawdownR": 9.3
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "historical",
+      "lag": 100,
+      "n": 41,
+      "wins": 9,
+      "unknown": 1,
+      "netR": -5.39,
+      "usd": -455.52,
+      "drawdownR": 8.98
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "coached",
+      "lag": 100,
+      "n": 33,
+      "wins": 8,
+      "unknown": 1,
+      "netR": -3.37,
+      "usd": -277.68,
+      "drawdownR": 9.01
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "shadow",
+      "lag": 100,
+      "n": 52,
+      "wins": 14,
+      "unknown": 3,
+      "netR": 0.57,
+      "usd": -210.3,
+      "drawdownR": 9.3
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "repaired",
+      "lag": 250,
+      "n": 52,
+      "wins": 13,
+      "unknown": 2,
+      "netR": -2.76,
+      "usd": -323.34,
+      "drawdownR": 10.5
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "repaired",
+      "lag": 500,
+      "n": 49,
+      "wins": 15,
+      "unknown": 3,
+      "netR": 6.44,
+      "usd": 38.04,
+      "drawdownR": 6.13
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "repaired",
+      "lag": 1000,
+      "n": 51,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 4.55,
+      "usd": -85.86,
+      "drawdownR": 7.29
+    },
+    {
+      "set": "Aug-Sep",
+      "name": "repaired",
+      "lag": 4000,
+      "n": 52,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 5.94,
+      "usd": -11.22,
+      "drawdownR": 10.75
+    },
+    {
+      "set": "screens",
+      "name": "original",
+      "lag": 2000,
+      "n": 7,
+      "wins": 1,
+      "unknown": 0,
+      "netR": -4.01,
+      "usd": -102,
+      "drawdownR": 6.27
+    },
+    {
+      "set": "screens",
+      "name": "repaired",
+      "lag": 2000,
+      "n": 3,
+      "wins": 1,
+      "unknown": 0,
+      "netR": 0.19,
+      "usd": 6.48,
+      "drawdownR": 2.07
+    },
+    {
+      "set": "screens",
+      "name": "original",
+      "lag": 100,
+      "n": 7,
+      "wins": 1,
+      "unknown": 0,
+      "netR": -3.71,
+      "usd": -100.68,
+      "drawdownR": 6.27
+    },
+    {
+      "set": "screens",
+      "name": "repaired",
+      "lag": 100,
+      "n": 3,
+      "wins": 1,
+      "unknown": 0,
+      "netR": 0.49,
+      "usd": 8.88,
+      "drawdownR": 2.07
+    }
+  ],
+  "details": [
+    {
+      "lag": 2000,
+      "at": "2026-10-13 08:13",
+      "side": "short",
+      "low": 4174.99,
+      "high": 4175.86,
+      "entry": 4173.28,
+      "stop": 4177.86,
+      "target": 4156.57,
+      "before": -27.66,
+      "decision": "Weak 5m rejection"
+    },
+    {
+      "lag": 2000,
+      "at": "2026-10-13 08:42",
+      "side": "short",
+      "low": 4179.39,
+      "high": 4180.09,
+      "entry": 4178.71,
+      "stop": 4182.8,
+      "target": 4167.66,
+      "before": -26.28,
+      "decision": "Skipped short. Nearest opposing zone offers 1.665R, below 2R.",
+      "nearer": 4171.9
+    },
+    {
+      "lag": 2000,
+      "at": "2026-10-13 09:42",
+      "side": "short",
+      "low": 4186.49,
+      "high": 4188.11,
+      "entry": 4188.18,
+      "stop": 4192.38,
+      "target": 4178.41,
+      "before": -25.26,
+      "decision": "Skipped short. Bid lost the reclaimed far edge before entry.",
+      "nearer": 4178.41
+    },
+    {
+      "lag": 2000,
+      "at": "2026-10-20 13:39",
+      "side": "long",
+      "low": 4118.75,
+      "high": 4119.65,
+      "entry": 4121.01,
+      "stop": 4115.87,
+      "target": 4133.33,
+      "before": -33.06,
+      "decision": "loss",
+      "after": -33.06,
+      "nearer": 4133.33
+    },
+    {
+      "lag": 2000,
+      "at": "2026-10-21 16:36",
+      "side": "short",
+      "low": 4127.91,
+      "high": 4129.39,
+      "entry": 4126.88,
+      "stop": 4131.39,
+      "target": 4115.16,
+      "before": -27.06,
+      "decision": "loss",
+      "after": -27.06,
+      "nearer": 4115.16
+    },
+    {
+      "lag": 2000,
+      "at": "2026-10-21 16:59",
+      "side": "short",
+      "low": 4131.17,
+      "high": 4131.64,
+      "entry": 4129.67,
+      "stop": 4134.05,
+      "target": 4115.16,
+      "before": -29.28,
+      "decision": "Weak 5m rejection"
+    },
+    {
+      "lag": 2000,
+      "at": "2026-10-21 18:21",
+      "side": "long",
+      "low": 4125.17,
+      "high": 4127.24,
+      "entry": 4127.2,
+      "stop": 4122.29,
+      "target": 4138.28,
+      "before": 66.6,
+      "decision": "win",
+      "after": 66.6,
+      "nearer": 4138.28
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-13 08:13",
+      "side": "short",
+      "low": 4174.99,
+      "high": 4175.86,
+      "entry": 4173.3,
+      "stop": 4177.86,
+      "target": 4156.57,
+      "before": -27.54,
+      "decision": "Weak 5m rejection"
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-13 08:42",
+      "side": "short",
+      "low": 4179.39,
+      "high": 4180.09,
+      "entry": 4178.69,
+      "stop": 4182.8,
+      "target": 4167.66,
+      "before": -26.4,
+      "decision": "Skipped short. Nearest opposing zone offers 1.652R, below 2R.",
+      "nearer": 4171.9
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-13 09:42",
+      "side": "short",
+      "low": 4186.49,
+      "high": 4188.11,
+      "entry": 4187.93,
+      "stop": 4192.38,
+      "target": 4178.41,
+      "before": -26.76,
+      "decision": "Skipped short. Post-break recovery is smaller than the current spread.",
+      "nearer": 4178.41
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-20 13:39",
+      "side": "long",
+      "low": 4118.75,
+      "high": 4119.65,
+      "entry": 4121.02,
+      "stop": 4115.87,
+      "target": 4133.33,
+      "before": -33.12,
+      "decision": "loss",
+      "after": -33.12,
+      "nearer": 4133.33
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-21 16:36",
+      "side": "short",
+      "low": 4127.91,
+      "high": 4129.39,
+      "entry": 4126.88,
+      "stop": 4131.39,
+      "target": 4115.16,
+      "before": -27.06,
+      "decision": "loss",
+      "after": -27.06,
+      "nearer": 4115.16
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-21 16:59",
+      "side": "short",
+      "low": 4131.17,
+      "high": 4131.64,
+      "entry": 4129.74,
+      "stop": 4134.05,
+      "target": 4115.16,
+      "before": -28.86,
+      "decision": "Weak 5m rejection"
+    },
+    {
+      "lag": 100,
+      "at": "2026-10-21 18:21",
+      "side": "long",
+      "low": 4125.17,
+      "high": 4127.24,
+      "entry": 4126.79,
+      "stop": 4122.29,
+      "target": 4138.28,
+      "before": 69.06,
+      "decision": "win",
+      "after": 69.06,
+      "nearer": 4138.28
+    }
+  ],
+  "sensitivity": [
+    {
+      "lag": 100,
+      "n": 52,
+      "wins": 14,
+      "unknown": 3,
+      "netR": 0.57,
+      "usd": -210.3,
+      "drawdownR": 9.3
+    },
+    {
+      "lag": 250,
+      "n": 52,
+      "wins": 13,
+      "unknown": 2,
+      "netR": -2.76,
+      "usd": -323.34,
+      "drawdownR": 10.5
+    },
+    {
+      "lag": 500,
+      "n": 49,
+      "wins": 15,
+      "unknown": 3,
+      "netR": 6.44,
+      "usd": 38.04,
+      "drawdownR": 6.13
+    },
+    {
+      "lag": 1000,
+      "n": 51,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 4.55,
+      "usd": -85.86,
+      "drawdownR": 7.29
+    },
+    {
+      "lag": 2000,
+      "n": 45,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 12.13,
+      "usd": 201.66,
+      "drawdownR": 6.25
+    },
+    {
+      "lag": 4000,
+      "n": 52,
+      "wins": 15,
+      "unknown": 2,
+      "netR": 5.94,
+      "usd": -11.22,
+      "drawdownR": 10.75
+    }
+  ],
+  "matched": [
+    {
+      "lag": 100,
+      "shared": {
+        "n": 40,
+        "wins": 12,
+        "unknown": 2,
+        "netR": 5.45,
+        "usd": -12.48,
+        "drawdownR": 6.24
+      },
+      "distinct": {
+        "n": 12,
+        "wins": 2,
+        "unknown": 1,
+        "netR": -4.87,
+        "usd": -197.82,
+        "drawdownR": 4.97
+      }
+    },
+    {
+      "lag": 2000,
+      "shared": {
+        "n": 40,
+        "wins": 12,
+        "unknown": 2,
+        "netR": 6.85,
+        "usd": 3.6,
+        "drawdownR": 6.25
+      },
+      "distinct": {
+        "n": 5,
+        "wins": 3,
+        "unknown": 0,
+        "netR": 5.27,
+        "usd": 198.06,
+        "drawdownR": 2.04
+      }
+    }
+  ]
+}

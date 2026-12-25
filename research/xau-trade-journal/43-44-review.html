@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two longs at the same demand zone · Tickspire</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f7fa;color:#17253a;font:15px/1.5 system-ui,sans-serif;margin:auto;max-width:1250px;padding:28px 3%}
+h1{font:600 clamp(26px,4vw,43px)/1.1 Georgia,serif;letter-spacing:-.7px;margin:14px 0}h2{font-size:18px;margin:0}p{margin:7px 0}
+header,nav,.cap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header,.small{font-size:12px;letter-spacing:.07em;font-weight:650;color:#546581}a{color:#425890}
+section{margin:18px 0;background:#fff;border:1px solid #dce1ea;border-radius:12px;padding:18px}
+nav{justify-content:start;gap:5px;margin-bottom:10px}button{font:inherit;font-size:14px;color:#394662;border:1px solid #d6dcea;border-radius:7px;padding:8px 12px;background:#fff;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#203456;border-color:#203456}
+#detail{background:#f1eef9;border-left:4px solid #8d45b4;padding:12px 16px;margin:6px 0 16px}
+.strip{overflow:auto}svg{display:block;width:100%;height:auto;min-width:810px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}td{border-top:1px solid #e9ecf2}th,.sub{font-size:13px;color:#596986}
+footer{color:#586884;font-size:13px}b{color:#1f355c}strong{color:#097866}
+</style>
+<header><span>TICKSPIRE &nbsp; / &nbsp; XAUUSD &nbsp; / &nbsp; TRADES 43 &amp; 44</span><span>21 DEC 2026 &nbsp; · &nbsp; IST</span></header>
+<h1>Two longs at the same demand zone</h1>
+<p>Friday’s demand stayed at <b>3644.20–3647.15</b>. The second long was marked <b>0.72 below the floor</b> after the bounce failed.</p>
+<section><div class="cap"><h2>How price returned to the zone</h2><span class="small">5 MIN &nbsp; · &nbsp; COMPLETED BARS</span></div>
+<div id="wide" class="strip"></div>
+<div class="strip"><table><thead><tr><th>Marked trade</th><th>Entry</th><th>Stop</th><th>Target</th><th>Plan</th><th>At capture</th></tr></thead>
+<tbody><tr><td><strong>43 &nbsp; LONG</strong> · Recovery</td><td>3647.22</td><td>3643.45</td><td>3669.39</td><td>5.88R</td><td>Target crossed</td></tr>
+<tr><td><strong>44 &nbsp; LONG</strong> · Below demand</td><td>3643.48</td><td>3639.94</td><td>3654.39</td><td>3.08R</td><td>Unresolved</td></tr></tbody></table></div></section>
+<section><div class="cap"><h2>What did the minute close above?</h2><span class="small">1 MIN &nbsp; · &nbsp; TRADE 44</span></div>
+<p class="sub">Choose a point in the replay. Times on the axis identify the start of each candle.</p>
+<nav id="steps"></nav>
+<div id="detail" aria-live="polite"></div>
+<div class="strip" id="micro"></div>
+<p class="sub">The 14:10–14:15 rejection swept 3640.72 and reached 3640.34. The high of that candle is one possible reference for the trader’s rule. The exact reference and execution time are unverified.</p>
+</section>
+<p class="sub"><b>Later check through 16:55 IST</b> &nbsp; The available bids ranged from 3642.14 to 3651.73. No observed price reached the stop, the original target or the revised target of 3654.29. The 16:39–16:42 quote gap has one-minute bars. The outcome remains unverified.</p>
+<footer>Source &nbsp;·&nbsp; Tickspire drawings and archived MT5 candles. Prices on the drawings are hypothetical risk levels. The candle path is distinct from realized P&amp;L. &nbsp; <a href="43-44-demand-and-trap.png">Original screenshot</a> &nbsp; <a href="43-44.json">Price records</a> &nbsp; <a href="../xau-independent/vision/zone-comparison.html">Compare 30 zones</a></footer>
+<script>
+const {big,detail,book}={"big":[["07:45",3663.35,3664.21,3659.38,3660.74],["07:50",3660.71,3660.8,3658.17,3659.42],["07:55",3659.42,3659.5,3654.29,3655.28],["08:00",3655.28,3656.31,3650.84,3651.33],["08:05",3651.06,3652.83,3647.95,3650.78],["08:10",3650.69,3651.16,3646.63,3647.56],["08:15",3647.44,3649.6,3644.83,3649.19],["08:20",3649.31,3649.63,3647.33,3648.94],["08:25",3648.9,3651.54,3647.7,3650.77],["08:30",3650.89,3652.69,3650.15,3650.5],["08:35",3650.5,3651.2,3646.88,3649.63],["08:40",3649.68,3649.68,3646.82,3647.82],["08:45",3647.82,3647.87,3643.89,3644.06],["08:50",3644.13,3648.37,3643.71,3647.72],["08:55",3647.74,3649.68,3646.54,3649.08],["09:00",3649.07,3650.34,3647.01,3648.2],["09:05",3648.28,3652.77,3648.28,3651.54],["09:10",3651.54,3652.34,3650.78,3651.91],["09:15",3651.91,3654.98,3651.64,3652.38],["09:20",3652.38,3655.73,3652.38,3654.87],["09:25",3654.87,3658.24,3654.13,3657.95],["09:30",3658.01,3660.21,3655.84,3655.97],["09:35",3656.03,3656.24,3653.51,3653.76],["09:40",3653.89,3655.69,3652.97,3655.14],["09:45",3655.1,3655.87,3653.28,3653.83],["09:50",3653.83,3654.58,3652.3,3654.34],["09:55",3654.35,3657.36,3654.32,3656.49],["10:00",3656.49,3660.63,3656.45,3660.51],["10:05",3660.51,3662.57,3660.03,3662.57],["10:10",3662.61,3666.35,3662.27,3666.17],["10:15",3666.25,3670.5,3665.81,3669.35],["10:20",3669.35,3670.74,3667.2,3668],["10:25",3668,3668.84,3664.88,3668.02],["10:30",3668.09,3669.48,3665.45,3665.7],["10:35",3665.7,3666.03,3663.51,3663.54],["10:40",3663.54,3665.02,3662.25,3664.06],["10:45",3664.06,3664.38,3661.15,3662.06],["10:50",3661.94,3663.35,3659.68,3660.81],["10:55",3660.84,3662.63,3660.57,3661.1],["11:00",3661.1,3663.1,3655.87,3656.24],["11:05",3656.28,3658.5,3654.01,3656.4],["11:10",3656.36,3657.38,3654.67,3657.22],["11:15",3657.22,3659.06,3655.9,3657.57],["11:20",3657.54,3660.72,3657.54,3659.7],["11:25",3659.72,3660.25,3658.15,3658.74],["11:30",3658.74,3660.11,3654.18,3654.89],["11:35",3654.89,3657,3654.4,3656.48],["11:40",3656.48,3659.85,3656.03,3659.66],["11:45",3659.49,3660.3,3658.45,3659.04],["11:50",3659.04,3659.04,3656.14,3656.27],["11:55",3656.27,3659.07,3655.97,3658.86],["12:00",3658.86,3658.94,3655.84,3656.18],["12:05",3656.18,3657.11,3654.65,3657],["12:10",3656.92,3657.23,3655.88,3656.15],["12:15",3656.15,3657.34,3652.45,3653.78],["12:20",3653.74,3654.07,3652.16,3652.56],["12:25",3652.56,3655.53,3652.56,3653.55],["12:30",3653.89,3656.4,3649.48,3649.53],["12:35",3649.53,3652.84,3649.52,3650.78],["12:40",3650.78,3652.33,3648.92,3648.98],["12:45",3648.93,3649,3647.04,3648.85],["12:50",3648.85,3650.06,3646.98,3649.97],["12:55",3649.97,3652.34,3649.58,3651.87],["13:00",3651.87,3654.29,3651.41,3653.67],["13:05",3653.67,3654.04,3652.52,3652.6],["13:10",3652.6,3652.85,3650.86,3652.57],["13:15",3652.57,3653.93,3651.05,3652.39],["13:20",3652.39,3654.3,3651.85,3653.08],["13:25",3653.26,3653.26,3649.57,3651.09],["13:30",3651.14,3652.13,3644.85,3646.75],["13:35",3646.87,3647.81,3644.62,3645.17],["13:40",3645.21,3649.64,3644.72,3648.12],["13:45",3648.2,3648.43,3643.56,3644.01],["13:50",3644.01,3645.58,3643.22,3643.87],["13:55",3643.89,3644.93,3641.29,3644.93],["14:00",3644.87,3645.16,3641.75,3643.51],["14:05",3643.51,3643.86,3640.72,3642.92],["14:10",3642.92,3643.27,3640.34,3642.03],["14:15",3642.04,3643.98,3641.48,3643.48],["14:20",3643.48,3647.02,3642.89,3645.4],["14:25",3645.44,3646.34,3643.77,3645.81],["14:30",3645.75,3648.59,3645.05,3645.22],["14:35",3645.42,3648.03,3644.99,3645.11],["14:40",3644.98,3647.37,3644.98,3646.15],["14:45",3646.23,3646.73,3642.87,3643.69],["14:50",3643.73,3644.74,3642.74,3643.28],["14:55",3643.28,3645.14,3642.46,3644.94],["15:00",3644.94,3648.54,3643.74,3647.02],["15:05",3647.02,3647.99,3646.07,3646.97],["15:10",3646.99,3650.45,3646.87,3649.09],["15:15",3649.09,3650.39,3647.06,3650.14],["15:20",3650.14,3650.4,3648.52,3649.99]],"detail":[["14:05",3643.51,3643.63,3641.58,3642.4],["14:06",3642.36,3643.86,3642.03,3643.39],["14:07",3643.39,3643.53,3640.85,3640.85],["14:08",3641.02,3643.35,3640.72,3642.74],["14:09",3642.74,3643.78,3642.22,3642.92],["14:10",3642.92,3643.27,3642.26,3642.54],["14:11",3642.54,3642.54,3641.45,3641.65],["14:12",3641.65,3642.76,3641.58,3642.51],["14:13",3642.49,3642.49,3640.34,3640.79],["14:14",3640.9,3642.15,3640.53,3642.03],["14:15",3642.04,3642.66,3641.72,3642.23],["14:16",3642.23,3642.72,3641.78,3642.12],["14:17",3642.12,3643.55,3641.48,3642.55],["14:18",3642.55,3643.98,3642.55,3643.29],["14:19",3643.29,3643.93,3642.88,3643.48],["14:20",3643.48,3644.33,3643.31,3643.67],["14:21",3643.71,3644.15,3643.41,3643.75],["14:22",3643.84,3643.89,3642.89,3643.27],["14:23",3643.26,3646.79,3643.25,3646.59],["14:24",3646.58,3647.02,3645.4,3645.4],["14:25",3645.44,3646.13,3644.58,3644.58],["14:26",3644.58,3644.7,3643.77,3644.27],["14:27",3644.27,3644.65,3643.98,3644.23],["14:28",3644.23,3645.17,3644.01,3644.89],["14:29",3644.89,3646.34,3644.89,3645.81],["14:30",3645.75,3648.44,3645.75,3648.13],["14:31",3648.09,3648.59,3647.34,3647.62],["14:32",3647.62,3647.79,3646.81,3647.4],["14:33",3647.4,3648.35,3647.3,3647.34],["14:34",3647.34,3647.34,3645.05,3645.22],["14:35",3645.42,3648.03,3645.14,3647.86]],"book":{"symbol":"XAUUSD","date":"2026-12-21","timezone":"Asia/Kolkata","asOf":"15:29:29","image":"43-44-demand-and-trap.png","evidence":"User report and saved drawings. Bar times are opens in IST. No broker executions inferred.","demand":{"id":"dw_mxx1t65x_4uiyx","start":"2026-12-18 21:55","end":"2026-12-21 19:08","high":3647.145391471873,"low":3644.202390350205},"supply":{"id":"dw_mxx1tw05_vvx2r","start":"2026-12-21 04:55","end":"2026-12-21 12:35","high":3672.435248568241,"low":3669.492247446573},"columns":["time","open","high","low","close"],"trades":[{"id":43,"drawing":"dw_mxx1tisd_df7w6","markedStart":"2026-12-21 08:45","side":"long","entry":3647.22,"sl":3643.45,"tp":3669.39,"risk":3.77,"plannedR":5.88,"size":null,"actualFill":null,"realizedR":null,"zone":"dw_mxx1t65x_4uiyx","sourceCandle":null,"session":"Tokyo","type":"sweep and recovery","m5":[["08:45",3647.82,3647.87,3643.89,3644.06],["08:50",3644.13,3648.37,3643.71,3647.72]],"m1":[["08:50",3644.13,3645.15,3643.71,3644.67],["08:51",3644.67,3646.07,3644.67,3645.26],["08:52",3645.34,3646.32,3645.09,3646.12],["08:53",3646.12,3647.7,3645.7,3647.67],["08:54",3648.07,3648.37,3647.29,3647.72],["08:55",3647.74,3647.74,3646.54,3647.16],["08:56",3647.16,3649,3646.96,3648.95]],"m1Trigger":null,"firstQuote":null,"exitBar":["10:18",3668.18,3669.66,3668.13,3669.53],"observed":"target-crossed-on-bid","reason":"After the undercut, the second M5 closed above the upper edge. Target in front of earlier supply. Fill and trigger time unknown."},{"id":44,"drawing":"dw_mxx383wc_a5dkp","markedStart":"2026-12-21 14:15","side":"long","entry":3643.48,"sl":3639.94,"tp":3654.39,"risk":3.54,"plannedR":3.08,"size":null,"actualFill":null,"realizedR":null,"zone":"dw_mxx1t65x_4uiyx","sourceCandle":null,"session":"London","type":"trapped buyers below demand","reported":"1 rejection waited for 1 min to close above and i got the trade but below the zone","m5":[["14:05",3643.51,3643.86,3640.72,3642.92],["14:10",3642.92,3643.27,3640.34,3642.03]],"m1":[["14:15",3642.04,3642.66,3641.72,3642.23],["14:16",3642.23,3642.72,3641.78,3642.12],["14:17",3642.12,3643.55,3641.48,3642.55],["14:18",3642.55,3643.98,3642.55,3643.29],["14:19",3643.29,3643.93,3642.88,3643.48],["14:20",3643.48,3644.33,3643.31,3643.67],["14:21",3643.71,3644.15,3643.41,3643.75],["14:22",3643.84,3643.89,3642.89,3643.27],["14:23",3643.26,3646.79,3643.25,3646.59]],"interpretation":"Hypothesis only. Clear the completed M5 rejection high on a green M1 close while below original demand.","inferredBreak":{"minute":4,"at":"14:19","level":3643.27,"close":3643.29,"previousM1High":3643.55},"firstQuote":{"time":"14:19:00.089","bid":3643.29,"ask":3643.44},"askAtMark":"14:19:52.370","rollingBreak":{"minute":9,"at":"14:24","level":3643.89,"close":3646.59},"observed":"unresolved-at-capture","quoteCount":6460,"largestGapMs":20988,"bidRange":[3642.46,3651.73],"reason":"The rolling M1 break and full band recovery are separate, later events. The old floor is now overhead. A wick cannot confirm the long.","laterDrawing":{"observedBy":"2026-12-21 15:47 IST","tp":3654.29,"reason":null,"execution":null},"quoteStudy":[{"minute":"14:19","ms":89,"bid":3643.29,"ask":3643.44},{"minute":"14:19","ms":3103,"bid":3643.19,"ask":3643.34},{"minute":"14:19","ms":52370,"bid":3643.33,"ask":3643.48},{"minute":"14:20","ms":2508,"bid":3643.72,"ask":3643.87}],"followUp":{"fromInclusive":"14:19","toExclusive":"16:55","quoteCount":14185,"largestGapMs":179151,"gapApprox":["16:39","16:42"],"minuteCount":156,"observedBidRange":[3642.14,3651.73],"observed":"Neither stop nor either target crossed in the available quotes or M1 bars. Intraminute ticks are incomplete. Actual trade outcome unknown."}}]}};
+const stages=[
+["14:18 · Wick only","14:17","The wick reached 3643.55. The candle closed at 3642.55, still below the M5 high of 3643.27."],
+["14:19 · Early close","14:18","The 14:18 candle closed at 3643.29, clearing the M5 high by 0.02. It remained below the prior minute’s 3643.55 high. The next ask was 3643.44. At the bot’s two-second delay, the available bid had slipped to 3643.19, below the reference. Skip that quote."],
+["14:20 · Fresh close","14:19","The next green minute closed at the drawing’s 3643.48. It still held above 3643.27. The delayed bid and ask were 3643.72 and 3643.87, both below demand. The original stop and target gave 2.68R at that ask. This is a replay."],
+["14:24 · Rolling break","14:23","The close of 3646.59 cleared the prior minute’s high of 3643.89. The original stop and target now offered only 1.17R before costs, below the 2R minimum."],
+["14:31 · Above the zone","14:30","This was the first completed minute above the entire demand zone after the rejection. The first fixed-high signal came 12 minutes earlier."]];
+function draw(root,rows,step){
+ const wide=step===undefined, W=1120,H=wide?389:366,s=wide?3638:3639.3,e=wide?3674:3649;
+ const x=i=>19+(928/(rows.length-1))*i,y=p=>16+(H-56)*(e-p)/(e-s),at=t=>rows.findIndex(a=>a[0]===t);
+ const right=964,blue='#2653ac',green='#007764',red='#be4143',purple='#86369f';
+ let v='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Price candles with the original demand band and marked references" viewBox="0 0 '+W+' '+H+'">';
+ function rect(l,t,r,b,col,a){v+='<rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'" fill="'+col+'" opacity="'+a+'"/>'}
+ function line(l,t,r,b,col,w=1,style=''){v+='<line x1="'+l+'" y1="'+t+'" x2="'+r+'" y2="'+b+'" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+style+'"/>'}
+ function text(l,t,str,col='#52627d',size=12){v+='<text x="'+l+'" y="'+t+'" font-family="system-ui" font-size="'+size+'" font-weight="550" fill="'+col+'">'+str+'</text>'}
+ function band(low,high){rect(5,y(high),right,y(low),purple,.14);for(const p of [low,high])line(5,y(p),right,y(p),purple,1.4)}
+ function level(i,j,p,col,label,dy=0){line(x(i),y(p),j,y(p),col,1.5,'5 3');line(j,y(p),j+7,y(p)+dy,col);if(j<right)rect(j+8,y(p)-11+dy,j+130,y(p)+9+dy,'white',.95);text(j+10,y(p)+4+dy,label,col,13)}
+ rect(0,0,W,H,'#ffffff',1);
+ for(let p=Math.ceil(s);p<e;p+=wide?2:1)line(5,y(p),right,y(p),'#e9eef3');
+ band(book.demand.low,book.demand.high);
+ if(wide){band(book.supply.low,book.supply.high);
+  for(const [i,t] of book.trades.entries()){
+    const start=x(at(t.markedStart.slice(11))),end=i?right:x(at('10:35'));
+    rect(start,y(t.tp),end,y(t.entry),green,.15);rect(start,y(t.entry),end,y(t.sl),red,.11);
+  }
+ }else{rect(x(at('14:10'))-13,16,x(at('14:14'))+13,H-40,blue,.06)}
+ const last=wide?rows.length-1:at(stages[step][1]);
+ rows.forEach(([t,o,h,l,c],i)=>{
+  const u=x(i),color=o<=c?'#008c79':'#e04e61',w=wide?6:16;
+  if(i%(wide?9:3)===0){line(u,16,u,H-40,'#edf0f6');text(u-15,H-12,t)}
+  if(i>last)return;
+  v+='<g><title>'+t+'  O '+o+'  H '+h+'  L '+l+'  C '+c+'</title>';
+  line(u,y(h),u,y(l),color,1.35);rect(u-w/2,Math.min(y(o),y(c)),u+w/2,Math.max(y(o),y(c),Math.min(y(o),y(c))+.9),color,1);v+='</g>';
+ });
+ if(wide){
+  const mid=x(at('10:45'));
+  level(at('08:45'),mid,3669.39,green,'43 TP 3669.39',6);
+  level(at('08:45'),mid,3647.22,blue,'43 Entry 3647.22',-8);
+  level(at('08:45'),mid,3643.45,red,'43 SL 3643.45',8);
+  level(at('14:15'),right,3654.39,green,'44 TP 3654.39');
+  level(at('14:15'),right,3643.48,blue,'44 Entry 3643.48',9);
+  level(at('14:15'),right,3639.94,red,'44 SL 3639.94');
+  text(right+10,y(3647.15)-3,'Demand 3647.15',purple,13);text(right+10,y(3644.2)-5,'Floor 3644.20',purple,13);
+ }else{
+  text(15,y(3647.15)+20,'Original demand',purple,14);
+  text(right+10,y(3647.15)+4,'Top 3647.15',purple,13);text(right+10,y(3644.20)-4,'Floor 3644.20',purple,13);
+  level(at('14:10'),right,3643.27,blue,'M5 high 3643.27',12);
+  if(step>1)level(at('14:19'),right,3643.48,'#0a7465','Mark 3643.48',-4);
+  level(at('14:13'),right,3640.34,'#6b7487','Low 3640.34',-6);
+  level(at('14:19'),right,3639.94,red,'SL 3639.94',6);
+  const [t,o,h,l,c]=rows[last],u=x(last);
+  v+='<circle cx="'+u+'" cy="'+y(c)+'" r="6" fill="white" stroke="'+blue+'" stroke-width="3"/>';
+  line(u,y(c)+8,u,y(c)+31,blue);text(u-28,y(c)+49,c.toFixed(2),blue,15);
+  text(x(at('14:10'))-5,30,'M5 rejection',blue,13);
+ }
+ document.getElementById(root).innerHTML=v+'</svg>';
+}
+function show(i){
+ document.getElementById('detail').textContent=stages[i][2];
+ Array.from(document.querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ draw('micro',detail,i);
+}
+stages.forEach(([t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);document.getElementById('steps').append(b)});
+draw('wide',big);show(2);
+</script></html>

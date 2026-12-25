@@ -1,0 +1,325 @@
+{
+  "service": {
+    "shared": [
+      {
+        "time": "2026-10-20 13:39",
+        "before": 1002,
+        "after": 191,
+        "pnl": -32.94
+      },
+      {
+        "time": "2026-10-21 16:36",
+        "before": 1054,
+        "after": 655,
+        "pnl": -27
+      },
+      {
+        "time": "2026-10-21 18:21",
+        "before": 1040,
+        "after": 145,
+        "pnl": 69.18
+      }
+    ],
+    "before": {
+      "n": 7,
+      "wins": 1,
+      "unknown": 0,
+      "netR": -3.74,
+      "usd": -99,
+      "drawdownR": 6.27
+    },
+    "after": {
+      "n": 3,
+      "wins": 1,
+      "unknown": 0,
+      "netR": 0.5,
+      "usd": 9.24,
+      "drawdownR": 2.07
+    }
+  },
+  "forwardCheck": {
+    "sampledQuotes": 78003,
+    "first": "2026-12-17 10:54",
+    "last": "2026-12-19 02:29",
+    "repaired": {
+      "gaps": 25,
+      "liveMinutes": 630,
+      "confirmations": 17,
+      "n": 3,
+      "wins": 0,
+      "unknown": 1,
+      "netR": -3.01,
+      "usd": -98.16,
+      "drawdownR": 3.01,
+      "positions": [
+        {
+          "side": "long",
+          "origin": "2026-12-17 09:05",
+          "low": 3672.48,
+          "high": 3672.52,
+          "trigger": "2026-12-17 13:49",
+          "entry": 3673.18,
+          "stop": 3668.05,
+          "target": 3684.53,
+          "rr": 2.21,
+          "result": "unverified",
+          "pnl": null,
+          "exit": null,
+          "reason": "W demand from 12-17 09:05 IST. sweep 1 during Tokyo / London. Post-break reversal closed clear of the band, 66% recovery, 45% wick. Minute 4 closed at 3673.11 above 3673.07. Target from 12-17 12:55 IST.",
+          "review": "No continuous quote stream No outcome inferred across the interruption.",
+          "modelFlag": true
+        },
+        {
+          "side": "short",
+          "origin": "2026-12-17 13:10",
+          "low": 3685.75,
+          "high": 3686.8,
+          "trigger": "2026-12-17 18:09",
+          "entry": 3685.2,
+          "stop": 3688.8,
+          "target": 3677.46,
+          "rr": 2.15,
+          "result": "loss",
+          "pnl": -21.6,
+          "exit": 3688.8,
+          "reason": "M supply from 12-17 13:10 IST. retest 3 during London. 5m rejection closed clear of the band, 51% recovery, 47% wick. Minute 4 closed at 3685.22 below 3685.33. Target from 12-17 17:30 IST.",
+          "review": "Ask reached the stop beyond the tested zone at 3688.80. Best observed move before the stop +1.09R.",
+          "modelFlag": false
+        },
+        {
+          "side": "long",
+          "origin": "2026-12-17 17:00",
+          "low": 3672.2,
+          "high": 3673.49,
+          "trigger": "2026-12-17 19:28",
+          "entry": 3675.64,
+          "stop": 3669.86,
+          "target": 3688.81,
+          "rr": 2.28,
+          "result": "loss",
+          "pnl": -34.68,
+          "exit": 3669.86,
+          "reason": "W demand from 12-17 17:00 IST. sweep 1 during London / New York. 5m rejection closed clear of the band, 68% recovery, 68% wick. Minute 3 closed at 3675.56 above 3674.84. Target from 12-17 18:55 IST.",
+          "review": "Bid reached the stop beyond the tested zone at 3669.86. Best observed move before the stop +0.16R.",
+          "modelFlag": true
+        },
+        {
+          "side": "long",
+          "origin": "2026-12-17 06:30",
+          "low": 3652.89,
+          "high": 3656.35,
+          "trigger": "2026-12-18 14:42",
+          "entry": 3656.27,
+          "stop": 3649.35,
+          "target": 3671.19,
+          "rr": 2.16,
+          "result": "loss",
+          "pnl": -41.88,
+          "exit": 3649.29,
+          "reason": "W demand from 12-17 06:30 IST. Tokyo sweep 1 during London. 5m rejection closed inside the band, 54% recovery, 54% wick. Minute 2 closed at 3656.08 above 3656.04. Target from 12-18 14:00 IST.",
+          "review": "Bid reached the stop beyond the tested zone at 3649.29. Best observed move before the stop +0.17R.",
+          "modelFlag": false
+        }
+      ]
+    },
+    "candidate": {
+      "gaps": 25,
+      "liveMinutes": 630,
+      "confirmations": 17,
+      "n": 2,
+      "wins": 0,
+      "unknown": 1,
+      "netR": -2.01,
+      "usd": -63.48,
+      "drawdownR": 2.01,
+      "positions": [
+        {
+          "side": "long",
+          "origin": "2026-12-17 08:20",
+          "low": 3671.63,
+          "high": 3673.31,
+          "trigger": "2026-12-17 13:49",
+          "entry": 3673.18,
+          "stop": 3668.05,
+          "target": 3684.53,
+          "rr": 2.21,
+          "result": "unverified",
+          "pnl": null,
+          "exit": null,
+          "reason": "W demand from 12-17 08:20 IST. sweep 2 during Tokyo / London. 5m rejection closed inside the band, 66% recovery, 45% wick. Minute 4 closed at 3673.11 above 3673.07. Target from 12-17 12:55 IST.",
+          "review": "No continuous quote stream No outcome inferred across the interruption.",
+          "modelFlag": false
+        },
+        {
+          "side": "short",
+          "origin": "2026-12-17 13:10",
+          "low": 3685.75,
+          "high": 3686.8,
+          "trigger": "2026-12-17 18:09",
+          "entry": 3685.2,
+          "stop": 3688.8,
+          "target": 3677.46,
+          "rr": 2.15,
+          "result": "loss",
+          "pnl": -21.6,
+          "exit": 3688.8,
+          "reason": "M supply from 12-17 13:10 IST. retest 3 during London. 5m rejection closed clear of the band, 51% recovery, 47% wick. Minute 4 closed at 3685.22 below 3685.33. Target from 12-17 17:30 IST.",
+          "review": "Ask reached the stop beyond the tested zone at 3688.80. Best observed move before the stop +1.09R.",
+          "modelFlag": false
+        },
+        {
+          "side": "long",
+          "origin": "2026-12-17 06:30",
+          "low": 3652.89,
+          "high": 3656.35,
+          "trigger": "2026-12-18 14:42",
+          "entry": 3656.27,
+          "stop": 3649.35,
+          "target": 3671.19,
+          "rr": 2.16,
+          "result": "loss",
+          "pnl": -41.88,
+          "exit": 3649.29,
+          "reason": "W demand from 12-17 06:30 IST. Tokyo sweep 1 during London. 5m rejection closed inside the band, 54% recovery, 54% wick. Minute 2 closed at 3656.08 above 3656.04. Target from 12-18 14:00 IST.",
+          "review": "Bid reached the stop beyond the tested zone at 3649.29. Best observed move before the stop +0.17R.",
+          "modelFlag": false
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "37",
+      "originFound": true,
+      "expected": [
+        4130.94,
+        4134.02
+      ],
+      "detected": [
+        4130.94,
+        4134.02
+      ],
+      "selected": false,
+      "recovery": 0.208,
+      "strong": false,
+      "confirmedSame": false,
+      "minute": 4,
+      "nearTarget": 4121.91,
+      "decision": "Weak reaction. Watch only."
+    },
+    {
+      "id": "38",
+      "originFound": true,
+      "expected": [
+        4053.76,
+        4054.63
+      ],
+      "detected": [
+        4053.76,
+        4054.63
+      ],
+      "selected": false,
+      "recovery": 0.375,
+      "strong": false,
+      "confirmedSame": false,
+      "minute": 7,
+      "nearTarget": 4059.6,
+      "decision": "Weak reaction. Watch only."
+    },
+    {
+      "id": "39",
+      "originFound": true,
+      "expected": [
+        3900.82,
+        3902.63
+      ],
+      "detected": [
+        3900.82,
+        3901.27
+      ],
+      "context": [
+        3900.82,
+        3902.63
+      ],
+      "knownAt": "2026-11-03 16:20",
+      "selected": [
+        3900.82,
+        3901.27
+      ],
+      "recovery": 0.652,
+      "strong": true,
+      "confirmedSame": true,
+      "minute": 2,
+      "nearTarget": 3907.07,
+      "decision": "Skipped long. Nearest opposing zone offers 0.983R, below 2R."
+    },
+    {
+      "id": "40",
+      "originFound": true,
+      "expected": [
+        3912.46,
+        3914.96
+      ],
+      "detected": [
+        3913.87,
+        3914.96
+      ],
+      "context": [
+        3912.46,
+        3914.96
+      ],
+      "knownAt": "2026-11-02 07:15",
+      "selected": [
+        3913.87,
+        3914.96
+      ],
+      "recovery": 0.829,
+      "strong": true,
+      "confirmedSame": true,
+      "minute": 4,
+      "nearTarget": 3901.07,
+      "decision": "Skipped short. Nearest opposing zone offers 1.772R, below 2R."
+    },
+    {
+      "id": "41",
+      "originFound": true,
+      "expected": [
+        3898.48,
+        3900.4
+      ],
+      "detected": [
+        3898.48,
+        3900.4
+      ],
+      "selected": [
+        3898.48,
+        3900.4
+      ],
+      "recovery": 0.758,
+      "strong": true,
+      "confirmedSame": true,
+      "minute": 9,
+      "nearTarget": 3905.88,
+      "decision": "Skipped long. Nearest opposing zone offers 0.852R, below 2R."
+    },
+    {
+      "id": "42",
+      "originFound": true,
+      "expected": [
+        4031.99,
+        4037.66
+      ],
+      "detected": [
+        4031.99,
+        4037.66
+      ],
+      "selected": false,
+      "recovery": 0.136,
+      "strong": false,
+      "confirmedSame": false,
+      "minute": 3,
+      "nearTarget": 4025.24,
+      "decision": "Weak reaction. Watch only."
+    }
+  ]
+}

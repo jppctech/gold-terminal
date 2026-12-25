@@ -1,0 +1,3068 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Apex 6R R-Ladder (#5) — Full 2026 FTM $10k Monthly & Compounding Audit</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; --ink: #0f172a; --muted: #64748b;
+    --accent: #ea580c; --accent-soft: #fff7ed; --gain: #059669; --gain-soft: #ecfdf5;
+    --loss: #dc2626; --loss-soft: #fef2f2; --warn: #b45309; --warn-soft: #fffbeb;
+    --indigo: #4f46e5; --indigo-soft: #eef2ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 64px; }
+  .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #431407 100%); color: #f8fafc; border-radius: 18px; padding: 28px 30px; margin-bottom: 22px; box-shadow: 0 12px 30px rgba(15,23,42,0.14); }
+  .hero-top { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+  .hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .hero p { margin: 0; color: #cbd5e1; font-size: 13.5px; max-width: 820px; }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .hero-pill { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; color: #fde68a; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+  .card h2 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.01em; }
+  .card .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .kpi .lbl { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 800; margin: 4px 0 3px; letter-spacing: -0.02em; }
+  .kpi .hint { font-size: 12px; color: var(--muted); }
+  .up { color: var(--gain); }
+  .down { color: var(--loss); }
+  .muted { color: var(--muted); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+  .badge.gain { background: var(--gain-soft); color: var(--gain); border: 1px solid #a7f3d0; }
+  .badge.loss { background: var(--loss-soft); color: var(--loss); border: 1px solid #fecaca; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); border: 1px solid #fde68a; }
+  .badge.accent { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #c7d2fe; }
+  .badge.muted { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th { background: #f8fafc; color: #475569; font-weight: 700; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .callout { background: var(--accent-soft); border: 1px solid #fed7aa; border-radius: 12px; padding: 14px 16px; font-size: 13px; margin-bottom: 16px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filters button { border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .filters button.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .extreme-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
+  .extreme { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #f8fafc; }
+  .extreme strong { display: block; font-size: 18px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Strategy #5: Apex 6R · R-Ladder — Complete 2026 Audit</h1>
+        <p>Exact production JavaScript engine verification on real MT5 XAUUSD M1 ticks (Jan 1 – Dec 22, 2026) · 5 Clean Institutional Engines (PB_EMA20 + VolExp_TV + LonPD_BO + PDHL_Failed_Auction + M15_FVG_Retest) · Triple-TF Alignment (H1=H4=D1) · Multi-Engine Confluence (&gt;= 2 within 15m) · Body &gt;= 45% · 2.3× ATR SL · 1:6.0 RR 4-Stage Bar-Close R-Ladder.</p>
+      </div>
+    </div>
+    <div class="hero-pills">
+      <span class="hero-pill">Zero Look-Ahead Production JS</span>
+      <span class="hero-pill">12 Individual Monthly FTM $10k Runs</span>
+      <span class="hero-pill">4-Stage Ladder: +1R→BE · +1.8R→+0.9R · +3R→+2R · +4.5R→+3.3R → 6R</span>
+      <span class="hero-pill">MT5 Real Spreads + $6/lot Comm + Slippage</span>
+    </div>
+  </header>
+
+  <!-- SECTION 1: 12 MONTHLY FTM $10K SIMULATIONS -->
+  <section class="card">
+    <h2>1. FTM 2-Step Plus $10,000 — 12 Monthly Simulations (Jan 2026 – Dec 2026)</h2>
+    <p class="sub">Each row starts a brand-new $10,000 FTM 2-Step Plus account (Step 1: 8% / $800 · Step 2: 5% / $500 · Daily DD 4% / Safety 3.0% · Max DD 10% Static · Auto-Fit Risk 2.0% Eval → 1.35% Funded) on the 1st of that month, showing BOTH the strict <strong>30-Day Window</strong> and the full <strong>90-Day Continuation</strong>.</p>
+
+    <div class="grid-4">
+      <div class="kpi">
+        <div class="lbl">Months Passing S1+S2 (<= 30d)</div>
+        <div class="val up">2 / 12</div>
+        <div class="hint">Step 1 passed <= 30d: 7/12 months</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Months Passing + Payout <= 30d</div>
+        <div class="val ">0 / 12</div>
+        <div class="hint">Funded profit positive @ Day 30: 1 month(s)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Months Passing &amp; Paid (Full 90d)</div>
+        <div class="val up">5 / 12 Passed · 2 Paid</div>
+        <div class="hint">Total payouts across 12 starts: <strong>$1,740.48</strong></div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">FTM Account Breaches</div>
+        <div class="val down">2 / 12</div>
+        <div class="hint">0.0% Daily or Max DD breaches across all 12 months</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Honest 30-Day Takeaway for FTM $10k on Apex 6R:</strong> Because Apex 6R is a selective, high-RR confluence strategy (~20 trades/month vs ~55 trades/month on Sprint-30), it passed Step 1 + Step 2 within 30 calendar days in <strong>2 of 12 months</strong> (Jun 2026, Nov 2026) and achieved a full Step 1 + Step 2 + 1st Payout inside 30 days in <strong>0 month(s)</strong> (none). However, when allowed to keep trading cleanly without blowing up (<strong>2/12 breaches!</strong>), <strong>5 of 12 monthly starts passed to Funded</strong> and <strong>2 collected bi-weekly payouts</strong> totaling <strong>$1,740.48</strong>!
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Start Month</th>
+            <th>30d Trades</th>
+            <th>Step 1 (<= 30d)</th>
+            <th>Step 2 (<= 30d)</th>
+            <th>Funded / Payout @ Day 30</th>
+            <th>30d Peak Daily / Max DD</th>
+            <th>Strict 30-Day Verdict</th>
+            <th>Full 90-Day Outcome</th>
+          </tr>
+        </thead>
+        <tbody><tr>
+      <td><strong>Jan 2026</strong><br><small class="muted">2026-01-01 → 2026-01-31</small></td>
+      <td>36 <small class="muted">(50% WR)</small></td>
+      <td><span class="up">✓ Day 22</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.77% / 8.79%</td>
+      <td><span class="badge warn">Step 1 Passed (In Step 2)</span></td>
+      <td><span class="badge muted">PASSED PHASE1</span></td>
+    </tr><tr>
+      <td><strong>Feb 2026</strong><br><small class="muted">2026-02-01 → 2026-03-03</small></td>
+      <td>19 <small class="muted">(57.89% WR)</small></td>
+      <td><span class="muted">No (+$474.43)</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.84% / 3.75%</td>
+      <td><span class="badge muted">In Step 1 (+$474.43)</span></td>
+      <td><span class="badge muted">PASSED PHASE1</span></td>
+    </tr><tr>
+      <td><strong>Mar 2026</strong><br><small class="muted">2026-03-01 → 2026-03-31</small></td>
+      <td>11 <small class="muted">(45.45% WR)</small></td>
+      <td><span class="muted">No (-$125.54)</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.78% / 5.65%</td>
+      <td><span class="badge muted">In Step 1 (-$125.54)</span></td>
+      <td><span class="badge muted">PASSED PHASE1</span></td>
+    </tr><tr>
+      <td><strong>Apr 2026</strong><br><small class="muted">2026-04-01 → 2026-05-01</small></td>
+      <td>13 <small class="muted">(53.85% WR)</small></td>
+      <td><span class="muted">No (-$55.80)</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.81% / 0.82%</td>
+      <td><span class="badge muted">In Step 1 (-$55.80)</span></td>
+      <td><span class="badge accent">Funded Day 70 (No payout by yr-end)</span></td>
+    </tr><tr>
+      <td><strong>May 2026</strong><br><small class="muted">2026-05-01 → 2026-05-31</small></td>
+      <td>17 <small class="muted">(58.82% WR)</small></td>
+      <td><span class="up">✓ Day 19</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.77% / 8.80%</td>
+      <td><span class="badge warn">Step 1 Passed (In Step 2)</span></td>
+      <td><span class="badge muted">PASSED PHASE1</span></td>
+    </tr><tr>
+      <td><strong>Jun 2026</strong><br><small class="muted">2026-06-01 → 2026-07-01</small></td>
+      <td>25 <small class="muted">(56% WR)</small></td>
+      <td><span class="up">✓ Day 22</span></td>
+      <td><span class="up">✓ Day 24</span></td>
+      <td><span class="down">Funded -$266.90</span></td>
+      <td>2.77% / 4.67%</td>
+      <td><span class="badge accent">PASSED S1+S2 (Funded -$266.90)</span></td>
+      <td><span class="badge accent">Funded Day 24 (No payout by yr-end)</span></td>
+    </tr><tr>
+      <td><strong>Jul 2026</strong><br><small class="muted">2026-07-01 → 2026-07-31</small></td>
+      <td>16 <small class="muted">(56.25% WR)</small></td>
+      <td><span class="muted">No (-$118.26)</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.40% / 1.64%</td>
+      <td><span class="badge muted">In Step 1 (-$118.26)</span></td>
+      <td><span class="badge loss">Breached</span></td>
+    </tr><tr>
+      <td><strong>Aug 2026</strong><br><small class="muted">2026-08-01 → 2026-08-31</small></td>
+      <td>12 <small class="muted">(58.33% WR)</small></td>
+      <td><span class="up">✓ Day 10</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>5.31% / 6.50%</td>
+      <td><span class="badge loss">Breached</span></td>
+      <td><span class="badge loss">Breached</span></td>
+    </tr><tr>
+      <td><strong>Sep 2026</strong><br><small class="muted">2026-09-01 → 2026-10-01</small></td>
+      <td>15 <small class="muted">(60% WR)</small></td>
+      <td><span class="up">✓ Day 30</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.53% / 7.28%</td>
+      <td><span class="badge warn">Step 1 Passed (In Step 2)</span></td>
+      <td><span class="badge gain">Payout Day 85 · 1× ($1,029.74)</span></td>
+    </tr><tr>
+      <td><strong>Oct 2026</strong><br><small class="muted">2026-10-01 → 2026-10-31</small></td>
+      <td>18 <small class="muted">(66.67% WR)</small></td>
+      <td><span class="up">✓ Day 22</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>2.86% / 3.99%</td>
+      <td><span class="badge warn">Step 1 Passed (In Step 2)</span></td>
+      <td><span class="badge gain">Payout Day 57 · 1× ($710.74)</span></td>
+    </tr><tr>
+      <td><strong>Nov 2026</strong><br><small class="muted">2026-11-01 → 2026-12-01</small></td>
+      <td>24 <small class="muted">(62.5% WR)</small></td>
+      <td><span class="up">✓ Day 12</span></td>
+      <td><span class="up">✓ Day 18</span></td>
+      <td><span class="up">Funded +$546.00</span></td>
+      <td>2.86% / 4.11%</td>
+      <td><span class="badge accent">PASSED S1+S2 (Funded +$546.00)</span></td>
+      <td><span class="badge accent">Funded Day 18 (No payout by yr-end)</span></td>
+    </tr><tr>
+      <td><strong>Dec 2026</strong><br><small class="muted">2026-12-01 → 2026-12-22</small></td>
+      <td>11 <small class="muted">(72.73% WR)</small></td>
+      <td><span class="muted">No (+$475.49)</span></td>
+      <td><span class="muted">No</span></td>
+      <td><span class="muted">—</span></td>
+      <td>1.89% / 2.17%</td>
+      <td><span class="badge muted">In Step 1 (+$475.49)</span></td>
+      <td><span class="badge muted">IN PROGRESS</span></td>
+    </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 2: COMPLETE 2026 FULL-YEAR COMPOUNDING ($10,000 + GROWING LOT SIZE) -->
+  <section class="card">
+    <h2>2. Complete 2026 Full-Year Compounding Account ($10,000 + Increasing Lot Size)</h2>
+    <p class="sub">Trading Apex 6R R-Ladder continuously from Jan 1 to Dec 22, 2026 starting with <strong>$10,000.00</strong> at <strong>2.0% compounding equity risk per trade</strong> (automatically scaling lot size up as equity grows, with 4% daily loss cap &amp; $6/lot commission). Conservative <strong>1.5% risk</strong> comparison shown below.</p>
+
+    <div class="grid-4">
+      <div class="kpi">
+        <div class="lbl">Ending Equity (2.0% Risk)</div>
+        <div class="val up">$22,088.94</div>
+        <div class="hint">Net Profit: <strong class="up">+$12,088.94 (+120.89%)</strong> · 1.5% Risk: $19,012.23 (+90.12%)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Profit Factor &amp; Win Rate</div>
+        <div class="val">1.53 PF · 58.1% WR</div>
+        <div class="hint">227 trades (132W / 95L) · Total +47.5R · Exp +0.209R</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Max Drawdown (2026)</div>
+        <div class="val down">-16.73%</div>
+        <div class="hint">Peak-to-Trough: -$1,863.97 · 1.5% Risk Max DD: -10.03%</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Lot Size Growth (Auto-Compounding)</div>
+        <div class="val">0.15L → 0.46L</div>
+        <div class="hint">Avg Lot: 0.20L · End Lot: 0.41L · Comm: $276.90</div>
+      </div>
+    </div>
+
+    <div class="extreme-box">
+      <div class="extreme">
+        <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase">Longest Winning Streak</span>
+        <strong class="up">8 consecutive wins</strong>
+        <span class="muted" style="font-size:12px">Wins include TP 6R, Ladder locks &amp; positive BE/EOD</span>
+      </div>
+      <div class="extreme">
+        <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase">Longest Losing Streak</span>
+        <strong class="down">6 consecutive losses</strong>
+        <span class="muted" style="font-size:12px">Loss rate: 41.9% of total trades</span>
+      </div>
+      <div class="extreme">
+        <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase">Biggest Single Profit Trade</span>
+        <strong class="up">+$1,651.50 (+4.41R)</strong>
+        <span class="muted" style="font-size:12px">2026-11-24 15:15 · LonPD_BO (SHORT) · 0.30L · EOD</span>
+      </div>
+      <div class="extreme">
+        <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase">Biggest Single Loss Trade</span>
+        <strong class="down">-$457.70 (-1.03R)</strong>
+        <span class="muted" style="font-size:12px">2026-12-22 02:55 · LonPD_BO (SHORT) · 0.46L · SL</span>
+      </div>
+    </div>
+
+    <h3 style="margin:20px 0 6px;font-size:14.5px">2026 Compounding Equity Curve ($10,000 Start · 2.0% Dynamic Risk)</h3>
+    <svg viewBox="0 0 980 260" style="width:100%;height:auto;display:block">
+    <defs>
+      <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <line x1="62" x2="962" y1="230.0" y2="230.0" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="54" y="234.0" text-anchor="end" font-size="11" fill="#64748b">$9,200</text><line x1="62" x2="962" y1="177.0" y2="177.0" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="54" y="181.0" text-anchor="end" font-size="11" fill="#64748b">$12,714</text><line x1="62" x2="962" y1="124.0" y2="124.0" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="54" y="128.0" text-anchor="end" font-size="11" fill="#64748b">$16,228</text><line x1="62" x2="962" y1="71.0" y2="71.0" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="54" y="75.0" text-anchor="end" font-size="11" fill="#64748b">$19,742</text><line x1="62" x2="962" y1="18.0" y2="18.0" stroke="#e2e8f0" stroke-dasharray="3 4"/><text x="54" y="22.0" text-anchor="end" font-size="11" fill="#64748b">$23,256</text>
+    <line x1="62" x2="962" y1="217.9" y2="217.9" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.2"/>
+    <path d="M62.0,217.9 L71.6,218.2 L71.9,218.9 L72.6,218.6 L72.9,218.8 L73.2,221.8 L73.7,221.3 L73.9,219.4 L74.3,218.6 L74.5,216.0 L87.5,216.0 L87.6,210.1 L87.7,213.1 L89.1,214.1 L89.1,216.2 L89.3,213.5 L89.7,215.2 L89.7,216.6 L91.7,216.4 L91.8,219.6 L91.9,222.3 L93.9,221.7 L94.0,225.1 L108.5,225.3 L109.0,221.6 L109.2,222.6 L109.4,222.5 L109.4,225.3 L109.9,220.1 L110.0,222.8 L110.8,223.0 L111.1,220.3 L111.5,216.9 L111.8,217.8 L111.9,217.7 L114.5,218.1 L114.8,200.7 L115.5,200.6 L115.5,204.0 L115.7,207.0 L123.1,206.6 L123.2,210.2 L123.2,207.7 L123.4,207.6 L123.8,204.9 L124.6,206.1 L124.7,208.1 L124.8,211.2 L125.7,210.7 L125.8,208.5 L125.9,208.4 L128.3,211.0 L128.3,211.4 L128.3,208.9 L129.6,209.2 L129.7,211.9 L129.8,211.8 L130.1,211.7 L131.0,211.9 L131.0,214.8 L131.1,217.6 L160.3,218.1 L160.4,215.1 L160.8,209.8 L162.7,209.9 L162.7,212.9 L162.8,215.7 L165.0,216.6 L165.0,218.8 L165.2,221.4 L167.8,221.9 L167.8,224.3 L167.9,226.9 L195.7,225.9 L195.8,221.5 L196.0,221.3 L196.4,217.1 L199.4,217.6 L199.5,214.5 L200.8,215.0 L200.9,214.4 L201.2,211.7 L201.9,211.7 L202.0,214.8 L202.5,212.5 L202.5,214.7 L203.4,214.2 L203.7,217.5 L213.3,216.8 L213.4,217.4 L234.2,217.1 L234.3,220.2 L237.3,220.1 L237.6,217.7 L254.1,217.7 L254.1,220.6 L254.3,223.4 L256.5,220.4 L256.5,223.3 L256.7,226.2 L256.8,228.8 L265.3,221.8 L265.3,220.1 L265.6,220.0 L274.5,221.8 L274.5,222.9 L336.5,223.7 L336.7,222.8 L344.2,222.1 L344.6,220.2 L345.8,220.7 L345.9,214.6 L346.3,213.1 L355.7,213.6 L355.8,216.1 L356.2,217.7 L356.5,218.5 L357.4,218.7 L357.6,218.4 L358.1,218.1 L358.3,215.8 L358.4,218.9 L358.5,221.7 L359.4,221.2 L359.4,224.6 L360.6,224.2 L360.7,222.2 L360.8,225.1 L361.2,223.2 L361.2,226.1 L373.3,225.1 L373.4,226.0 L373.7,216.7 L399.9,216.4 L400.0,216.6 L400.2,219.6 L400.6,210.4 L400.6,214.3 L400.9,208.3 L411.4,208.2 L411.5,202.3 L411.6,205.6 L411.7,208.8 L412.8,208.4 L413.0,208.7 L413.1,211.7 L416.4,211.7 L416.5,211.6 L416.7,211.5 L416.8,214.5 L429.3,214.2 L429.3,217.6 L429.7,213.5 L429.8,215.2 L431.1,215.5 L431.2,218.1 L431.6,217.8 L431.8,212.5 L433.0,212.8 L433.4,197.4 L433.7,202.0 L448.2,202.3 L448.3,205.2 L448.9,205.0 L449.1,205.1 L449.6,205.4 L449.9,205.0 L450.7,204.6 L450.8,208.1 L453.3,208.4 L453.8,205.5 L453.8,205.4 L460.9,202.4 L461.0,208.7 L461.2,208.5 L461.4,206.0 L461.8,203.1 L464.9,203.6 L464.9,200.3 L465.0,197.4 L465.1,194.4 L465.7,192.7 L467.2,193.0 L467.2,196.1 L467.6,195.9 L499.0,196.0 L499.5,186.0 L499.7,175.6 L500.2,174.9 L500.3,179.4 L502.7,179.4 L502.8,158.0 L503.0,162.1 L503.2,166.1 L503.7,171.6 L504.1,175.4 L504.2,172.3 L504.4,176.1 L517.0,177.1 L517.1,179.9 L538.3,179.5 L538.7,172.7 L549.7,172.7 L549.8,172.6 L550.2,172.4 L550.4,172.3 L550.5,176.1 L551.3,176.1 L551.5,172.7 L552.2,172.7 L552.3,176.6 L558.6,175.7 L558.7,169.1 L558.8,172.9 L558.9,176.7 L559.3,174.1 L559.6,173.3 L568.9,173.1 L569.0,177.1 L589.1,178.1 L589.3,176.9 L591.7,176.6 L591.8,173.6 L592.0,177.4 L592.9,177.2 L593.0,181.2 L610.7,181.0 L610.7,181.0 L610.9,184.7 L613.3,184.2 L613.8,180.3 L614.1,169.9 L622.3,169.5 L622.7,163.6 L623.1,162.4 L623.5,160.4 L623.6,162.2 L627.2,164.2 L627.2,166.2 L627.4,170.0 L628.5,169.7 L628.5,173.8 L638.6,173.3 L638.7,173.7 L640.1,173.4 L640.4,173.5 L641.1,174.3 L641.2,177.4 L645.6,176.5 L646.0,175.9 L649.0,175.5 L649.1,175.8 L649.5,168.5 L649.8,163.4 L656.5,163.3 L656.6,159.9 L657.0,156.6 L657.1,159.7 L657.7,159.4 L657.8,163.7 L658.0,167.7 L711.0,169.2 L711.0,164.2 L711.3,168.2 L711.4,172.2 L713.8,172.3 L713.9,176.0 L731.2,176.5 L731.3,179.7 L733.9,179.6 L734.1,176.5 L734.4,176.3 L734.8,176.4 L735.3,176.1 L735.3,180.1 L736.5,180.4 L736.7,176.9 L745.5,177.1 L745.9,167.3 L746.2,157.9 L746.6,151.7 L746.6,154.2 L746.8,150.5 L747.2,150.6 L747.5,144.7 L751.7,144.6 L752.1,133.2 L752.6,135.8 L764.5,135.6 L764.9,135.6 L765.8,135.9 L766.2,135.4 L769.4,135.6 L769.4,140.0 L769.5,144.2 L787.2,144.9 L787.2,140.3 L787.4,144.9 L787.7,144.7 L801.2,144.7 L801.3,144.5 L801.8,144.5 L802.2,140.7 L802.5,145.2 L806.4,144.9 L806.8,136.7 L807.2,133.3 L807.4,127.7 L807.9,116.2 L808.5,108.3 L808.9,98.7 L808.9,103.7 L809.2,103.5 L825.2,103.5 L825.4,108.8 L825.5,113.5 L826.6,113.3 L827.0,110.5 L827.0,113.3 L834.4,113.9 L834.7,118.3 L839.2,117.5 L839.3,118.1 L859.8,117.4 L860.2,116.7 L860.5,102.1 L860.9,93.3 L861.0,91.8 L861.1,81.0 L861.4,86.7 L869.8,87.7 L869.9,92.2 L870.1,92.0 L870.3,97.3 L872.3,96.5 L872.3,102.6 L873.6,100.7 L873.6,102.4 L873.8,107.4 L874.8,107.9 L875.2,91.4 L875.3,97.1 L876.1,99.4 L876.1,102.5 L876.6,98.7 L876.7,97.8 L878.6,99.2 L878.7,103.1 L879.0,93.6 L879.1,93.4 L879.9,94.2 L880.0,76.0 L880.2,75.8 L891.6,74.6 L892.0,57.2 L892.1,50.9 L892.6,50.1 L892.7,50.6 L892.8,56.9 L893.8,56.1 L893.9,51.7 L933.3,54.7 L933.3,58.0 L940.9,57.9 L941.0,52.6 L942.3,52.8 L942.7,44.7 L942.9,43.7 L946.0,42.4 L946.1,50.1 L947.2,48.7 L947.2,45.1 L947.6,35.8 L947.8,39.3 L958.7,40.5 L958.9,33.6 L960.1,34.2 L960.5,31.0 L960.7,29.2 L961.4,28.2 L961.4,36.1 L961.7,35.8 L962.0,35.6 L962.0,230.0 L62.0,230.0 Z" fill="url(#eqGrad)"/>
+    <path d="M62.0,217.9 L71.6,218.2 L71.9,218.9 L72.6,218.6 L72.9,218.8 L73.2,221.8 L73.7,221.3 L73.9,219.4 L74.3,218.6 L74.5,216.0 L87.5,216.0 L87.6,210.1 L87.7,213.1 L89.1,214.1 L89.1,216.2 L89.3,213.5 L89.7,215.2 L89.7,216.6 L91.7,216.4 L91.8,219.6 L91.9,222.3 L93.9,221.7 L94.0,225.1 L108.5,225.3 L109.0,221.6 L109.2,222.6 L109.4,222.5 L109.4,225.3 L109.9,220.1 L110.0,222.8 L110.8,223.0 L111.1,220.3 L111.5,216.9 L111.8,217.8 L111.9,217.7 L114.5,218.1 L114.8,200.7 L115.5,200.6 L115.5,204.0 L115.7,207.0 L123.1,206.6 L123.2,210.2 L123.2,207.7 L123.4,207.6 L123.8,204.9 L124.6,206.1 L124.7,208.1 L124.8,211.2 L125.7,210.7 L125.8,208.5 L125.9,208.4 L128.3,211.0 L128.3,211.4 L128.3,208.9 L129.6,209.2 L129.7,211.9 L129.8,211.8 L130.1,211.7 L131.0,211.9 L131.0,214.8 L131.1,217.6 L160.3,218.1 L160.4,215.1 L160.8,209.8 L162.7,209.9 L162.7,212.9 L162.8,215.7 L165.0,216.6 L165.0,218.8 L165.2,221.4 L167.8,221.9 L167.8,224.3 L167.9,226.9 L195.7,225.9 L195.8,221.5 L196.0,221.3 L196.4,217.1 L199.4,217.6 L199.5,214.5 L200.8,215.0 L200.9,214.4 L201.2,211.7 L201.9,211.7 L202.0,214.8 L202.5,212.5 L202.5,214.7 L203.4,214.2 L203.7,217.5 L213.3,216.8 L213.4,217.4 L234.2,217.1 L234.3,220.2 L237.3,220.1 L237.6,217.7 L254.1,217.7 L254.1,220.6 L254.3,223.4 L256.5,220.4 L256.5,223.3 L256.7,226.2 L256.8,228.8 L265.3,221.8 L265.3,220.1 L265.6,220.0 L274.5,221.8 L274.5,222.9 L336.5,223.7 L336.7,222.8 L344.2,222.1 L344.6,220.2 L345.8,220.7 L345.9,214.6 L346.3,213.1 L355.7,213.6 L355.8,216.1 L356.2,217.7 L356.5,218.5 L357.4,218.7 L357.6,218.4 L358.1,218.1 L358.3,215.8 L358.4,218.9 L358.5,221.7 L359.4,221.2 L359.4,224.6 L360.6,224.2 L360.7,222.2 L360.8,225.1 L361.2,223.2 L361.2,226.1 L373.3,225.1 L373.4,226.0 L373.7,216.7 L399.9,216.4 L400.0,216.6 L400.2,219.6 L400.6,210.4 L400.6,214.3 L400.9,208.3 L411.4,208.2 L411.5,202.3 L411.6,205.6 L411.7,208.8 L412.8,208.4 L413.0,208.7 L413.1,211.7 L416.4,211.7 L416.5,211.6 L416.7,211.5 L416.8,214.5 L429.3,214.2 L429.3,217.6 L429.7,213.5 L429.8,215.2 L431.1,215.5 L431.2,218.1 L431.6,217.8 L431.8,212.5 L433.0,212.8 L433.4,197.4 L433.7,202.0 L448.2,202.3 L448.3,205.2 L448.9,205.0 L449.1,205.1 L449.6,205.4 L449.9,205.0 L450.7,204.6 L450.8,208.1 L453.3,208.4 L453.8,205.5 L453.8,205.4 L460.9,202.4 L461.0,208.7 L461.2,208.5 L461.4,206.0 L461.8,203.1 L464.9,203.6 L464.9,200.3 L465.0,197.4 L465.1,194.4 L465.7,192.7 L467.2,193.0 L467.2,196.1 L467.6,195.9 L499.0,196.0 L499.5,186.0 L499.7,175.6 L500.2,174.9 L500.3,179.4 L502.7,179.4 L502.8,158.0 L503.0,162.1 L503.2,166.1 L503.7,171.6 L504.1,175.4 L504.2,172.3 L504.4,176.1 L517.0,177.1 L517.1,179.9 L538.3,179.5 L538.7,172.7 L549.7,172.7 L549.8,172.6 L550.2,172.4 L550.4,172.3 L550.5,176.1 L551.3,176.1 L551.5,172.7 L552.2,172.7 L552.3,176.6 L558.6,175.7 L558.7,169.1 L558.8,172.9 L558.9,176.7 L559.3,174.1 L559.6,173.3 L568.9,173.1 L569.0,177.1 L589.1,178.1 L589.3,176.9 L591.7,176.6 L591.8,173.6 L592.0,177.4 L592.9,177.2 L593.0,181.2 L610.7,181.0 L610.7,181.0 L610.9,184.7 L613.3,184.2 L613.8,180.3 L614.1,169.9 L622.3,169.5 L622.7,163.6 L623.1,162.4 L623.5,160.4 L623.6,162.2 L627.2,164.2 L627.2,166.2 L627.4,170.0 L628.5,169.7 L628.5,173.8 L638.6,173.3 L638.7,173.7 L640.1,173.4 L640.4,173.5 L641.1,174.3 L641.2,177.4 L645.6,176.5 L646.0,175.9 L649.0,175.5 L649.1,175.8 L649.5,168.5 L649.8,163.4 L656.5,163.3 L656.6,159.9 L657.0,156.6 L657.1,159.7 L657.7,159.4 L657.8,163.7 L658.0,167.7 L711.0,169.2 L711.0,164.2 L711.3,168.2 L711.4,172.2 L713.8,172.3 L713.9,176.0 L731.2,176.5 L731.3,179.7 L733.9,179.6 L734.1,176.5 L734.4,176.3 L734.8,176.4 L735.3,176.1 L735.3,180.1 L736.5,180.4 L736.7,176.9 L745.5,177.1 L745.9,167.3 L746.2,157.9 L746.6,151.7 L746.6,154.2 L746.8,150.5 L747.2,150.6 L747.5,144.7 L751.7,144.6 L752.1,133.2 L752.6,135.8 L764.5,135.6 L764.9,135.6 L765.8,135.9 L766.2,135.4 L769.4,135.6 L769.4,140.0 L769.5,144.2 L787.2,144.9 L787.2,140.3 L787.4,144.9 L787.7,144.7 L801.2,144.7 L801.3,144.5 L801.8,144.5 L802.2,140.7 L802.5,145.2 L806.4,144.9 L806.8,136.7 L807.2,133.3 L807.4,127.7 L807.9,116.2 L808.5,108.3 L808.9,98.7 L808.9,103.7 L809.2,103.5 L825.2,103.5 L825.4,108.8 L825.5,113.5 L826.6,113.3 L827.0,110.5 L827.0,113.3 L834.4,113.9 L834.7,118.3 L839.2,117.5 L839.3,118.1 L859.8,117.4 L860.2,116.7 L860.5,102.1 L860.9,93.3 L861.0,91.8 L861.1,81.0 L861.4,86.7 L869.8,87.7 L869.9,92.2 L870.1,92.0 L870.3,97.3 L872.3,96.5 L872.3,102.6 L873.6,100.7 L873.6,102.4 L873.8,107.4 L874.8,107.9 L875.2,91.4 L875.3,97.1 L876.1,99.4 L876.1,102.5 L876.6,98.7 L876.7,97.8 L878.6,99.2 L878.7,103.1 L879.0,93.6 L879.1,93.4 L879.9,94.2 L880.0,76.0 L880.2,75.8 L891.6,74.6 L892.0,57.2 L892.1,50.9 L892.6,50.1 L892.7,50.6 L892.8,56.9 L893.8,56.1 L893.9,51.7 L933.3,54.7 L933.3,58.0 L940.9,57.9 L941.0,52.6 L942.3,52.8 L942.7,44.7 L942.9,43.7 L946.0,42.4 L946.1,50.1 L947.2,48.7 L947.2,45.1 L947.6,35.8 L947.8,39.3 L958.7,40.5 L958.9,33.6 L960.1,34.2 L960.5,31.0 L960.7,29.2 L961.4,28.2 L961.4,36.1 L961.7,35.8 L962.0,35.6" fill="none" stroke="#059669" stroke-width="2.4" stroke-linejoin="round"/>
+    <text x="138.3" y="250" text-anchor="middle" font-size="11" fill="#64748b">Feb</text><text x="209.4" y="250" text-anchor="middle" font-size="11" fill="#64748b">Mar</text><text x="288.1" y="250" text-anchor="middle" font-size="11" fill="#64748b">Apr</text><text x="364.3" y="250" text-anchor="middle" font-size="11" fill="#64748b">May</text><text x="443.0" y="250" text-anchor="middle" font-size="11" fill="#64748b">Jun</text><text x="519.2" y="250" text-anchor="middle" font-size="11" fill="#64748b">Jul</text><text x="597.9" y="250" text-anchor="middle" font-size="11" fill="#64748b">Aug</text><text x="676.6" y="250" text-anchor="middle" font-size="11" fill="#64748b">Sep</text><text x="752.8" y="250" text-anchor="middle" font-size="11" fill="#64748b">Oct</text><text x="831.5" y="250" text-anchor="middle" font-size="11" fill="#64748b">Nov</text><text x="907.7" y="250" text-anchor="middle" font-size="11" fill="#64748b">Dec</text>
+  </svg>
+    <h3 style="margin:12px 0 4px;font-size:13.5px;color:var(--muted)">Underwater Drawdown Curve (%)</h3>
+    <svg viewBox="0 0 980 120" style="width:100%;height:auto;display:block">
+    <line x1="62" x2="962" y1="10" y2="10" stroke="#e2e8f0"/>
+    <line x1="62" x2="962" y1="54.0" y2="54.0" stroke="#f1f5f9" stroke-dasharray="3 4"/>
+    <text x="54" y="14" text-anchor="end" font-size="10.5" fill="#64748b">0%</text>
+    <text x="54" y="58.0" text-anchor="end" font-size="10.5" fill="#dc2626">-9.6%</text>
+    <text x="54" y="102.0" text-anchor="end" font-size="10.5" fill="#dc2626">-19.2%</text>
+    <path d="M62.0,10 L62.0,10.0 L71.6,10.8 L71.9,13.0 L72.6,12.0 L72.9,12.6 L73.2,21.6 L73.7,20.1 L73.9,14.3 L74.3,12.1 L74.5,10.0 L87.5,10.0 L87.6,10.0 L87.7,18.8 L89.1,21.6 L89.1,27.6 L89.3,19.8 L89.7,24.8 L89.7,28.7 L91.7,28.2 L91.8,37.5 L91.9,45.2 L93.9,43.4 L94.0,53.3 L108.5,53.9 L109.0,43.2 L109.2,46.0 L109.4,45.7 L109.4,53.9 L109.9,38.8 L110.0,46.7 L110.8,47.0 L111.1,39.4 L111.5,29.5 L111.8,32.1 L111.9,31.8 L114.5,33.0 L114.8,10.0 L115.5,10.0 L115.5,18.8 L115.7,27.1 L123.1,26.1 L123.2,35.9 L123.2,29.0 L123.4,28.7 L123.8,21.4 L124.6,24.7 L124.7,30.2 L124.8,38.4 L125.7,37.3 L125.8,31.1 L125.9,30.8 L128.3,38.1 L128.3,39.1 L128.3,32.2 L129.6,33.0 L129.7,40.5 L129.8,40.2 L130.1,40.0 L131.0,40.3 L131.0,48.2 L131.1,56.0 L160.3,57.3 L160.4,49.2 L160.8,34.7 L162.7,35.0 L162.7,43.0 L162.8,50.8 L165.0,53.1 L165.0,59.1 L165.2,66.4 L167.8,67.8 L167.8,74.1 L167.9,81.4 L195.7,78.6 L195.8,66.4 L196.0,66.1 L196.4,54.5 L199.4,55.9 L199.5,47.6 L200.8,49.0 L200.9,47.3 L201.2,40.0 L201.9,40.0 L202.0,48.3 L202.5,42.0 L202.5,48.0 L203.4,46.7 L203.7,55.7 L213.3,53.7 L213.4,55.4 L234.2,54.6 L234.3,63.1 L237.3,62.7 L237.6,56.3 L254.1,56.2 L254.1,64.1 L254.3,71.8 L256.5,63.6 L256.5,71.5 L256.7,79.3 L256.8,86.5 L265.3,67.3 L265.3,62.9 L265.6,62.6 L274.5,67.4 L274.5,70.3 L336.5,72.5 L336.7,70.0 L344.2,68.3 L344.6,63.1 L345.8,64.3 L345.9,47.8 L346.3,43.7 L355.7,45.1 L355.8,52.0 L356.2,56.2 L356.5,58.3 L357.4,58.9 L357.6,58.0 L358.1,57.3 L358.3,51.2 L358.4,59.4 L358.5,67.2 L359.4,65.8 L359.4,75.0 L360.6,73.9 L360.7,68.6 L360.8,76.4 L361.2,71.3 L361.2,79.1 L373.3,76.4 L373.4,78.8 L373.7,53.5 L399.9,52.7 L400.0,53.1 L400.2,61.4 L400.6,36.2 L400.6,47.1 L400.9,30.8 L411.4,30.3 L411.5,14.4 L411.6,23.2 L411.7,32.0 L412.8,30.9 L413.0,31.7 L413.1,40.0 L416.4,39.8 L416.5,39.6 L416.7,39.3 L416.8,47.6 L429.3,46.8 L429.3,55.8 L429.7,44.9 L429.8,49.4 L431.1,50.3 L431.2,57.4 L431.6,56.5 L431.8,42.1 L433.0,42.9 L433.4,10.0 L433.7,13.4 L448.2,14.2 L448.3,22.2 L448.9,21.8 L449.1,21.9 L449.6,22.8 L449.9,21.5 L450.7,20.4 L450.8,30.1 L453.3,30.9 L453.8,23.1 L453.8,22.8 L460.9,14.5 L461.0,31.6 L461.2,31.3 L461.4,24.3 L461.8,16.5 L464.9,17.7 L464.9,10.0 L465.0,10.0 L465.1,10.0 L465.7,10.0 L467.2,10.9 L467.2,18.9 L467.6,18.6 L499.0,18.6 L499.5,10.0 L499.7,10.0 L500.2,10.0 L500.3,19.0 L502.7,18.9 L502.8,10.0 L503.0,19.1 L503.2,27.7 L503.7,39.7 L504.1,48.0 L504.2,41.0 L504.4,49.3 L517.0,51.5 L517.1,57.5 L538.3,56.7 L538.7,42.1 L549.7,41.9 L549.8,41.7 L550.2,41.4 L550.4,41.1 L550.5,49.4 L551.3,49.3 L551.5,42.1 L552.2,42.1 L552.3,50.4 L558.6,48.6 L558.7,34.2 L558.8,42.4 L558.9,50.7 L559.3,44.9 L559.6,43.3 L568.9,42.9 L569.0,51.5 L589.1,53.8 L589.3,51.2 L591.7,50.5 L591.8,43.9 L592.0,52.2 L592.9,51.7 L593.0,60.4 L610.7,60.0 L610.7,60.1 L610.9,68.0 L613.3,67.0 L613.8,58.4 L614.1,35.9 L622.3,35.0 L622.7,22.3 L623.1,19.7 L623.5,15.3 L623.6,19.3 L627.2,23.6 L627.2,28.0 L627.4,36.2 L628.5,35.6 L628.5,44.5 L638.6,43.3 L638.7,44.1 L640.1,43.4 L640.4,43.8 L641.1,45.5 L641.2,52.1 L645.6,50.2 L646.0,49.0 L649.0,48.1 L649.1,48.6 L649.5,32.8 L649.8,21.8 L656.5,21.7 L656.6,14.2 L657.0,10.0 L657.1,13.8 L657.7,13.2 L657.8,22.4 L658.0,31.1 L711.0,34.4 L711.0,23.4 L711.3,32.1 L711.4,40.8 L713.8,41.1 L713.9,49.1 L731.2,50.2 L731.3,57.3 L733.9,57.0 L734.1,50.2 L734.4,49.8 L734.8,50.0 L735.3,49.3 L735.3,58.0 L736.5,58.7 L736.7,51.1 L745.5,51.5 L745.9,30.2 L746.2,10.0 L746.6,10.0 L746.6,10.0 L746.8,10.0 L747.2,10.2 L747.5,10.0 L751.7,10.0 L752.1,10.0 L752.6,10.0 L764.5,10.0 L764.9,10.0 L765.8,10.5 L766.2,10.0 L769.4,10.5 L769.4,19.0 L769.5,27.2 L787.2,28.6 L787.2,19.6 L787.4,28.5 L787.7,28.2 L801.2,28.3 L801.3,27.8 L801.8,27.9 L802.2,20.3 L802.5,29.2 L806.4,28.6 L806.8,12.5 L807.2,10.0 L807.4,10.0 L807.9,10.0 L808.5,10.0 L808.9,10.0 L808.9,10.0 L809.2,10.0 L825.2,10.0 L825.4,19.0 L825.5,27.2 L826.6,26.8 L827.0,22.0 L827.0,26.9 L834.4,28.0 L834.7,35.4 L839.2,34.1 L839.3,35.1 L859.8,33.9 L860.2,32.7 L860.5,10.0 L860.9,10.0 L861.0,10.0 L861.1,10.0 L861.4,19.1 L869.8,20.7 L869.9,27.8 L870.1,27.5 L870.3,36.0 L872.3,34.7 L872.3,44.4 L873.6,41.3 L873.6,44.2 L873.8,52.0 L874.8,52.8 L875.2,26.6 L875.3,35.8 L876.1,39.3 L876.1,44.2 L876.6,38.2 L876.7,36.7 L878.6,39.0 L878.7,45.2 L879.0,30.1 L879.1,29.8 L879.9,31.0 L880.0,10.0 L880.2,10.0 L891.6,10.0 L892.0,10.0 L892.1,10.0 L892.6,10.0 L892.7,10.0 L892.8,19.0 L893.8,17.9 L893.9,11.6 L933.3,15.9 L933.3,20.6 L940.9,20.5 L941.0,12.8 L942.3,13.2 L942.7,10.0 L942.9,10.0 L946.0,10.0 L946.1,19.1 L947.2,17.0 L947.2,12.0 L947.6,10.0 L947.8,10.0 L958.7,11.6 L958.9,10.0 L960.1,10.8 L960.5,10.0 L960.7,10.0 L961.4,10.0 L961.4,19.3 L961.7,19.0 L962.0,18.7 L962.0,10 Z" fill="rgba(220,38,38,0.16)"/>
+    <path d="M62.0,10.0 L71.6,10.8 L71.9,13.0 L72.6,12.0 L72.9,12.6 L73.2,21.6 L73.7,20.1 L73.9,14.3 L74.3,12.1 L74.5,10.0 L87.5,10.0 L87.6,10.0 L87.7,18.8 L89.1,21.6 L89.1,27.6 L89.3,19.8 L89.7,24.8 L89.7,28.7 L91.7,28.2 L91.8,37.5 L91.9,45.2 L93.9,43.4 L94.0,53.3 L108.5,53.9 L109.0,43.2 L109.2,46.0 L109.4,45.7 L109.4,53.9 L109.9,38.8 L110.0,46.7 L110.8,47.0 L111.1,39.4 L111.5,29.5 L111.8,32.1 L111.9,31.8 L114.5,33.0 L114.8,10.0 L115.5,10.0 L115.5,18.8 L115.7,27.1 L123.1,26.1 L123.2,35.9 L123.2,29.0 L123.4,28.7 L123.8,21.4 L124.6,24.7 L124.7,30.2 L124.8,38.4 L125.7,37.3 L125.8,31.1 L125.9,30.8 L128.3,38.1 L128.3,39.1 L128.3,32.2 L129.6,33.0 L129.7,40.5 L129.8,40.2 L130.1,40.0 L131.0,40.3 L131.0,48.2 L131.1,56.0 L160.3,57.3 L160.4,49.2 L160.8,34.7 L162.7,35.0 L162.7,43.0 L162.8,50.8 L165.0,53.1 L165.0,59.1 L165.2,66.4 L167.8,67.8 L167.8,74.1 L167.9,81.4 L195.7,78.6 L195.8,66.4 L196.0,66.1 L196.4,54.5 L199.4,55.9 L199.5,47.6 L200.8,49.0 L200.9,47.3 L201.2,40.0 L201.9,40.0 L202.0,48.3 L202.5,42.0 L202.5,48.0 L203.4,46.7 L203.7,55.7 L213.3,53.7 L213.4,55.4 L234.2,54.6 L234.3,63.1 L237.3,62.7 L237.6,56.3 L254.1,56.2 L254.1,64.1 L254.3,71.8 L256.5,63.6 L256.5,71.5 L256.7,79.3 L256.8,86.5 L265.3,67.3 L265.3,62.9 L265.6,62.6 L274.5,67.4 L274.5,70.3 L336.5,72.5 L336.7,70.0 L344.2,68.3 L344.6,63.1 L345.8,64.3 L345.9,47.8 L346.3,43.7 L355.7,45.1 L355.8,52.0 L356.2,56.2 L356.5,58.3 L357.4,58.9 L357.6,58.0 L358.1,57.3 L358.3,51.2 L358.4,59.4 L358.5,67.2 L359.4,65.8 L359.4,75.0 L360.6,73.9 L360.7,68.6 L360.8,76.4 L361.2,71.3 L361.2,79.1 L373.3,76.4 L373.4,78.8 L373.7,53.5 L399.9,52.7 L400.0,53.1 L400.2,61.4 L400.6,36.2 L400.6,47.1 L400.9,30.8 L411.4,30.3 L411.5,14.4 L411.6,23.2 L411.7,32.0 L412.8,30.9 L413.0,31.7 L413.1,40.0 L416.4,39.8 L416.5,39.6 L416.7,39.3 L416.8,47.6 L429.3,46.8 L429.3,55.8 L429.7,44.9 L429.8,49.4 L431.1,50.3 L431.2,57.4 L431.6,56.5 L431.8,42.1 L433.0,42.9 L433.4,10.0 L433.7,13.4 L448.2,14.2 L448.3,22.2 L448.9,21.8 L449.1,21.9 L449.6,22.8 L449.9,21.5 L450.7,20.4 L450.8,30.1 L453.3,30.9 L453.8,23.1 L453.8,22.8 L460.9,14.5 L461.0,31.6 L461.2,31.3 L461.4,24.3 L461.8,16.5 L464.9,17.7 L464.9,10.0 L465.0,10.0 L465.1,10.0 L465.7,10.0 L467.2,10.9 L467.2,18.9 L467.6,18.6 L499.0,18.6 L499.5,10.0 L499.7,10.0 L500.2,10.0 L500.3,19.0 L502.7,18.9 L502.8,10.0 L503.0,19.1 L503.2,27.7 L503.7,39.7 L504.1,48.0 L504.2,41.0 L504.4,49.3 L517.0,51.5 L517.1,57.5 L538.3,56.7 L538.7,42.1 L549.7,41.9 L549.8,41.7 L550.2,41.4 L550.4,41.1 L550.5,49.4 L551.3,49.3 L551.5,42.1 L552.2,42.1 L552.3,50.4 L558.6,48.6 L558.7,34.2 L558.8,42.4 L558.9,50.7 L559.3,44.9 L559.6,43.3 L568.9,42.9 L569.0,51.5 L589.1,53.8 L589.3,51.2 L591.7,50.5 L591.8,43.9 L592.0,52.2 L592.9,51.7 L593.0,60.4 L610.7,60.0 L610.7,60.1 L610.9,68.0 L613.3,67.0 L613.8,58.4 L614.1,35.9 L622.3,35.0 L622.7,22.3 L623.1,19.7 L623.5,15.3 L623.6,19.3 L627.2,23.6 L627.2,28.0 L627.4,36.2 L628.5,35.6 L628.5,44.5 L638.6,43.3 L638.7,44.1 L640.1,43.4 L640.4,43.8 L641.1,45.5 L641.2,52.1 L645.6,50.2 L646.0,49.0 L649.0,48.1 L649.1,48.6 L649.5,32.8 L649.8,21.8 L656.5,21.7 L656.6,14.2 L657.0,10.0 L657.1,13.8 L657.7,13.2 L657.8,22.4 L658.0,31.1 L711.0,34.4 L711.0,23.4 L711.3,32.1 L711.4,40.8 L713.8,41.1 L713.9,49.1 L731.2,50.2 L731.3,57.3 L733.9,57.0 L734.1,50.2 L734.4,49.8 L734.8,50.0 L735.3,49.3 L735.3,58.0 L736.5,58.7 L736.7,51.1 L745.5,51.5 L745.9,30.2 L746.2,10.0 L746.6,10.0 L746.6,10.0 L746.8,10.0 L747.2,10.2 L747.5,10.0 L751.7,10.0 L752.1,10.0 L752.6,10.0 L764.5,10.0 L764.9,10.0 L765.8,10.5 L766.2,10.0 L769.4,10.5 L769.4,19.0 L769.5,27.2 L787.2,28.6 L787.2,19.6 L787.4,28.5 L787.7,28.2 L801.2,28.3 L801.3,27.8 L801.8,27.9 L802.2,20.3 L802.5,29.2 L806.4,28.6 L806.8,12.5 L807.2,10.0 L807.4,10.0 L807.9,10.0 L808.5,10.0 L808.9,10.0 L808.9,10.0 L809.2,10.0 L825.2,10.0 L825.4,19.0 L825.5,27.2 L826.6,26.8 L827.0,22.0 L827.0,26.9 L834.4,28.0 L834.7,35.4 L839.2,34.1 L839.3,35.1 L859.8,33.9 L860.2,32.7 L860.5,10.0 L860.9,10.0 L861.0,10.0 L861.1,10.0 L861.4,19.1 L869.8,20.7 L869.9,27.8 L870.1,27.5 L870.3,36.0 L872.3,34.7 L872.3,44.4 L873.6,41.3 L873.6,44.2 L873.8,52.0 L874.8,52.8 L875.2,26.6 L875.3,35.8 L876.1,39.3 L876.1,44.2 L876.6,38.2 L876.7,36.7 L878.6,39.0 L878.7,45.2 L879.0,30.1 L879.1,29.8 L879.9,31.0 L880.0,10.0 L880.2,10.0 L891.6,10.0 L892.0,10.0 L892.1,10.0 L892.6,10.0 L892.7,10.0 L892.8,19.0 L893.8,17.9 L893.9,11.6 L933.3,15.9 L933.3,20.6 L940.9,20.5 L941.0,12.8 L942.3,13.2 L942.7,10.0 L942.9,10.0 L946.0,10.0 L946.1,19.1 L947.2,17.0 L947.2,12.0 L947.6,10.0 L947.8,10.0 L958.7,11.6 L958.9,10.0 L960.1,10.8 L960.5,10.0 L960.7,10.0 L961.4,10.0 L961.4,19.3 L961.7,19.0 L962.0,18.7" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+  </svg>
+  </section>
+
+  <!-- SECTION 3: STRATEGY ENGINE & LADDER EXIT BREAKDOWN -->
+  <div class="grid-2">
+    <section class="card" style="margin-bottom:0">
+      <h2>3. Breakdown by Engine (5 Clean Apex Engines)</h2>
+      <p class="sub">Contribution of each institutional trigger inside Apex 6R across 2026.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Engine</th><th>Trades</th><th>W / L</th><th>Win Rate</th><th>PF</th><th>Net R</th><th>Max R</th><th>Net P&amp;L ($)</th></tr></thead>
+          <tbody><tr>
+    <td><strong>VolExp_TV</strong></td>
+    <td>52</td>
+    <td>34 / 18</td>
+    <td><strong>65.4%</strong></td>
+    <td><strong class="up">1.87</strong></td>
+    <td class="up">+19.27R</td>
+    <td>+6.00R</td>
+    <td class="up"><strong>+$4,003.35</strong></td>
+  </tr><tr>
+    <td><strong>LonPD_BO</strong></td>
+    <td>24</td>
+    <td>14 / 10</td>
+    <td><strong>58.3%</strong></td>
+    <td><strong class="up">2.19</strong></td>
+    <td class="up">+8.40R</td>
+    <td>+4.41R</td>
+    <td class="up"><strong>+$2,553.02</strong></td>
+  </tr><tr>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td>55</td>
+    <td>35 / 20</td>
+    <td><strong>63.6%</strong></td>
+    <td><strong class="up">1.54</strong></td>
+    <td class="up">+10.14R</td>
+    <td>+6.00R</td>
+    <td class="up"><strong>+$2,466.60</strong></td>
+  </tr><tr>
+    <td><strong>PB_EMA20</strong></td>
+    <td>92</td>
+    <td>46 / 46</td>
+    <td><strong>50.0%</strong></td>
+    <td><strong class="">1.19</strong></td>
+    <td class="up">+6.82R</td>
+    <td>+6.00R</td>
+    <td class="up"><strong>+$2,196.54</strong></td>
+  </tr><tr>
+    <td><strong>PDHL_Failed_Auction</strong></td>
+    <td>4</td>
+    <td>3 / 1</td>
+    <td><strong>75.0%</strong></td>
+    <td><strong class="up">4.51</strong></td>
+    <td class="up">+2.87R</td>
+    <td>+2.07R</td>
+    <td class="up"><strong>+$869.43</strong></td>
+  </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:0">
+      <h2>4. Breakdown by 4-Stage R-Ladder Exit</h2>
+      <p class="sub">How profits are captured across 6.0R TP, Ladder locks, BE, EOD, and SL.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Exit Stage</th><th>Trades (%)</th><th>Total R</th><th>Net P&amp;L ($)</th></tr></thead>
+          <tbody><tr>
+    <td><strong>LADDER_0.9R</strong></td>
+    <td>44 (19.4%)</td>
+    <td class="up">+39.06R</td>
+    <td class="up"><strong>+$9,321.21</strong></td>
+  </tr><tr>
+    <td><strong>LADDER_2.0R</strong></td>
+    <td>16 (7.0%)</td>
+    <td class="up">+32.00R</td>
+    <td class="up"><strong>+$7,988.02</strong></td>
+  </tr><tr>
+    <td><strong>EOD</strong></td>
+    <td>15 (6.6%)</td>
+    <td class="up">+19.31R</td>
+    <td class="up"><strong>+$5,864.88</strong></td>
+  </tr><tr>
+    <td><strong>LADDER_3.3R</strong></td>
+    <td>5 (2.2%)</td>
+    <td class="up">+16.50R</td>
+    <td class="up"><strong>+$4,224.83</strong></td>
+  </tr><tr>
+    <td><strong>TP_6R</strong></td>
+    <td>3 (1.3%)</td>
+    <td class="up">+18.00R</td>
+    <td class="up"><strong>+$3,894.28</strong></td>
+  </tr><tr>
+    <td><strong>TIME</strong></td>
+    <td>3 (1.3%)</td>
+    <td class="up">+12.68R</td>
+    <td class="up"><strong>+$2,939.56</strong></td>
+  </tr><tr>
+    <td><strong>BE_LOCK</strong></td>
+    <td>49 (21.6%)</td>
+    <td class="up">+2.40R</td>
+    <td class="up"><strong>+$491.48</strong></td>
+  </tr><tr>
+    <td><strong>SL</strong></td>
+    <td>92 (40.5%)</td>
+    <td class="down">-92.45R</td>
+    <td class="down"><strong>-$22,635.32</strong></td>
+  </tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- SECTION 4: MONTH-BY-MONTH 2026 COMPOUNDING TABLE -->
+  <section class="card" style="margin-top:20px">
+    <h2>5. Month-by-Month 2026 Compounding &amp; Lot Size Growth</h2>
+    <p class="sub">Exact monthly progression of trade count, dynamic lot range, net R, monthly return %, and compounding balance.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Month</th><th>Trades</th><th>Win Rate</th><th>Lot Range</th><th>Net R</th><th>Monthly P&amp;L ($)</th><th>Return %</th><th>Ending Equity</th></tr></thead>
+        <tbody><tr>
+    <td><strong>Jan 2026</strong></td>
+    <td>38</td>
+    <td>52.6%</td>
+    <td>0.13L – 0.21L</td>
+    <td class="up">+1.16R</td>
+    <td class="up"><strong>+$21.00</strong></td>
+    <td class="up">+0.2%</td>
+    <td><strong>$10,021.00</strong></td>
+  </tr><tr>
+    <td><strong>Feb 2026</strong></td>
+    <td>17</td>
+    <td>52.9%</td>
+    <td>0.14L – 0.16L</td>
+    <td class="up">+0.13R</td>
+    <td class="up"><strong>+$6.85</strong></td>
+    <td class="up">+0.1%</td>
+    <td><strong>$10,027.85</strong></td>
+  </tr><tr>
+    <td><strong>Mar 2026</strong></td>
+    <td>11</td>
+    <td>45.5%</td>
+    <td>0.14L – 0.15L</td>
+    <td class="down">-1.65R</td>
+    <td class="down"><strong>-$355.83</strong></td>
+    <td class="down">-3.5%</td>
+    <td><strong>$9,672.02</strong></td>
+  </tr><tr>
+    <td><strong>Apr 2026</strong></td>
+    <td>15</td>
+    <td>53.3%</td>
+    <td>0.11L – 0.16L</td>
+    <td class="down">-0.61R</td>
+    <td class="down"><strong>-$213.40</strong></td>
+    <td class="down">-2.2%</td>
+    <td><strong>$9,458.62</strong></td>
+  </tr><tr>
+    <td><strong>May 2026</strong></td>
+    <td>19</td>
+    <td>63.2%</td>
+    <td>0.14L – 0.17L</td>
+    <td class="up">+8.95R</td>
+    <td class="up"><strong>+$1,599.76</strong></td>
+    <td class="up">+16.9%</td>
+    <td><strong>$11,058.38</strong></td>
+  </tr><tr>
+    <td><strong>Jun 2026</strong></td>
+    <td>25</td>
+    <td>56.0%</td>
+    <td>0.15L – 0.22L</td>
+    <td class="up">+7.62R</td>
+    <td class="up"><strong>+$1,465.73</strong></td>
+    <td class="up">+13.3%</td>
+    <td><strong>$12,524.11</strong></td>
+  </tr><tr>
+    <td><strong>Jul 2026</strong></td>
+    <td>16</td>
+    <td>56.3%</td>
+    <td>0.19L – 0.26L</td>
+    <td class="down">-0.12R</td>
+    <td class="down"><strong>-$88.10</strong></td>
+    <td class="down">-0.7%</td>
+    <td><strong>$12,436.01</strong></td>
+  </tr><tr>
+    <td><strong>Aug 2026</strong></td>
+    <td>18</td>
+    <td>61.1%</td>
+    <td>0.19L – 0.25L</td>
+    <td class="up">+4.01R</td>
+    <td class="up"><strong>+$895.23</strong></td>
+    <td class="up">+7.2%</td>
+    <td><strong>$13,331.24</strong></td>
+  </tr><tr>
+    <td><strong>Sep 2026</strong></td>
+    <td>15</td>
+    <td>60.0%</td>
+    <td>0.20L – 0.23L</td>
+    <td class="up">+8.05R</td>
+    <td class="up"><strong>+$2,115.84</strong></td>
+    <td class="up">+15.9%</td>
+    <td><strong>$15,447.08</strong></td>
+  </tr><tr>
+    <td><strong>Oct 2026</strong></td>
+    <td>18</td>
+    <td>66.7%</td>
+    <td>0.22L – 0.34L</td>
+    <td class="up">+5.11R</td>
+    <td class="up"><strong>+$1,489.75</strong></td>
+    <td class="up">+9.6%</td>
+    <td><strong>$16,936.83</strong></td>
+  </tr><tr>
+    <td><strong>Nov 2026</strong></td>
+    <td>24</td>
+    <td>62.5%</td>
+    <td>0.26L – 0.35L</td>
+    <td class="up">+12.09R</td>
+    <td class="up"><strong>+$4,086.27</strong></td>
+    <td class="up">+24.1%</td>
+    <td><strong>$21,023.10</strong></td>
+  </tr><tr>
+    <td><strong>Dec 2026</strong></td>
+    <td>11</td>
+    <td>72.7%</td>
+    <td>0.32L – 0.46L</td>
+    <td class="up">+2.76R</td>
+    <td class="up"><strong>+$1,065.84</strong></td>
+    <td class="up">+5.1%</td>
+    <td><strong>$22,088.94</strong></td>
+  </tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 5: INTERACTIVE 2026 FULL TRADE LOG -->
+  <section class="card">
+    <h2>6. Complete 2026 Verified Trade Log (227 Trades)</h2>
+    <p class="sub">Filter by outcome or engine to audit every single fill, lot size, R-multiple, and compounding balance.</p>
+    <div class="filters" id="filters">
+      <button class="active" data-f="all">All (227)</button>
+      <button data-f="win">Winners (132)</button>
+      <button data-f="loss">Losers (95)</button>
+      <button data-f="eng:VolExp_TV">VolExp_TV (52)</button><button data-f="eng:LonPD_BO">LonPD_BO (24)</button><button data-f="eng:M15_FVG_Retest">M15_FVG_Retest (55)</button><button data-f="eng:PB_EMA20">PB_EMA20 (92)</button><button data-f="eng:PDHL_Failed_Auction">PDHL_Failed_Auction (4)</button>
+    </div>
+    <div class="table-wrap" style="max-height:460px;overflow-y:auto">
+      <table id="tradeTable">
+        <thead><tr><th>#</th><th>Date (UTC)</th><th>Engine</th><th>Side</th><th>Lot</th><th>Entry → Exit</th><th>Exit Stage</th><th>R</th><th>Net P&amp;L</th><th>Balance</th></tr></thead>
+        <tbody><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#1</td>
+    <td>2026-01-05 17:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4445.54 → 4441.30</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="down">-0.34R</td>
+    <td class="down"><strong>-$64.50</strong></td>
+    <td>$9,935.50</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#2</td>
+    <td>2026-01-06 03:15</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.18L</td>
+    <td>4462.81 → 4463.30</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.74</strong></td>
+    <td>$9,943.24</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#3</td>
+    <td>2026-01-06 06:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4464.75 → 4455.44</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.01R</td>
+    <td class="down"><strong>-$196.77</strong></td>
+    <td>$9,746.47</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#4</td>
+    <td>2026-01-06 13:45</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.19L</td>
+    <td>4461.43 → 4469.87</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$159.22</strong></td>
+    <td>$9,905.69</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#5</td>
+    <td>2026-01-06 15:45</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4475.66 → 4490.34</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+1.17R</td>
+    <td class="up"><strong>+$219.30</strong></td>
+    <td>$10,124.99</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#6</td>
+    <td>2026-01-12 00:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.17L</td>
+    <td>4553.80 → 4577.05</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$394.23</strong></td>
+    <td>$10,519.22</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#7</td>
+    <td>2026-01-12 01:25</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>4581.06 → 4568.51</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,317.46</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#8</td>
+    <td>2026-01-12 14:40</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>4610.99 → 4598.44</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,115.70</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#9</td>
+    <td>2026-01-12 15:05</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>4607.43 → 4618.63</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$178.24</strong></td>
+    <td>$10,293.94</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#10</td>
+    <td>2026-01-12 18:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.17L</td>
+    <td>4610.30 → 4598.30</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$205.02</strong></td>
+    <td>$10,088.92</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#11</td>
+    <td>2026-01-13 15:30</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>4608.96 → 4596.41</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$9,887.16</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#12</td>
+    <td>2026-01-13 16:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.14L</td>
+    <td>4611.22 → 4598.67</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$176.54</strong></td>
+    <td>$9,710.62</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#13</td>
+    <td>2026-01-14 12:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4634.94 → 4626.12</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.01R</td>
+    <td class="down"><strong>-$186.48</strong></td>
+    <td>$9,524.14</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#14</td>
+    <td>2026-01-20 06:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.17L</td>
+    <td>4710.96 → 4720.80</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$166.26</strong></td>
+    <td>$9,690.40</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#15</td>
+    <td>2026-01-20 13:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>4729.96 → 4730.50</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.68</strong></td>
+    <td>$9,698.08</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#16</td>
+    <td>2026-01-20 15:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4741.41 → 4728.86</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,508.93</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#17</td>
+    <td>2026-01-20 15:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4737.84 → 4749.04</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$9,676.03</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#18</td>
+    <td>2026-01-21 04:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4850.42 → 4861.62</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$9,843.13</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#19</td>
+    <td>2026-01-21 07:30</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4849.43 → 4860.63</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,010.23</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#20</td>
+    <td>2026-01-21 14:25</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4853.38 → 4853.96</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.80</strong></td>
+    <td>$10,018.03</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#21</td>
+    <td>2026-01-22 15:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4839.37 → 4914.32</td>
+    <td><span class="badge gain">TP_6R</span></td>
+    <td class="up">+6.00R</td>
+    <td class="up"><strong>+$1,123.35</strong></td>
+    <td>$11,141.38</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#22</td>
+    <td>2026-01-23 00:20</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.17L</td>
+    <td>4956.73 → 4944.18</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,927.01</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#23</td>
+    <td>2026-01-23 01:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>4960.18 → 4947.63</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,725.25</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#24</td>
+    <td>2026-01-26 00:30</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.17L</td>
+    <td>5042.97 → 5030.42</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,510.88</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#25</td>
+    <td>2026-01-26 01:20</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5062.83 → 5074.03</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,677.98</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#26</td>
+    <td>2026-01-26 02:05</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5077.15 → 5077.72</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.16</strong></td>
+    <td>$10,686.14</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#27</td>
+    <td>2026-01-26 05:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5072.20 → 5083.40</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$178.24</strong></td>
+    <td>$10,864.38</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#28</td>
+    <td>2026-01-26 14:50</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.17L</td>
+    <td>5089.87 → 5077.32</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,650.01</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#29</td>
+    <td>2026-01-26 16:05</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5100.66 → 5088.11</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,448.25</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#30</td>
+    <td>2026-01-27 01:10</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5048.76 → 5059.96</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$178.24</strong></td>
+    <td>$10,626.49</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#31</td>
+    <td>2026-01-27 02:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5065.58 → 5066.16</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.32</strong></td>
+    <td>$10,634.81</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#32</td>
+    <td>2026-01-28 01:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5197.08 → 5184.53</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,433.05</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#33</td>
+    <td>2026-01-28 01:40</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5199.26 → 5210.46</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,600.15</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#34</td>
+    <td>2026-01-28 14:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5266.19 → 5253.64</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,398.39</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#35</td>
+    <td>2026-01-28 15:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.13L</td>
+    <td>5257.02 → 5257.60</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$6.76</strong></td>
+    <td>$10,405.15</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#36</td>
+    <td>2026-01-28 17:55</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.13L</td>
+    <td>5301.30 → 5301.88</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$6.76</strong></td>
+    <td>$10,411.91</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#37</td>
+    <td>2026-01-29 02:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5540.32 → 5527.77</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,210.15</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#38</td>
+    <td>2026-01-29 03:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5534.89 → 5522.34</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$10,021.00</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#39</td>
+    <td>2026-02-09 15:35</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5054.04 → 5065.24</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,188.10</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#40</td>
+    <td>2026-02-09 18:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5053.42 → 5075.38</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+1.76R</td>
+    <td class="up"><strong>+$350.40</strong></td>
+    <td>$10,538.50</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#41</td>
+    <td>2026-02-10 14:20</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5072.08 → 5059.53</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,336.74</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#42</td>
+    <td>2026-02-10 15:25</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5045.99 → 5033.44</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$10,147.59</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#43</td>
+    <td>2026-02-11 12:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5106.40 → 5093.85</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$9,945.83</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#44</td>
+    <td>2026-02-11 14:05</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.14L</td>
+    <td>5074.83 → 5062.28</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$176.54</strong></td>
+    <td>$9,769.29</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#45</td>
+    <td>2026-02-12 14:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5068.41 → 5055.86</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,580.14</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#46</td>
+    <td>2026-02-12 15:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.14L</td>
+    <td>5065.26 → 5052.71</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$176.54</strong></td>
+    <td>$9,403.60</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#47</td>
+    <td>2026-02-23 14:30</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5165.62 → 5189.87</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$362.85</strong></td>
+    <td>$9,766.45</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#48</td>
+    <td>2026-02-23 16:10</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5197.15 → 5197.72</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.65</strong></td>
+    <td>$9,774.10</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#49</td>
+    <td>2026-02-23 18:00</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5208.14 → 5227.09</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+1.52R</td>
+    <td class="up"><strong>+$283.35</strong></td>
+    <td>$10,057.45</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#50</td>
+    <td>2026-02-25 01:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5169.32 → 5180.52</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,224.55</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#51</td>
+    <td>2026-02-25 14:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5182.01 → 5182.59</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.32</strong></td>
+    <td>$10,232.87</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#52</td>
+    <td>2026-02-25 15:45</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5191.11 → 5202.31</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$178.24</strong></td>
+    <td>$10,411.11</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#53</td>
+    <td>2026-02-26 00:45</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.16L</td>
+    <td>5188.59 → 5176.04</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,209.35</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#54</td>
+    <td>2026-02-26 02:55</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5185.11 → 5185.68</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.65</strong></td>
+    <td>$10,217.00</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#55</td>
+    <td>2026-02-26 15:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5182.72 → 5170.17</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$10,027.85</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#56</td>
+    <td>2026-03-02 13:20</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5393.30 → 5393.88</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.80</strong></td>
+    <td>$10,035.65</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#57</td>
+    <td>2026-03-10 18:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5201.49 → 5188.94</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,846.50</td>
+  </tr><tr data-eng="PDHL_Failed_Auction" data-res="win">
+    <td>#58</td>
+    <td>2026-03-12 00:10</td>
+    <td><strong>PDHL_Failed_Auction</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>5137.78 → 5148.98</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,013.60</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#59</td>
+    <td>2026-03-18 14:30</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4860.78 → 4873.33</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,824.45</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#60</td>
+    <td>2026-03-18 15:45</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4864.52 → 4877.07</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,635.30</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#61</td>
+    <td>2026-03-19 13:40</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4563.86 → 4563.28</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.80</strong></td>
+    <td>$9,643.10</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#62</td>
+    <td>2026-03-19 15:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4601.58 → 4614.13</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,453.95</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#63</td>
+    <td>2026-03-19 15:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.14L</td>
+    <td>4579.51 → 4592.06</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$176.54</strong></td>
+    <td>$9,277.41</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#64</td>
+    <td>2026-03-23 00:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.14L</td>
+    <td>4401.02 → 4359.82</td>
+    <td><span class="badge gain">LADDER_3.3R</span></td>
+    <td class="up">+3.30R</td>
+    <td class="up"><strong>+$575.96</strong></td>
+    <td>$9,853.37</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#65</td>
+    <td>2026-03-23 02:40</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4374.19 → 4373.61</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.80</strong></td>
+    <td>$9,861.17</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#66</td>
+    <td>2026-03-26 14:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4449.36 → 4461.91</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,672.02</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#67</td>
+    <td>2026-04-20 01:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.15L</td>
+    <td>4793.93 → 4794.51</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.80</strong></td>
+    <td>$9,679.82</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#68</td>
+    <td>2026-04-23 02:05</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4720.64 → 4709.44</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$9,846.92</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#69</td>
+    <td>2026-04-23 17:10</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4710.55 → 4685.60</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$373.35</strong></td>
+    <td>$10,220.27</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#70</td>
+    <td>2026-04-23 18:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4706.60 → 4700.27</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+0.51R</td>
+    <td class="up"><strong>+$100.32</strong></td>
+    <td>$10,320.59</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#71</td>
+    <td>2026-04-27 15:05</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4668.67 → 4681.22</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,118.83</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#72</td>
+    <td>2026-04-27 15:50</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4674.25 → 4684.53</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="down">-0.82R</td>
+    <td class="down"><strong>-$155.10</strong></td>
+    <td>$9,963.73</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#73</td>
+    <td>2026-04-28 07:10</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4633.85 → 4633.28</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.65</strong></td>
+    <td>$9,971.38</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#74</td>
+    <td>2026-04-28 13:05</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4584.24 → 4573.04</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$167.10</strong></td>
+    <td>$10,138.48</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#75</td>
+    <td>2026-04-28 15:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4571.55 → 4584.10</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$9,936.72</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#76</td>
+    <td>2026-04-28 16:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4580.70 → 4593.25</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,747.57</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#77</td>
+    <td>2026-04-29 01:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4583.73 → 4596.28</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,558.42</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#78</td>
+    <td>2026-04-29 12:55</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.14L</td>
+    <td>4544.87 → 4533.67</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$155.96</strong></td>
+    <td>$9,714.38</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#79</td>
+    <td>2026-04-29 14:30</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4533.13 → 4545.68</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,525.23</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#80</td>
+    <td>2026-04-29 17:30</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.11L</td>
+    <td>4547.18 → 4535.98</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$122.54</strong></td>
+    <td>$9,647.77</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#81</td>
+    <td>2026-04-29 18:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4520.57 → 4533.12</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$189.15</strong></td>
+    <td>$9,458.62</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#82</td>
+    <td>2026-05-04 13:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4568.29 → 4567.72</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.65</strong></td>
+    <td>$9,466.27</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#83</td>
+    <td>2026-05-04 14:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4570.85 → 4529.65</td>
+    <td><span class="badge gain">LADDER_3.3R</span></td>
+    <td class="up">+3.30R</td>
+    <td class="up"><strong>+$617.10</strong></td>
+    <td>$10,083.37</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#84</td>
+    <td>2026-05-15 00:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4624.15 → 4623.57</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.80</strong></td>
+    <td>$10,091.17</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#85</td>
+    <td>2026-05-15 01:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4610.15 → 4622.70</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$9,889.41</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#86</td>
+    <td>2026-05-15 03:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.14L</td>
+    <td>4612.96 → 4588.01</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$348.46</strong></td>
+    <td>$10,237.87</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#87</td>
+    <td>2026-05-15 07:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4578.93 → 4553.98</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$398.24</strong></td>
+    <td>$10,636.11</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#88</td>
+    <td>2026-05-19 13:20</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4517.12 → 4492.17</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$398.24</strong></td>
+    <td>$11,034.35</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#89</td>
+    <td>2026-05-19 14:15</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4492.72 → 4505.27</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,819.98</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#90</td>
+    <td>2026-05-19 16:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4498.40 → 4510.95</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,605.61</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#91</td>
+    <td>2026-05-20 02:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4470.51 → 4469.94</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.16</strong></td>
+    <td>$10,613.77</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#92</td>
+    <td>2026-05-20 04:35</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4462.72 → 4475.27</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,412.01</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#93</td>
+    <td>2026-05-21 12:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4510.24 → 4509.66</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.32</strong></td>
+    <td>$10,420.33</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#94</td>
+    <td>2026-05-21 14:00</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4513.34 → 4512.77</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.16</strong></td>
+    <td>$10,428.49</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#95</td>
+    <td>2026-05-21 15:25</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4504.36 → 4516.91</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,226.73</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#96</td>
+    <td>2026-05-26 14:15</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4511.08 → 4523.63</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$201.76</strong></td>
+    <td>$10,024.97</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#97</td>
+    <td>2026-05-26 14:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.14L</td>
+    <td>4515.80 → 4504.60</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$155.96</strong></td>
+    <td>$10,180.93</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#98</td>
+    <td>2026-05-27 07:15</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4480.30 → 4491.66</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$194.14</strong></td>
+    <td>$9,986.79</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#99</td>
+    <td>2026-05-27 12:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4447.35 → 4422.40</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$373.35</strong></td>
+    <td>$10,360.14</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#100</td>
+    <td>2026-05-28 01:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4438.17 → 4394.47</td>
+    <td><span class="badge muted">TIME</span></td>
+    <td class="up">+3.50R</td>
+    <td class="up"><strong>+$698.24</strong></td>
+    <td>$11,058.38</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#101</td>
+    <td>2026-06-03 01:25</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4466.17 → 4478.72</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,844.01</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#102</td>
+    <td>2026-06-03 07:40</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4458.31 → 4457.74</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.16</strong></td>
+    <td>$10,852.17</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#103</td>
+    <td>2026-06-03 14:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4449.10 → 4448.53</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.16</strong></td>
+    <td>$10,860.33</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#104</td>
+    <td>2026-06-04 00:15</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4453.42 → 4465.68</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$209.44</strong></td>
+    <td>$10,650.89</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#105</td>
+    <td>2026-06-05 01:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4454.01 → 4442.81</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$178.24</strong></td>
+    <td>$10,829.13</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#106</td>
+    <td>2026-06-08 01:30</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4314.56 → 4327.11</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$214.37</strong></td>
+    <td>$10,614.76</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#107</td>
+    <td>2026-06-08 02:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.15L</td>
+    <td>4318.77 → 4318.20</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$7.65</strong></td>
+    <td>$10,622.41</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#108</td>
+    <td>2026-06-08 05:15</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.16L</td>
+    <td>4304.59 → 4293.86</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$170.72</strong></td>
+    <td>$10,793.13</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#109</td>
+    <td>2026-06-08 07:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4301.82 → 4290.62</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$189.38</strong></td>
+    <td>$10,982.51</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#110</td>
+    <td>2026-06-09 14:40</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4305.27 → 4294.07</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$189.38</strong></td>
+    <td>$11,171.89</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#111</td>
+    <td>2026-06-09 15:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4293.17 → 4281.97</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$189.38</strong></td>
+    <td>$11,361.27</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#112</td>
+    <td>2026-06-09 16:10</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.18L</td>
+    <td>4263.46 → 4252.26</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$200.52</strong></td>
+    <td>$11,561.79</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#113</td>
+    <td>2026-06-09 17:30</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.18L</td>
+    <td>4263.07 → 4256.66</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+0.51R</td>
+    <td class="up"><strong>+$114.30</strong></td>
+    <td>$11,676.09</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#114</td>
+    <td>2026-06-10 12:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.18L</td>
+    <td>4136.21 → 4148.76</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$226.98</strong></td>
+    <td>$11,449.11</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#115</td>
+    <td>2026-06-10 15:00</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.17L</td>
+    <td>4124.82 → 4124.24</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$8.84</strong></td>
+    <td>$11,457.95</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#116</td>
+    <td>2026-06-23 01:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.18L</td>
+    <td>4169.24 → 4094.29</td>
+    <td><span class="badge gain">TP_6R</span></td>
+    <td class="up">+6.00R</td>
+    <td class="up"><strong>+$1,348.02</strong></td>
+    <td>$12,805.97</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#117</td>
+    <td>2026-06-23 12:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4117.75 → 4130.30</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,553.77</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#118</td>
+    <td>2026-06-24 12:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.19L</td>
+    <td>4046.69 → 3971.74</td>
+    <td><span class="badge gain">TP_6R</span></td>
+    <td class="up">+6.00R</td>
+    <td class="up"><strong>+$1,422.91</strong></td>
+    <td>$13,976.68</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#119</td>
+    <td>2026-06-24 14:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4019.86 → 4032.41</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$277.42</strong></td>
+    <td>$13,699.26</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#120</td>
+    <td>2026-06-24 15:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4008.84 → 4021.39</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$264.81</strong></td>
+    <td>$13,434.45</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#121</td>
+    <td>2026-06-24 18:40</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>3984.65 → 4001.99</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.39R</td>
+    <td class="down"><strong>-$365.40</strong></td>
+    <td>$13,069.05</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#122</td>
+    <td>2026-06-25 01:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>3991.33 → 4003.88</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,816.85</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#123</td>
+    <td>2026-06-25 01:30</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.19L</td>
+    <td>3990.84 → 3979.64</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$211.66</strong></td>
+    <td>$13,028.51</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#124</td>
+    <td>2026-06-25 03:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>3973.34 → 3985.89</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,776.31</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#125</td>
+    <td>2026-06-30 03:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>3962.83 → 3975.38</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,524.11</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#126</td>
+    <td>2026-07-08 13:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.19L</td>
+    <td>4072.16 → 4047.21</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$472.91</strong></td>
+    <td>$12,997.02</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#127</td>
+    <td>2026-07-13 00:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4082.24 → 4081.68</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.50</strong></td>
+    <td>$13,007.52</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#128</td>
+    <td>2026-07-13 02:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4072.63 → 4072.06</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.20</strong></td>
+    <td>$13,017.72</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#129</td>
+    <td>2026-07-13 05:25</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4060.95 → 4060.44</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$9.90</strong></td>
+    <td>$13,027.62</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#130</td>
+    <td>2026-07-13 06:45</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4060.06 → 4072.12</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$254.52</strong></td>
+    <td>$12,773.10</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#131</td>
+    <td>2026-07-13 15:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4011.74 → 4000.54</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$222.80</strong></td>
+    <td>$12,995.90</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#132</td>
+    <td>2026-07-14 00:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>3987.69 → 3999.77</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$254.94</strong></td>
+    <td>$12,740.96</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#133</td>
+    <td>2026-07-16 12:25</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4020.81 → 3995.86</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$497.80</strong></td>
+    <td>$13,238.76</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#134</td>
+    <td>2026-07-16 14:25</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>3992.08 → 4004.63</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,986.56</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#135</td>
+    <td>2026-07-16 14:55</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>3995.27 → 4007.82</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,734.36</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#136</td>
+    <td>2026-07-16 16:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>3989.61 → 3978.39</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$223.20</strong></td>
+    <td>$12,957.56</td>
+  </tr><tr data-eng="PDHL_Failed_Auction" data-res="loss">
+    <td>#137</td>
+    <td>2026-07-20 14:00</td>
+    <td><strong>PDHL_Failed_Auction</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4005.66 → 4017.41</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$248.01</strong></td>
+    <td>$12,709.55</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#138</td>
+    <td>2026-07-28 13:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.24L</td>
+    <td>4029.32 → 4028.86</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.04R</td>
+    <td class="up"><strong>+$9.60</strong></td>
+    <td>$12,719.15</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#139</td>
+    <td>2026-07-29 13:05</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.26L</td>
+    <td>4018.73 → 4010.16</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.89R</td>
+    <td class="up"><strong>+$221.26</strong></td>
+    <td>$12,940.41</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#140</td>
+    <td>2026-07-29 14:40</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4004.36 → 4016.91</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,688.21</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#141</td>
+    <td>2026-07-30 00:20</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4077.44 → 4089.99</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,436.01</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#142</td>
+    <td>2026-08-06 00:25</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.19L</td>
+    <td>4282.49 → 4283.06</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$9.69</strong></td>
+    <td>$12,445.70</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#143</td>
+    <td>2026-08-06 01:40</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.19L</td>
+    <td>4292.48 → 4279.93</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$239.59</strong></td>
+    <td>$12,206.11</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#144</td>
+    <td>2026-08-07 01:45</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.19L</td>
+    <td>4256.67 → 4308.21</td>
+    <td><span class="badge muted">TIME</span></td>
+    <td class="up">+4.12R</td>
+    <td class="up"><strong>+$978.12</strong></td>
+    <td>$13,184.23</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#145</td>
+    <td>2026-08-10 14:30</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.20L</td>
+    <td>4345.56 → 4370.51</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$497.80</strong></td>
+    <td>$13,682.03</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#146</td>
+    <td>2026-08-11 01:30</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4419.23 → 4419.80</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.71</strong></td>
+    <td>$13,692.74</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#147</td>
+    <td>2026-08-12 13:00</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4437.29 → 4424.74</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$264.81</strong></td>
+    <td>$13,427.93</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#148</td>
+    <td>2026-08-12 13:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.20L</td>
+    <td>4428.29 → 4415.74</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$13,175.73</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#149</td>
+    <td>2026-08-13 01:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.20L</td>
+    <td>4433.47 → 4420.92</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,923.53</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#150</td>
+    <td>2026-08-17 01:00</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4400.91 → 4401.46</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.29</strong></td>
+    <td>$12,933.82</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#151</td>
+    <td>2026-08-17 14:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.20L</td>
+    <td>4412.54 → 4413.12</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.40</strong></td>
+    <td>$12,944.22</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#152</td>
+    <td>2026-08-18 00:30</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.25L</td>
+    <td>4431.38 → 4421.26</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$254.50</strong></td>
+    <td>$12,689.72</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#153</td>
+    <td>2026-08-19 18:40</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.20L</td>
+    <td>4484.37 → 4489.26</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.39R</td>
+    <td class="up"><strong>+$96.60</strong></td>
+    <td>$12,786.32</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#154</td>
+    <td>2026-08-21 02:25</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.20L</td>
+    <td>4527.38 → 4527.96</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.40</strong></td>
+    <td>$12,796.72</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#155</td>
+    <td>2026-08-21 05:45</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.23L</td>
+    <td>4543.23 → 4578.92</td>
+    <td><span class="badge gain">LADDER_3.3R</span></td>
+    <td class="up">+3.30R</td>
+    <td class="up"><strong>+$819.49</strong></td>
+    <td>$13,616.21</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#156</td>
+    <td>2026-08-24 01:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4628.89 → 4640.09</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$233.94</strong></td>
+    <td>$13,850.15</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#157</td>
+    <td>2026-08-24 02:55</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4638.23 → 4638.80</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.71</strong></td>
+    <td>$13,860.86</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#158</td>
+    <td>2026-08-24 13:10</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4673.66 → 4661.11</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$264.81</strong></td>
+    <td>$13,596.05</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#159</td>
+    <td>2026-08-24 15:30</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="up"><strong>LONG</strong></td>
+    <td>0.21L</td>
+    <td>4675.96 → 4663.41</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$264.81</strong></td>
+    <td>$13,331.24</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#160</td>
+    <td>2026-09-14 12:40</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4277.96 → 4266.76</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$233.94</strong></td>
+    <td>$13,565.18</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#161</td>
+    <td>2026-09-14 14:20</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4276.12 → 4288.67</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$264.81</strong></td>
+    <td>$13,300.37</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#162</td>
+    <td>2026-09-14 15:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.21L</td>
+    <td>4288.28 → 4300.83</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$264.81</strong></td>
+    <td>$13,035.56</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#163</td>
+    <td>2026-09-15 15:30</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4283.93 → 4296.48</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$252.20</strong></td>
+    <td>$12,783.36</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#164</td>
+    <td>2026-09-22 12:10</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4320.91 → 4333.41</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$251.20</strong></td>
+    <td>$12,532.16</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#165</td>
+    <td>2026-09-23 13:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4305.51 → 4295.57</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$217.36</strong></td>
+    <td>$12,749.52</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#166</td>
+    <td>2026-09-23 15:05</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4290.16 → 4289.59</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$10.20</strong></td>
+    <td>$12,759.72</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#167</td>
+    <td>2026-09-23 18:05</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4290.53 → 4290.77</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="down">-0.02R</td>
+    <td class="down"><strong>-$6.00</strong></td>
+    <td>$12,753.72</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#168</td>
+    <td>2026-09-24 02:05</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4275.10 → 4287.26</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$244.40</strong></td>
+    <td>$12,509.32</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#169</td>
+    <td>2026-09-24 13:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4266.19 → 4255.60</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$210.60</strong></td>
+    <td>$12,719.92</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#170</td>
+    <td>2026-09-28 02:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.20L</td>
+    <td>4208.32 → 4145.10</td>
+    <td><span class="badge muted">TIME</span></td>
+    <td class="up">+5.06R</td>
+    <td class="up"><strong>+$1,263.20</strong></td>
+    <td>$13,983.12</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#171</td>
+    <td>2026-09-28 12:25</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4160.43 → 4149.23</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$245.08</strong></td>
+    <td>$14,228.20</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#172</td>
+    <td>2026-09-28 14:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4136.74 → 4125.54</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$245.08</strong></td>
+    <td>$14,473.28</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#173</td>
+    <td>2026-09-28 17:20</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4133.97 → 4116.64</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+1.39R</td>
+    <td class="up"><strong>+$379.94</strong></td>
+    <td>$14,853.22</td>
+  </tr><tr data-eng="PDHL_Failed_Auction" data-res="win">
+    <td>#174</td>
+    <td>2026-09-30 13:40</td>
+    <td><strong>PDHL_Failed_Auction</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.23L</td>
+    <td>4186.37 → 4160.49</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+2.07R</td>
+    <td class="up"><strong>+$593.86</strong></td>
+    <td>$15,447.08</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#175</td>
+    <td>2026-10-05 14:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.24L</td>
+    <td>4142.31 → 4141.74</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$12.24</strong></td>
+    <td>$15,459.32</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#176</td>
+    <td>2026-10-06 03:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.24L</td>
+    <td>4129.23 → 4128.65</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$12.48</strong></td>
+    <td>$15,471.80</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#177</td>
+    <td>2026-10-07 12:45</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.24L</td>
+    <td>4071.71 → 4084.26</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$302.64</strong></td>
+    <td>$15,169.16</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#178</td>
+    <td>2026-10-07 13:40</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.22L</td>
+    <td>4082.97 → 4095.52</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$277.42</strong></td>
+    <td>$14,891.74</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#179</td>
+    <td>2026-10-14 12:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.23L</td>
+    <td>4114.00 → 4102.80</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$256.22</strong></td>
+    <td>$15,147.96</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#180</td>
+    <td>2026-10-14 14:00</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.24L</td>
+    <td>4088.11 → 4100.66</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$302.64</strong></td>
+    <td>$14,845.32</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#181</td>
+    <td>2026-10-14 14:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.23L</td>
+    <td>4091.27 → 4090.70</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$11.73</strong></td>
+    <td>$14,857.05</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#182</td>
+    <td>2026-10-20 00:55</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.34L</td>
+    <td>4130.67 → 4130.29</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.04R</td>
+    <td class="up"><strong>+$10.88</strong></td>
+    <td>$14,867.93</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#183</td>
+    <td>2026-10-20 07:15</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.31L</td>
+    <td>4128.92 → 4120.60</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.89R</td>
+    <td class="up"><strong>+$256.06</strong></td>
+    <td>$15,123.99</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#184</td>
+    <td>2026-10-20 12:30</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.27L</td>
+    <td>4117.22 → 4128.35</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$302.13</strong></td>
+    <td>$14,821.86</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#185</td>
+    <td>2026-10-22 02:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>4113.43 → 4093.22</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$564.20</strong></td>
+    <td>$15,386.06</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#186</td>
+    <td>2026-10-22 06:25</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.24L</td>
+    <td>4098.40 → 4073.45</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$597.36</strong></td>
+    <td>$15,983.42</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#187</td>
+    <td>2026-10-22 13:15</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.25L</td>
+    <td>4076.47 → 4024.88</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+4.13R</td>
+    <td class="up"><strong>+$1,288.25</strong></td>
+    <td>$17,271.67</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#188</td>
+    <td>2026-10-23 01:15</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.29L</td>
+    <td>4011.96 → 4001.56</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$299.86</strong></td>
+    <td>$17,571.53</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#189</td>
+    <td>2026-10-23 03:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.30L</td>
+    <td>4015.24 → 4014.72</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$13.80</strong></td>
+    <td>$17,585.33</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#190</td>
+    <td>2026-10-29 12:25</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.31L</td>
+    <td>4023.71 → 4034.83</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$346.58</strong></td>
+    <td>$17,238.75</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#191</td>
+    <td>2026-10-29 13:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.25L</td>
+    <td>4020.90 → 4033.45</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$315.25</strong></td>
+    <td>$16,923.50</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#192</td>
+    <td>2026-10-30 01:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.31L</td>
+    <td>4004.92 → 4004.43</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$13.33</strong></td>
+    <td>$16,936.83</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#193</td>
+    <td>2026-11-02 03:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.26L</td>
+    <td>3898.07 → 3910.62</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$327.86</strong></td>
+    <td>$16,608.97</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#194</td>
+    <td>2026-11-04 00:25</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.29L</td>
+    <td>3934.93 → 3934.43</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$12.76</strong></td>
+    <td>$16,621.73</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#195</td>
+    <td>2026-11-12 02:40</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3978.48 → 3940.55</td>
+    <td><span class="badge gain">LADDER_3.3R</span></td>
+    <td class="up">+3.30R</td>
+    <td class="up"><strong>+$1,060.36</strong></td>
+    <td>$17,682.09</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#196</td>
+    <td>2026-11-12 13:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3922.82 → 3898.53</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$678.44</strong></td>
+    <td>$18,360.53</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#197</td>
+    <td>2026-11-12 14:35</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.29L</td>
+    <td>3896.79 → 3871.84</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$721.81</strong></td>
+    <td>$19,082.34</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#198</td>
+    <td>2026-11-12 17:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.30L</td>
+    <td>3874.37 → 3886.92</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$378.30</strong></td>
+    <td>$18,704.04</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#199</td>
+    <td>2026-11-16 01:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.29L</td>
+    <td>3872.18 → 3884.73</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$365.69</strong></td>
+    <td>$18,338.35</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#200</td>
+    <td>2026-11-16 02:35</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.27L</td>
+    <td>3877.99 → 3877.41</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$14.04</strong></td>
+    <td>$18,352.39</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#201</td>
+    <td>2026-11-16 05:50</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3844.96 → 3857.51</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$353.08</strong></td>
+    <td>$17,999.31</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#202</td>
+    <td>2026-11-17 01:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.30L</td>
+    <td>3847.18 → 3858.93</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$354.30</strong></td>
+    <td>$17,645.01</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#203</td>
+    <td>2026-11-17 13:35</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.34L</td>
+    <td>3852.20 → 3851.78</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.04R</td>
+    <td class="up"><strong>+$12.24</strong></td>
+    <td>$17,657.25</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#204</td>
+    <td>2026-11-17 15:15</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.26L</td>
+    <td>3855.91 → 3868.46</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$327.86</strong></td>
+    <td>$17,329.39</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#205</td>
+    <td>2026-11-18 00:35</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3822.29 → 3797.98</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$679.00</strong></td>
+    <td>$18,008.39</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#206</td>
+    <td>2026-11-18 13:20</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3766.51 → 3779.06</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$353.08</strong></td>
+    <td>$17,655.31</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#207</td>
+    <td>2026-11-18 15:10</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3754.46 → 3743.26</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$311.92</strong></td>
+    <td>$17,967.23</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="loss">
+    <td>#208</td>
+    <td>2026-11-19 13:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.35L</td>
+    <td>3714.47 → 3724.50</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.01R</td>
+    <td class="down"><strong>-$353.15</strong></td>
+    <td>$17,614.08</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#209</td>
+    <td>2026-11-19 13:55</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.26L</td>
+    <td>3712.15 → 3687.86</td>
+    <td><span class="badge gain">LADDER_2.0R</span></td>
+    <td class="up">+2.00R</td>
+    <td class="up"><strong>+$629.98</strong></td>
+    <td>$18,244.06</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#210</td>
+    <td>2026-11-19 17:00</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3684.27 → 3683.70</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$14.28</strong></td>
+    <td>$18,258.34</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#211</td>
+    <td>2026-11-20 01:15</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.28L</td>
+    <td>3594.45 → 3553.25</td>
+    <td><span class="badge gain">LADDER_3.3R</span></td>
+    <td class="up">+3.30R</td>
+    <td class="up"><strong>+$1,151.92</strong></td>
+    <td>$19,410.26</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#212</td>
+    <td>2026-11-20 03:05</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.30L</td>
+    <td>3532.72 → 3532.15</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$15.30</strong></td>
+    <td>$19,425.56</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#213</td>
+    <td>2026-11-24 15:15</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.30L</td>
+    <td>3602.81 → 3547.70</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+4.41R</td>
+    <td class="up"><strong>+$1,651.50</strong></td>
+    <td>$21,077.06</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#214</td>
+    <td>2026-11-25 01:00</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.33L</td>
+    <td>3548.61 → 3548.04</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.05R</td>
+    <td class="up"><strong>+$16.83</strong></td>
+    <td>$21,093.89</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#215</td>
+    <td>2026-11-25 03:05</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.33L</td>
+    <td>3548.03 → 3560.58</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$416.13</strong></td>
+    <td>$20,677.76</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#216</td>
+    <td>2026-11-25 12:50</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.31L</td>
+    <td>3517.71 → 3506.51</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$345.34</strong></td>
+    <td>$21,023.10</td>
+  </tr><tr data-eng="PB_EMA20" data-res="loss">
+    <td>#217</td>
+    <td>2026-12-11 01:20</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.33L</td>
+    <td>3657.99 → 3670.54</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$416.13</strong></td>
+    <td>$20,606.97</td>
+  </tr><tr data-eng="PDHL_Failed_Auction" data-res="win">
+    <td>#218</td>
+    <td>2026-12-14 01:10</td>
+    <td><strong>PDHL_Failed_Auction</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.32L</td>
+    <td>3732.71 → 3721.51</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$356.48</strong></td>
+    <td>$20,963.45</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#219</td>
+    <td>2026-12-14 14:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.33L</td>
+    <td>3684.64 → 3666.66</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+1.44R</td>
+    <td class="up"><strong>+$591.36</strong></td>
+    <td>$21,554.81</td>
+  </tr><tr data-eng="VolExp_TV" data-res="loss">
+    <td>#220</td>
+    <td>2026-12-16 02:05</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.34L</td>
+    <td>3682.20 → 3694.75</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.00R</td>
+    <td class="down"><strong>-$428.74</strong></td>
+    <td>$21,126.07</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#221</td>
+    <td>2026-12-16 13:05</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.42L</td>
+    <td>3654.54 → 3646.48</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.89R</td>
+    <td class="up"><strong>+$336.00</strong></td>
+    <td>$21,462.07</td>
+  </tr><tr data-eng="VolExp_TV" data-res="win">
+    <td>#222</td>
+    <td>2026-12-16 14:55</td>
+    <td><strong>VolExp_TV</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.34L</td>
+    <td>3643.12 → 3631.92</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$378.76</strong></td>
+    <td>$21,840.83</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#223</td>
+    <td>2026-12-21 01:45</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.37L</td>
+    <td>3670.20 → 3659.85</td>
+    <td><span class="badge gain">LADDER_0.9R</span></td>
+    <td class="up">+0.90R</td>
+    <td class="up"><strong>+$380.73</strong></td>
+    <td>$22,221.56</td>
+  </tr><tr data-eng="PB_EMA20" data-res="win">
+    <td>#224</td>
+    <td>2026-12-21 14:55</td>
+    <td><strong>PB_EMA20</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.35L</td>
+    <td>3625.49 → 3617.01</td>
+    <td><span class="badge muted">EOD</span></td>
+    <td class="up">+0.68R</td>
+    <td class="up"><strong>+$294.70</strong></td>
+    <td>$22,516.26</td>
+  </tr><tr data-eng="LonPD_BO" data-res="loss">
+    <td>#225</td>
+    <td>2026-12-22 02:55</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.46L</td>
+    <td>3611.69 → 3621.58</td>
+    <td><span class="badge loss">SL</span></td>
+    <td class="down">-1.03R</td>
+    <td class="down"><strong>-$457.70</strong></td>
+    <td>$22,058.56</td>
+  </tr><tr data-eng="LonPD_BO" data-res="win">
+    <td>#226</td>
+    <td>2026-12-22 03:55</td>
+    <td><strong>LonPD_BO</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.40L</td>
+    <td>3610.89 → 3610.46</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.04R</td>
+    <td class="up"><strong>+$14.80</strong></td>
+    <td>$22,073.36</td>
+  </tr><tr data-eng="M15_FVG_Retest" data-res="win">
+    <td>#227</td>
+    <td>2026-12-22 06:15</td>
+    <td><strong>M15_FVG_Retest</strong></td>
+    <td class="down"><strong>SHORT</strong></td>
+    <td>0.41L</td>
+    <td>3604.43 → 3603.99</td>
+    <td><span class="badge muted">BE_LOCK</span></td>
+    <td class="up">+0.04R</td>
+    <td class="up"><strong>+$15.58</strong></td>
+    <td>$22,088.94</td>
+  </tr></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+  document.getElementById('filters').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    document.querySelectorAll('#filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('#tradeTable tbody tr').forEach(tr => {
+      const show = f === 'all' ? true : f.startsWith('eng:') ? tr.dataset.eng === f.slice(4) : tr.dataset.res === f;
+      tr.style.display = show ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {file,get} from './io.mjs';
+import assert from 'node:assert/strict';
+const id=get('manifest.json').digest.slice(0,10);
+const nb=get('Tickspire-competition-'+id+'.ipynb');
+const script=readFileSync(file('portable-training.py'),'utf8');
+const body=script.slice(0,script.indexOf('print("COMPETITION_EXPORT"'));
+assert(body.includes("result=fit(raw,'cuda')")&&body.includes('import cupy'));
+nb.cells=[nb.cells[0],{cell_type:'code',metadata:{id:'R6'},source:body.split('\n').map(l=>l+'\n'),outputs:[],execution_count:null},nb.cells.at(-1)];
+nb.metadata.colab.gpuType='T4';
+writeFileSync(file('R6-Colab.ipynb'),JSON.stringify(nb));

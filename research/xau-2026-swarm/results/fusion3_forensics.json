@@ -1,0 +1,1647 @@
+{
+  "baselines": {
+    "multi": {
+      "n_trades": 703,
+      "trades_per_day": 3.21,
+      "net_pnl": 12932.55,
+      "avg_monthly_usd": 1077.71,
+      "worst_month_usd": -960.62,
+      "pos_months": "10/12",
+      "win_rate": 46.09,
+      "loss_rate": 53.91,
+      "be_count": 87,
+      "pf": 1.335,
+      "max_dd_usd": 1609.23,
+      "max_dd_pct": 14.55,
+      "worst_daily_dd_pct": 3.74,
+      "max_loss_streak": 8,
+      "monthly": {
+        "2026-01": 1175.52,
+        "2026-02": 1745.95,
+        "2026-03": 2162.9,
+        "2026-04": 449.06,
+        "2026-05": 285.98,
+        "2026-06": 3384.73,
+        "2026-07": 853.05,
+        "2026-08": -15.64,
+        "2026-09": 501.46,
+        "2026-10": -960.62,
+        "2026-11": 2679.48,
+        "2026-12": 670.66
+      }
+    },
+    "m5": {
+      "n_trades": 630,
+      "trades_per_day": 2.94,
+      "net_pnl": 13141.13,
+      "avg_monthly_usd": 1095.09,
+      "worst_month_usd": -930.98,
+      "pos_months": "11/12",
+      "win_rate": 46.67,
+      "loss_rate": 53.33,
+      "be_count": 77,
+      "pf": 1.388,
+      "max_dd_usd": 2110.93,
+      "max_dd_pct": 14.6,
+      "worst_daily_dd_pct": 3.93,
+      "max_loss_streak": 9,
+      "monthly": {
+        "2026-01": 634.44,
+        "2026-02": 2059.0,
+        "2026-03": 955.4,
+        "2026-04": 452.68,
+        "2026-05": 1321.26,
+        "2026-06": 2943.18,
+        "2026-07": 604.83,
+        "2026-08": 22.19,
+        "2026-09": 315.44,
+        "2026-10": -930.98,
+        "2026-11": 3905.1,
+        "2026-12": 858.56
+      }
+    },
+    "both_all": {
+      "n_trades": 746,
+      "trades_per_day": 3.41,
+      "net_pnl": 15515.82,
+      "avg_monthly_usd": 1292.99,
+      "worst_month_usd": -756.02,
+      "pos_months": "11/12",
+      "win_rate": 47.45,
+      "loss_rate": 52.55,
+      "be_count": 97,
+      "pf": 1.389,
+      "max_dd_usd": 1672.75,
+      "max_dd_pct": 14.69,
+      "worst_daily_dd_pct": 3.65,
+      "max_loss_streak": 8,
+      "monthly": {
+        "2026-01": 1280.57,
+        "2026-02": 1776.1,
+        "2026-03": 1848.75,
+        "2026-04": 576.53,
+        "2026-05": 1215.16,
+        "2026-06": 3415.43,
+        "2026-07": 952.36,
+        "2026-08": 191.33,
+        "2026-09": 620.88,
+        "2026-10": -756.02,
+        "2026-11": 3168.8,
+        "2026-12": 1225.9
+      }
+    },
+    "both_3t": {
+      "n_trades": 428,
+      "trades_per_day": 1.95,
+      "net_pnl": 7915.33,
+      "avg_monthly_usd": 659.61,
+      "worst_month_usd": -890.5,
+      "pos_months": "9/12",
+      "win_rate": 47.66,
+      "loss_rate": 52.34,
+      "be_count": 63,
+      "pf": 1.354,
+      "max_dd_usd": 1501.43,
+      "max_dd_pct": 20.45,
+      "worst_daily_dd_pct": 3.59,
+      "max_loss_streak": 8,
+      "monthly": {
+        "2026-01": 532.77,
+        "2026-02": 523.25,
+        "2026-03": 860.35,
+        "2026-04": -685.22,
+        "2026-05": 1387.71,
+        "2026-06": 1661.45,
+        "2026-07": 376.88,
+        "2026-08": -199.6,
+        "2026-09": 1157.58,
+        "2026-10": -890.5,
+        "2026-11": 2764.48,
+        "2026-12": 426.15
+      }
+    }
+  },
+  "be_ab_study": [
+    {
+      "label": "NO_BE (pure SL / 2.2R TP)",
+      "be_mode": "none",
+      "be_trigger": 0.0,
+      "be_lock": 0.0,
+      "2026": {
+        "n_trades": 411,
+        "trades_per_day": 1.88,
+        "net_pnl": 8626.56,
+        "avg_monthly_usd": 718.88,
+        "worst_month_usd": -683.46,
+        "pos_months": "8/12",
+        "win_rate": 38.93,
+        "loss_rate": 61.07,
+        "be_count": 0,
+        "pf": 1.345,
+        "max_dd_usd": 1593.98,
+        "max_dd_pct": 18.83,
+        "worst_daily_dd_pct": 3.83,
+        "max_loss_streak": 9,
+        "monthly": {
+          "2026-01": 585.98,
+          "2026-02": 932.82,
+          "2026-03": 1308.8,
+          "2026-04": -138.64,
+          "2026-05": 1628.98,
+          "2026-06": 1340.84,
+          "2026-07": -565.16,
+          "2026-08": -268.8,
+          "2026-09": 900.04,
+          "2026-10": -683.46,
+          "2026-11": 2909.12,
+          "2026-12": 676.04
+        }
+      },
+      "2025H2": {
+        "n_trades": 257,
+        "trades_per_day": 2.4,
+        "net_pnl": 1623.32,
+        "avg_monthly_usd": 270.55,
+        "worst_month_usd": -530.04,
+        "pos_months": "5/6",
+        "win_rate": 37.74,
+        "loss_rate": 62.26,
+        "be_count": 0,
+        "pf": 1.141,
+        "max_dd_usd": 1048.98,
+        "max_dd_pct": 15.44,
+        "worst_daily_dd_pct": 3.68,
+        "max_loss_streak": 9,
+        "monthly": {
+          "2025-07": 309.34,
+          "2025-08": 249.86,
+          "2025-09": 423.76,
+          "2025-10": 418.38,
+          "2025-11": -530.04,
+          "2025-12": 752.02
+        }
+      }
+    },
+    {
+      "label": "Baseline BE @ +1.3R close -> +0.05R",
+      "be_mode": "r_close",
+      "be_trigger": 1.3,
+      "be_lock": 0.0,
+      "2026": {
+        "n_trades": 428,
+        "trades_per_day": 1.95,
+        "net_pnl": 7915.33,
+        "avg_monthly_usd": 659.61,
+        "worst_month_usd": -890.5,
+        "pos_months": "9/12",
+        "win_rate": 47.66,
+        "loss_rate": 52.34,
+        "be_count": 63,
+        "pf": 1.354,
+        "max_dd_usd": 1501.43,
+        "max_dd_pct": 20.45,
+        "worst_daily_dd_pct": 3.59,
+        "max_loss_streak": 8,
+        "monthly": {
+          "2026-01": 532.77,
+          "2026-02": 523.25,
+          "2026-03": 860.35,
+          "2026-04": -685.22,
+          "2026-05": 1387.71,
+          "2026-06": 1661.45,
+          "2026-07": 376.88,
+          "2026-08": -199.6,
+          "2026-09": 1157.58,
+          "2026-10": -890.5,
+          "2026-11": 2764.48,
+          "2026-12": 426.15
+        }
+      },
+      "2025H2": {
+        "n_trades": 269,
+        "trades_per_day": 2.51,
+        "net_pnl": 2143.82,
+        "avg_monthly_usd": 357.3,
+        "worst_month_usd": -149.85,
+        "pos_months": "5/6",
+        "win_rate": 44.98,
+        "loss_rate": 55.02,
+        "be_count": 31,
+        "pf": 1.201,
+        "max_dd_usd": 959.01,
+        "max_dd_pct": 13.03,
+        "worst_daily_dd_pct": 3.46,
+        "max_loss_streak": 7,
+        "monthly": {
+          "2025-07": 207.43,
+          "2025-08": 227.34,
+          "2025-09": 348.35,
+          "2025-10": 889.67,
+          "2025-11": -149.85,
+          "2025-12": 620.86
+        }
+      }
+    },
+    {
+      "label": "BE @ +1.0R close -> +0.05R",
+      "be_mode": "r_close",
+      "be_trigger": 1.0,
+      "be_lock": 0.0,
+      "2026": {
+        "n_trades": 440,
+        "trades_per_day": 2.01,
+        "net_pnl": 7975.75,
+        "avg_monthly_usd": 664.65,
+        "worst_month_usd": -813.37,
+        "pos_months": "9/12",
+        "win_rate": 51.59,
+        "loss_rate": 48.41,
+        "be_count": 92,
+        "pf": 1.375,
+        "max_dd_usd": 1501.43,
+        "max_dd_pct": 19.07,
+        "worst_daily_dd_pct": 3.02,
+        "max_loss_streak": 8,
+        "monthly": {
+          "2026-01": 982.48,
+          "2026-02": 604.78,
+          "2026-03": 860.35,
+          "2026-04": -813.37,
+          "2026-05": 1497.96,
+          "2026-06": 1881.95,
+          "2026-07": 210.71,
+          "2026-08": -214.89,
+          "2026-09": 688.03,
+          "2026-10": -797.52,
+          "2026-11": 2648.98,
+          "2026-12": 426.26
+        }
+      },
+      "2025H2": {
+        "n_trades": 272,
+        "trades_per_day": 2.54,
+        "net_pnl": 2499.97,
+        "avg_monthly_usd": 416.66,
+        "worst_month_usd": -8.05,
+        "pos_months": "5/6",
+        "win_rate": 50.37,
+        "loss_rate": 49.63,
+        "be_count": 53,
+        "pf": 1.255,
+        "max_dd_usd": 747.34,
+        "max_dd_pct": 10.21,
+        "worst_daily_dd_pct": 3.58,
+        "max_loss_streak": 7,
+        "monthly": {
+          "2025-07": 69.26,
+          "2025-08": 120.87,
+          "2025-09": 569.17,
+          "2025-10": 819.3,
+          "2025-11": -8.05,
+          "2025-12": 929.41
+        }
+      }
+    },
+    {
+      "label": "BE @ +0.8R close -> +0.05R",
+      "be_mode": "r_close",
+      "be_trigger": 0.8,
+      "be_lock": 0.0,
+      "2026": {
+        "n_trades": 455,
+        "trades_per_day": 2.08,
+        "net_pnl": 7386.93,
+        "avg_monthly_usd": 615.58,
+        "worst_month_usd": -837.07,
+        "pos_months": "9/12",
+        "win_rate": 56.04,
+        "loss_rate": 43.96,
+        "be_count": 129,
+        "pf": 1.366,
+        "max_dd_usd": 1497.28,
+        "max_dd_pct": 18.93,
+        "worst_daily_dd_pct": 2.81,
+        "max_loss_streak": 8,
+        "monthly": {
+          "2026-01": 1019.46,
+          "2026-02": 604.78,
+          "2026-03": 864.5,
+          "2026-04": -837.07,
+          "2026-05": 1732.37,
+          "2026-06": 891.85,
+          "2026-07": 158.73,
+          "2026-08": -104.64,
+          "2026-09": 861.94,
+          "2026-10": -520.6,
+          "2026-11": 2113.29,
+          "2026-12": 602.29
+        }
+      },
+      "2025H2": {
+        "n_trades": 277,
+        "trades_per_day": 2.59,
+        "net_pnl": 2703.31,
+        "avg_monthly_usd": 450.55,
+        "worst_month_usd": -98.04,
+        "pos_months": "4/6",
+        "win_rate": 55.6,
+        "loss_rate": 44.4,
+        "be_count": 78,
+        "pf": 1.302,
+        "max_dd_usd": 951.25,
+        "max_dd_pct": 12.44,
+        "worst_daily_dd_pct": 3.32,
+        "max_loss_streak": 5,
+        "monthly": {
+          "2025-07": -6.88,
+          "2025-08": 130.94,
+          "2025-09": 408.53,
+          "2025-10": 1371.48,
+          "2025-11": -98.04,
+          "2025-12": 897.27
+        }
+      }
+    },
+    {
+      "label": "USER RULE: +$4.00 close -> Entry (+$0.00)",
+      "be_mode": "usd_close",
+      "be_trigger": 4.0,
+      "be_lock": 0.0,
+      "2026": {
+        "n_trades": 471,
+        "trades_per_day": 2.15,
+        "net_pnl": 7384.94,
+        "avg_monthly_usd": 615.41,
+        "worst_month_usd": -561.74,
+        "pos_months": "9/12",
+        "win_rate": 23.35,
+        "loss_rate": 76.65,
+        "be_count": 202,
+        "pf": 1.454,
+        "max_dd_usd": 1301.18,
+        "max_dd_pct": 17.78,
+        "worst_daily_dd_pct": 2.81,
+        "max_loss_streak": 18,
+        "monthly": {
+          "2026-01": 925.18,
+          "2026-02": 62.92,
+          "2026-03": 904.3,
+          "2026-04": -561.74,
+          "2026-05": 1126.48,
+          "2026-06": 1847.0,
+          "2026-07": 173.74,
+          "2026-08": -331.8,
+          "2026-09": 1584.72,
+          "2026-10": -148.02,
+          "2026-11": 1417.46,
+          "2026-12": 384.7
+        }
+      },
+      "2025H2": {
+        "n_trades": 285,
+        "trades_per_day": 2.66,
+        "net_pnl": 2338.18,
+        "avg_monthly_usd": 389.7,
+        "worst_month_usd": -218.74,
+        "pos_months": "5/6",
+        "win_rate": 24.91,
+        "loss_rate": 75.09,
+        "be_count": 100,
+        "pf": 1.289,
+        "max_dd_usd": 616.56,
+        "max_dd_pct": 11.06,
+        "worst_daily_dd_pct": 3.31,
+        "max_loss_streak": 18,
+        "monthly": {
+          "2025-07": 201.74,
+          "2025-08": 3.24,
+          "2025-09": 329.28,
+          "2025-10": 1035.94,
+          "2025-11": -218.74,
+          "2025-12": 986.72
+        }
+      }
+    },
+    {
+      "label": "USER RULE: +$4.00 close -> Entry +$0.25",
+      "be_mode": "usd_close",
+      "be_trigger": 4.0,
+      "be_lock": 0.25,
+      "2026": {
+        "n_trades": 472,
+        "trades_per_day": 2.16,
+        "net_pnl": 6508.14,
+        "avg_monthly_usd": 542.34,
+        "worst_month_usd": -531.74,
+        "pos_months": "8/12",
+        "win_rate": 66.31,
+        "loss_rate": 33.69,
+        "be_count": 209,
+        "pf": 1.406,
+        "max_dd_usd": 1286.18,
+        "max_dd_pct": 17.33,
+        "worst_daily_dd_pct": 2.8,
+        "max_loss_streak": 4,
+        "monthly": {
+          "2026-01": 970.18,
+          "2026-02": 90.42,
+          "2026-03": 939.3,
+          "2026-04": -531.74,
+          "2026-05": 1193.98,
+          "2026-06": 1349.9,
+          "2026-07": 218.74,
+          "2026-08": -217.5,
+          "2026-09": 1393.72,
+          "2026-10": -93.02,
+          "2026-11": 1236.46,
+          "2026-12": -42.3
+        }
+      },
+      "2025H2": {
+        "n_trades": 286,
+        "trades_per_day": 2.67,
+        "net_pnl": 2352.04,
+        "avg_monthly_usd": 392.01,
+        "worst_month_usd": -161.24,
+        "pos_months": "5/6",
+        "win_rate": 59.79,
+        "loss_rate": 40.21,
+        "be_count": 101,
+        "pf": 1.292,
+        "max_dd_usd": 586.06,
+        "max_dd_pct": 10.64,
+        "worst_daily_dd_pct": 3.31,
+        "max_loss_streak": 6,
+        "monthly": {
+          "2025-07": 91.3,
+          "2025-08": 30.74,
+          "2025-09": 387.08,
+          "2025-10": 1083.44,
+          "2025-11": -161.24,
+          "2025-12": 920.72
+        }
+      }
+    },
+    {
+      "label": "USER RULE: +$4.00 intrabar -> Entry (+$0.00)",
+      "be_mode": "usd_intrabar",
+      "be_trigger": 4.0,
+      "be_lock": 0.0,
+      "2026": {
+        "n_trades": 493,
+        "trades_per_day": 2.25,
+        "net_pnl": 6381.08,
+        "avg_monthly_usd": 531.76,
+        "worst_month_usd": -752.26,
+        "pos_months": "7/12",
+        "win_rate": 20.28,
+        "loss_rate": 79.72,
+        "be_count": 247,
+        "pf": 1.424,
+        "max_dd_usd": 1498.56,
+        "max_dd_pct": 19.66,
+        "worst_daily_dd_pct": 2.81,
+        "max_loss_streak": 24,
+        "monthly": {
+          "2026-01": 1256.78,
+          "2026-02": -234.88,
+          "2026-03": 1172.2,
+          "2026-04": -752.26,
+          "2026-05": 1019.28,
+          "2026-06": 1958.92,
+          "2026-07": -3.86,
+          "2026-08": -141.6,
+          "2026-09": 1252.22,
+          "2026-10": -543.0,
+          "2026-11": 1149.56,
+          "2026-12": 247.72
+        }
+      },
+      "2025H2": {
+        "n_trades": 287,
+        "trades_per_day": 2.68,
+        "net_pnl": 1054.14,
+        "avg_monthly_usd": 175.69,
+        "worst_month_usd": -104.72,
+        "pos_months": "3/6",
+        "win_rate": 21.25,
+        "loss_rate": 78.75,
+        "be_count": 117,
+        "pf": 1.134,
+        "max_dd_usd": 642.74,
+        "max_dd_pct": 12.59,
+        "worst_daily_dd_pct": 3.32,
+        "max_loss_streak": 18,
+        "monthly": {
+          "2025-07": -104.72,
+          "2025-08": -38.76,
+          "2025-09": 383.36,
+          "2025-10": 52.7,
+          "2025-11": -103.58,
+          "2025-12": 865.14
+        }
+      }
+    },
+    {
+      "label": "USER RULE: +$4.00 intrabar -> Entry +$0.25",
+      "be_mode": "usd_intrabar",
+      "be_trigger": 4.0,
+      "be_lock": 0.25,
+      "2026": {
+        "n_trades": 496,
+        "trades_per_day": 2.26,
+        "net_pnl": 5719.08,
+        "avg_monthly_usd": 476.59,
+        "worst_month_usd": -714.76,
+        "pos_months": "8/12",
+        "win_rate": 69.35,
+        "loss_rate": 30.65,
+        "be_count": 254,
+        "pf": 1.383,
+        "max_dd_usd": 1469.7,
+        "max_dd_pct": 19.56,
+        "worst_daily_dd_pct": 2.79,
+        "max_loss_streak": 4,
+        "monthly": {
+          "2026-01": 1310.38,
+          "2026-02": -199.88,
+          "2026-03": 984.3,
+          "2026-04": -714.76,
+          "2026-05": 1088.58,
+          "2026-06": 1467.22,
+          "2026-07": 58.64,
+          "2026-08": -19.8,
+          "2026-09": 1289.72,
+          "2026-10": -594.1,
+          "2026-11": 986.06,
+          "2026-12": 62.72
+        }
+      },
+      "2025H2": {
+        "n_trades": 288,
+        "trades_per_day": 2.69,
+        "net_pnl": 919.84,
+        "avg_monthly_usd": 153.31,
+        "worst_month_usd": -381.38,
+        "pos_months": "3/6",
+        "win_rate": 60.42,
+        "loss_rate": 39.58,
+        "be_count": 117,
+        "pf": 1.116,
+        "max_dd_usd": 758.78,
+        "max_dd_pct": 13.25,
+        "worst_daily_dd_pct": 3.32,
+        "max_loss_streak": 5,
+        "monthly": {
+          "2025-07": -60.52,
+          "2025-08": -1.26,
+          "2025-09": 448.66,
+          "2025-10": 110.2,
+          "2025-11": -381.38,
+          "2025-12": 804.14
+        }
+      }
+    },
+    {
+      "label": "BE @ +$3.00 close -> Entry +$0.15",
+      "be_mode": "usd_close",
+      "be_trigger": 3.0,
+      "be_lock": 0.15,
+      "2026": {
+        "n_trades": 492,
+        "trades_per_day": 2.25,
+        "net_pnl": 6623.74,
+        "avg_monthly_usd": 551.98,
+        "worst_month_usd": -626.86,
+        "pos_months": "9/12",
+        "win_rate": 71.14,
+        "loss_rate": 28.86,
+        "be_count": 253,
+        "pf": 1.463,
+        "max_dd_usd": 1375.3,
+        "max_dd_pct": 18.03,
+        "worst_daily_dd_pct": 2.8,
+        "max_loss_streak": 4,
+        "monthly": {
+          "2026-01": 878.6,
+          "2026-02": 292.42,
+          "2026-03": 1032.2,
+          "2026-04": -626.86,
+          "2026-05": 890.48,
+          "2026-06": 1542.82,
+          "2026-07": 260.04,
+          "2026-08": -33.9,
+          "2026-09": 1274.72,
+          "2026-10": -403.5,
+          "2026-11": 1188.56,
+          "2026-12": 328.16
+        }
+      },
+      "2025H2": {
+        "n_trades": 288,
+        "trades_per_day": 2.69,
+        "net_pnl": 1813.38,
+        "avg_monthly_usd": 302.23,
+        "worst_month_usd": -228.58,
+        "pos_months": "5/6",
+        "win_rate": 64.24,
+        "loss_rate": 35.76,
+        "be_count": 127,
+        "pf": 1.253,
+        "max_dd_usd": 527.7,
+        "max_dd_pct": 9.54,
+        "worst_daily_dd_pct": 2.79,
+        "max_loss_streak": 5,
+        "monthly": {
+          "2025-07": 121.88,
+          "2025-08": 30.64,
+          "2025-09": 451.62,
+          "2025-10": 507.2,
+          "2025-11": -228.58,
+          "2025-12": 930.62
+        }
+      }
+    },
+    {
+      "label": "BE @ +$5.00 close -> Entry +$0.25",
+      "be_mode": "usd_close",
+      "be_trigger": 5.0,
+      "be_lock": 0.25,
+      "2026": {
+        "n_trades": 467,
+        "trades_per_day": 2.13,
+        "net_pnl": 5791.7,
+        "avg_monthly_usd": 482.64,
+        "worst_month_usd": -615.54,
+        "pos_months": "9/12",
+        "win_rate": 62.1,
+        "loss_rate": 37.9,
+        "be_count": 181,
+        "pf": 1.326,
+        "max_dd_usd": 1484.1,
+        "max_dd_pct": 17.08,
+        "worst_daily_dd_pct": 2.94,
+        "max_loss_streak": 4,
+        "monthly": {
+          "2026-01": 864.08,
+          "2026-02": 472.32,
+          "2026-03": 939.3,
+          "2026-04": -615.54,
+          "2026-05": 1170.96,
+          "2026-06": 1065.4,
+          "2026-07": 5.64,
+          "2026-08": -462.5,
+          "2026-09": 944.62,
+          "2026-10": -264.62,
+          "2026-11": 1638.94,
+          "2026-12": 33.1
+        }
+      },
+      "2025H2": {
+        "n_trades": 284,
+        "trades_per_day": 2.65,
+        "net_pnl": 2127.64,
+        "avg_monthly_usd": 354.61,
+        "worst_month_usd": -341.54,
+        "pos_months": "3/6",
+        "win_rate": 55.99,
+        "loss_rate": 44.01,
+        "be_count": 85,
+        "pf": 1.246,
+        "max_dd_usd": 629.74,
+        "max_dd_pct": 12.21,
+        "worst_daily_dd_pct": 3.36,
+        "max_loss_streak": 6,
+        "monthly": {
+          "2025-07": -178.9,
+          "2025-08": -12.48,
+          "2025-09": 504.92,
+          "2025-10": 1229.22,
+          "2025-11": -341.54,
+          "2025-12": 926.42
+        }
+      }
+    },
+    {
+      "label": "BE @ +$6.00 close -> Entry +$0.25",
+      "be_mode": "usd_close",
+      "be_trigger": 6.0,
+      "be_lock": 0.25,
+      "2026": {
+        "n_trades": 462,
+        "trades_per_day": 2.11,
+        "net_pnl": 5958.24,
+        "avg_monthly_usd": 496.52,
+        "worst_month_usd": -616.94,
+        "pos_months": "8/12",
+        "win_rate": 59.09,
+        "loss_rate": 40.91,
+        "be_count": 158,
+        "pf": 1.315,
+        "max_dd_usd": 1423.84,
+        "max_dd_pct": 19.45,
+        "worst_daily_dd_pct": 3.25,
+        "max_loss_streak": 7,
+        "monthly": {
+          "2026-01": 583.08,
+          "2026-02": 593.22,
+          "2026-03": 724.3,
+          "2026-04": -616.94,
+          "2026-05": 1063.46,
+          "2026-06": 1293.9,
+          "2026-07": -60.86,
+          "2026-08": -245.76,
+          "2026-09": 1072.12,
+          "2026-10": -438.22,
+          "2026-11": 1825.54,
+          "2026-12": 164.4
+        }
+      },
+      "2025H2": {
+        "n_trades": 279,
+        "trades_per_day": 2.61,
+        "net_pnl": 2918.84,
+        "avg_monthly_usd": 486.47,
+        "worst_month_usd": -332.78,
+        "pos_months": "5/6",
+        "win_rate": 53.05,
+        "loss_rate": 46.95,
+        "be_count": 65,
+        "pf": 1.319,
+        "max_dd_usd": 709.34,
+        "max_dd_pct": 9.63,
+        "worst_daily_dd_pct": 3.36,
+        "max_loss_streak": 6,
+        "monthly": {
+          "2025-07": 32.58,
+          "2025-08": 211.18,
+          "2025-09": 504.92,
+          "2025-10": 1242.32,
+          "2025-11": -332.78,
+          "2025-12": 1260.62
+        }
+      }
+    },
+    {
+      "label": "BE @ +$7.50 close -> Entry +$0.25",
+      "be_mode": "usd_close",
+      "be_trigger": 7.5,
+      "be_lock": 0.25,
+      "2026": {
+        "n_trades": 454,
+        "trades_per_day": 2.07,
+        "net_pnl": 5691.68,
+        "avg_monthly_usd": 474.31,
+        "worst_month_usd": -855.84,
+        "pos_months": "8/12",
+        "win_rate": 55.07,
+        "loss_rate": 44.93,
+        "be_count": 129,
+        "pf": 1.279,
+        "max_dd_usd": 1515.54,
+        "max_dd_pct": 20.36,
+        "worst_daily_dd_pct": 3.25,
+        "max_loss_streak": 8,
+        "monthly": {
+          "2026-01": 583.08,
+          "2026-02": 593.22,
+          "2026-03": 843.9,
+          "2026-04": -855.84,
+          "2026-05": 1459.7,
+          "2026-06": 968.6,
+          "2026-07": -168.16,
+          "2026-08": -353.26,
+          "2026-09": 1217.54,
+          "2026-10": -610.74,
+          "2026-11": 1837.74,
+          "2026-12": 175.9
+        }
+      },
+      "2025H2": {
+        "n_trades": 277,
+        "trades_per_day": 2.59,
+        "net_pnl": 2665.94,
+        "avg_monthly_usd": 444.32,
+        "worst_month_usd": -344.98,
+        "pos_months": "5/6",
+        "win_rate": 49.1,
+        "loss_rate": 50.9,
+        "be_count": 48,
+        "pf": 1.267,
+        "max_dd_usd": 841.84,
+        "max_dd_pct": 11.59,
+        "worst_daily_dd_pct": 3.49,
+        "max_loss_streak": 9,
+        "monthly": {
+          "2025-07": 205.42,
+          "2025-08": 178.64,
+          "2025-09": 224.52,
+          "2025-10": 1160.02,
+          "2025-11": -344.98,
+          "2025-12": 1242.32
+        }
+      }
+    },
+    {
+      "label": "BE @ +$9.00 close -> Entry +$0.25",
+      "be_mode": "usd_close",
+      "be_trigger": 9.0,
+      "be_lock": 0.25,
+      "2026": {
+        "n_trades": 443,
+        "trades_per_day": 2.02,
+        "net_pnl": 7508.12,
+        "avg_monthly_usd": 625.68,
+        "worst_month_usd": -855.84,
+        "pos_months": "9/12",
+        "win_rate": 53.05,
+        "loss_rate": 46.95,
+        "be_count": 104,
+        "pf": 1.361,
+        "max_dd_usd": 1518.34,
+        "max_dd_pct": 19.49,
+        "worst_daily_dd_pct": 3.05,
+        "max_loss_streak": 8,
+        "monthly": {
+          "2026-01": 931.18,
+          "2026-02": 593.22,
+          "2026-03": 842.5,
+          "2026-04": -855.84,
+          "2026-05": 1584.2,
+          "2026-06": 1410.04,
+          "2026-07": 39.54,
+          "2026-08": -124.76,
+          "2026-09": 1217.54,
+          "2026-10": -486.62,
+          "2026-11": 2290.12,
+          "2026-12": 67.0
+        }
+      },
+      "2025H2": {
+        "n_trades": 271,
+        "trades_per_day": 2.53,
+        "net_pnl": 2733.7,
+        "avg_monthly_usd": 455.62,
+        "worst_month_usd": -120.68,
+        "pos_months": "5/6",
+        "win_rate": 45.39,
+        "loss_rate": 54.61,
+        "be_count": 29,
+        "pf": 1.26,
+        "max_dd_usd": 846.04,
+        "max_dd_pct": 10.82,
+        "worst_daily_dd_pct": 3.47,
+        "max_loss_streak": 9,
+        "monthly": {
+          "2025-07": 126.04,
+          "2025-08": 298.16,
+          "2025-09": 492.34,
+          "2025-10": 1179.62,
+          "2025-11": -120.68,
+          "2025-12": 758.22
+        }
+      }
+    }
+  ],
+  "forensics": {
+    "by_trade_num_day": [
+      {
+        "bucket": "Trade #1",
+        "n": 219,
+        "net_pnl": 4702.66,
+        "avg_pnl": 21.47,
+        "wr": 47.5,
+        "loss_rate": 52.5,
+        "pf": 1.408
+      },
+      {
+        "bucket": "Trade #2",
+        "n": 124,
+        "net_pnl": 1199.58,
+        "avg_pnl": 9.67,
+        "wr": 43.5,
+        "loss_rate": 56.5,
+        "pf": 1.174
+      },
+      {
+        "bucket": "Trade #3",
+        "n": 85,
+        "net_pnl": 2013.08,
+        "avg_pnl": 23.68,
+        "wr": 54.1,
+        "loss_rate": 45.9,
+        "pf": 1.507
+      },
+      {
+        "bucket": "Trade #4",
+        "n": 65,
+        "net_pnl": 48.09,
+        "avg_pnl": 0.74,
+        "wr": 41.5,
+        "loss_rate": 58.5,
+        "pf": 1.012
+      },
+      {
+        "bucket": "Trade #5",
+        "n": 55,
+        "net_pnl": 3044.72,
+        "avg_pnl": 55.36,
+        "wr": 56.4,
+        "loss_rate": 43.6,
+        "pf": 2.213
+      },
+      {
+        "bucket": "Trade #6",
+        "n": 198,
+        "net_pnl": 4507.68,
+        "avg_pnl": 22.77,
+        "wr": 46.5,
+        "loss_rate": 53.5,
+        "pf": 1.408
+      }
+    ],
+    "by_hour_utc": [
+      {
+        "bucket": "00:00",
+        "n": 76,
+        "net_pnl": 1413.54,
+        "avg_pnl": 18.6,
+        "wr": 47.4,
+        "loss_rate": 52.6,
+        "pf": 1.352
+      },
+      {
+        "bucket": "01:00",
+        "n": 79,
+        "net_pnl": 2191.24,
+        "avg_pnl": 27.74,
+        "wr": 48.1,
+        "loss_rate": 51.9,
+        "pf": 1.517
+      },
+      {
+        "bucket": "02:00",
+        "n": 40,
+        "net_pnl": 446.61,
+        "avg_pnl": 11.17,
+        "wr": 47.5,
+        "loss_rate": 52.5,
+        "pf": 1.21
+      },
+      {
+        "bucket": "03:00",
+        "n": 19,
+        "net_pnl": 324.35,
+        "avg_pnl": 17.07,
+        "wr": 47.4,
+        "loss_rate": 52.6,
+        "pf": 1.316
+      },
+      {
+        "bucket": "04:00",
+        "n": 9,
+        "net_pnl": 469.38,
+        "avg_pnl": 52.15,
+        "wr": 55.6,
+        "loss_rate": 44.4,
+        "pf": 2.172
+      },
+      {
+        "bucket": "05:00",
+        "n": 17,
+        "net_pnl": 152.92,
+        "avg_pnl": 9.0,
+        "wr": 52.9,
+        "loss_rate": 47.1,
+        "pf": 1.218
+      },
+      {
+        "bucket": "06:00",
+        "n": 18,
+        "net_pnl": 422.12,
+        "avg_pnl": 23.45,
+        "wr": 50.0,
+        "loss_rate": 50.0,
+        "pf": 1.54
+      },
+      {
+        "bucket": "07:00",
+        "n": 9,
+        "net_pnl": 530.75,
+        "avg_pnl": 58.97,
+        "wr": 55.6,
+        "loss_rate": 44.4,
+        "pf": 2.351
+      },
+      {
+        "bucket": "08:00",
+        "n": 10,
+        "net_pnl": -434.54,
+        "avg_pnl": -43.45,
+        "wr": 20.0,
+        "loss_rate": 80.0,
+        "pf": 0.466
+      },
+      {
+        "bucket": "09:00",
+        "n": 10,
+        "net_pnl": -241.56,
+        "avg_pnl": -24.16,
+        "wr": 30.0,
+        "loss_rate": 70.0,
+        "pf": 0.642
+      },
+      {
+        "bucket": "10:00",
+        "n": 9,
+        "net_pnl": -10.82,
+        "avg_pnl": -1.2,
+        "wr": 44.4,
+        "loss_rate": 55.6,
+        "pf": 0.974
+      },
+      {
+        "bucket": "11:00",
+        "n": 8,
+        "net_pnl": -483.0,
+        "avg_pnl": -60.38,
+        "wr": 12.5,
+        "loss_rate": 87.5,
+        "pf": 0.322
+      },
+      {
+        "bucket": "12:00",
+        "n": 23,
+        "net_pnl": 1241.22,
+        "avg_pnl": 53.97,
+        "wr": 47.8,
+        "loss_rate": 52.2,
+        "pf": 2.126
+      },
+      {
+        "bucket": "13:00",
+        "n": 40,
+        "net_pnl": 2174.46,
+        "avg_pnl": 54.36,
+        "wr": 62.5,
+        "loss_rate": 37.5,
+        "pf": 2.443
+      },
+      {
+        "bucket": "14:00",
+        "n": 27,
+        "net_pnl": -719.37,
+        "avg_pnl": -26.64,
+        "wr": 40.7,
+        "loss_rate": 59.3,
+        "pf": 0.569
+      },
+      {
+        "bucket": "15:00",
+        "n": 15,
+        "net_pnl": 325.96,
+        "avg_pnl": 21.73,
+        "wr": 46.7,
+        "loss_rate": 53.3,
+        "pf": 1.403
+      },
+      {
+        "bucket": "16:00",
+        "n": 8,
+        "net_pnl": -104.15,
+        "avg_pnl": -13.02,
+        "wr": 37.5,
+        "loss_rate": 62.5,
+        "pf": 0.803
+      },
+      {
+        "bucket": "17:00",
+        "n": 4,
+        "net_pnl": -202.7,
+        "avg_pnl": -50.68,
+        "wr": 50.0,
+        "loss_rate": 50.0,
+        "pf": 0.039
+      },
+      {
+        "bucket": "18:00",
+        "n": 7,
+        "net_pnl": 418.9,
+        "avg_pnl": 59.84,
+        "wr": 71.4,
+        "loss_rate": 28.6,
+        "pf": 2.69
+      }
+    ],
+    "by_dow": [
+      {
+        "bucket": "Fri",
+        "n": 84,
+        "net_pnl": -311.64,
+        "avg_pnl": -3.71,
+        "wr": 40.5,
+        "loss_rate": 59.5,
+        "pf": 0.937
+      },
+      {
+        "bucket": "Mon",
+        "n": 84,
+        "net_pnl": 1456.81,
+        "avg_pnl": 17.34,
+        "wr": 47.6,
+        "loss_rate": 52.4,
+        "pf": 1.328
+      },
+      {
+        "bucket": "Thu",
+        "n": 84,
+        "net_pnl": 2609.76,
+        "avg_pnl": 31.07,
+        "wr": 51.2,
+        "loss_rate": 48.8,
+        "pf": 1.627
+      },
+      {
+        "bucket": "Tue",
+        "n": 88,
+        "net_pnl": 1071.96,
+        "avg_pnl": 12.18,
+        "wr": 45.5,
+        "loss_rate": 54.5,
+        "pf": 1.219
+      },
+      {
+        "bucket": "Wed",
+        "n": 88,
+        "net_pnl": 3088.43,
+        "avg_pnl": 35.1,
+        "wr": 53.4,
+        "loss_rate": 46.6,
+        "pf": 1.782
+      }
+    ],
+    "by_engine": [
+      {
+        "bucket": "Liq_Sweep",
+        "n": 5,
+        "net_pnl": 196.55,
+        "avg_pnl": 39.31,
+        "wr": 60.0,
+        "loss_rate": 40.0,
+        "pf": 1.987
+      },
+      {
+        "bucket": "LonPD_BO",
+        "n": 122,
+        "net_pnl": 1190.34,
+        "avg_pnl": 9.76,
+        "wr": 43.4,
+        "loss_rate": 56.6,
+        "pf": 1.189
+      },
+      {
+        "bucket": "M1_Sweep",
+        "n": 66,
+        "net_pnl": 2197.48,
+        "avg_pnl": 33.3,
+        "wr": 56.1,
+        "loss_rate": 43.9,
+        "pf": 1.732
+      },
+      {
+        "bucket": "PB_EMA20",
+        "n": 154,
+        "net_pnl": 4245.82,
+        "avg_pnl": 27.57,
+        "wr": 47.4,
+        "loss_rate": 52.6,
+        "pf": 1.509
+      },
+      {
+        "bucket": "VolExp_TV",
+        "n": 81,
+        "net_pnl": 85.13,
+        "avg_pnl": 1.05,
+        "wr": 46.9,
+        "loss_rate": 53.1,
+        "pf": 1.019
+      }
+    ],
+    "by_confluence": [
+      {
+        "bucket": "BOTH_AGREED",
+        "n": 313,
+        "net_pnl": 4434.9,
+        "avg_pnl": 14.17,
+        "wr": 45.0,
+        "loss_rate": 55.0,
+        "pf": 1.261
+      },
+      {
+        "bucket": "M5_ONLY",
+        "n": 49,
+        "net_pnl": 1282.94,
+        "avg_pnl": 26.18,
+        "wr": 53.1,
+        "loss_rate": 46.9,
+        "pf": 1.543
+      },
+      {
+        "bucket": "MULTI_ONLY",
+        "n": 66,
+        "net_pnl": 2197.48,
+        "avg_pnl": 33.3,
+        "wr": 56.1,
+        "loss_rate": 43.9,
+        "pf": 1.732
+      }
+    ],
+    "by_h4_align": [
+      {
+        "bucket": "H4_ALIGNED",
+        "n": 376,
+        "net_pnl": 8181.18,
+        "avg_pnl": 21.76,
+        "wr": 49.2,
+        "loss_rate": 50.8,
+        "pf": 1.424
+      },
+      {
+        "bucket": "H4_COUNTER",
+        "n": 52,
+        "net_pnl": -265.85,
+        "avg_pnl": -5.11,
+        "wr": 36.5,
+        "loss_rate": 63.5,
+        "pf": 0.914
+      }
+    ],
+    "by_prev_reason": [
+      {
+        "bucket": "BE",
+        "n": 36,
+        "net_pnl": 1180.48,
+        "avg_pnl": 32.79,
+        "wr": 50.0,
+        "loss_rate": 50.0,
+        "pf": 1.66
+      },
+      {
+        "bucket": "NEW_DAY",
+        "n": 219,
+        "net_pnl": 4702.66,
+        "avg_pnl": 21.47,
+        "wr": 47.5,
+        "loss_rate": 52.5,
+        "pf": 1.408
+      },
+      {
+        "bucket": "SL",
+        "n": 71,
+        "net_pnl": 1209.62,
+        "avg_pnl": 17.04,
+        "wr": 50.7,
+        "loss_rate": 49.3,
+        "pf": 1.38
+      },
+      {
+        "bucket": "TP",
+        "n": 102,
+        "net_pnl": 822.56,
+        "avg_pnl": 8.06,
+        "wr": 45.1,
+        "loss_rate": 54.9,
+        "pf": 1.14
+      }
+    ],
+    "by_prev_losses_today": [
+      {
+        "bucket": "PrevLossesToday=0",
+        "n": 347,
+        "net_pnl": 6164.5,
+        "avg_pnl": 17.77,
+        "wr": 47.0,
+        "loss_rate": 53.0,
+        "pf": 1.33
+      },
+      {
+        "bucket": "PrevLossesToday=1",
+        "n": 81,
+        "net_pnl": 1750.82,
+        "avg_pnl": 21.62,
+        "wr": 50.6,
+        "loss_rate": 49.4,
+        "pf": 1.472
+      }
+    ],
+    "by_prev_same_side": [
+      {
+        "bucket": "PrevReason=BE_SameSide=-1",
+        "n": 3,
+        "net_pnl": 463.95,
+        "avg_pnl": 154.65,
+        "wr": 100.0,
+        "loss_rate": 0.0,
+        "pf": 99.0
+      },
+      {
+        "bucket": "PrevReason=BE_SameSide=1",
+        "n": 33,
+        "net_pnl": 716.53,
+        "avg_pnl": 21.71,
+        "wr": 45.5,
+        "loss_rate": 54.5,
+        "pf": 1.401
+      },
+      {
+        "bucket": "PrevReason=NEW_DAY_SameSide=0",
+        "n": 219,
+        "net_pnl": 4702.66,
+        "avg_pnl": 21.47,
+        "wr": 47.5,
+        "loss_rate": 52.5,
+        "pf": 1.408
+      },
+      {
+        "bucket": "PrevReason=SL_SameSide=-1",
+        "n": 4,
+        "net_pnl": -252.85,
+        "avg_pnl": -63.21,
+        "wr": 25.0,
+        "loss_rate": 75.0,
+        "pf": 0.016
+      },
+      {
+        "bucket": "PrevReason=SL_SameSide=1",
+        "n": 67,
+        "net_pnl": 1462.47,
+        "avg_pnl": 21.83,
+        "wr": 52.2,
+        "loss_rate": 47.8,
+        "pf": 1.499
+      },
+      {
+        "bucket": "PrevReason=TP_SameSide=-1",
+        "n": 1,
+        "net_pnl": 229.9,
+        "avg_pnl": 229.9,
+        "wr": 100.0,
+        "loss_rate": 0.0,
+        "pf": 99.0
+      },
+      {
+        "bucket": "PrevReason=TP_SameSide=1",
+        "n": 101,
+        "net_pnl": 592.66,
+        "avg_pnl": 5.87,
+        "wr": 44.6,
+        "loss_rate": 55.4,
+        "pf": 1.101
+      }
+    ],
+    "by_sl_bucket": [
+      {
+        "bucket": "1_SL_2.5-4.5",
+        "n": 1,
+        "net_pnl": -44.7,
+        "avg_pnl": -44.7,
+        "wr": 0.0,
+        "loss_rate": 100.0,
+        "pf": 0.0
+      },
+      {
+        "bucket": "2_SL_4.5-6.5",
+        "n": 9,
+        "net_pnl": 69.13,
+        "avg_pnl": 7.68,
+        "wr": 44.4,
+        "loss_rate": 55.6,
+        "pf": 1.226
+      },
+      {
+        "bucket": "3_SL_6.5-8.5",
+        "n": 41,
+        "net_pnl": 504.87,
+        "avg_pnl": 12.31,
+        "wr": 48.8,
+        "loss_rate": 51.2,
+        "pf": 1.298
+      },
+      {
+        "bucket": "4_SL_8.5-10.5",
+        "n": 377,
+        "net_pnl": 7386.02,
+        "avg_pnl": 19.59,
+        "wr": 47.7,
+        "loss_rate": 52.3,
+        "pf": 1.363
+      }
+    ],
+    "by_vwap_dist": [
+      {
+        "bucket": "1_VWAP_<0.5ATR",
+        "n": 60,
+        "net_pnl": 1249.74,
+        "avg_pnl": 20.83,
+        "wr": 53.3,
+        "loss_rate": 46.7,
+        "pf": 1.442
+      },
+      {
+        "bucket": "2_VWAP_0.5-1.5",
+        "n": 104,
+        "net_pnl": 4551.02,
+        "avg_pnl": 43.76,
+        "wr": 54.8,
+        "loss_rate": 45.2,
+        "pf": 1.941
+      },
+      {
+        "bucket": "3_VWAP_1.5-3.0",
+        "n": 100,
+        "net_pnl": -338.12,
+        "avg_pnl": -3.38,
+        "wr": 38.0,
+        "loss_rate": 62.0,
+        "pf": 0.946
+      },
+      {
+        "bucket": "4_VWAP_>3.0ATR",
+        "n": 164,
+        "net_pnl": 2452.67,
+        "avg_pnl": 14.96,
+        "wr": 47.0,
+        "loss_rate": 53.0,
+        "pf": 1.289
+      }
+    ],
+    "by_atrr": [
+      {
+        "bucket": "1_ATRR_1.0-1.2",
+        "n": 258,
+        "net_pnl": 6211.01,
+        "avg_pnl": 24.07,
+        "wr": 49.6,
+        "loss_rate": 50.4,
+        "pf": 1.497
+      },
+      {
+        "bucket": "2_ATRR_1.2-1.6",
+        "n": 140,
+        "net_pnl": 2656.07,
+        "avg_pnl": 18.97,
+        "wr": 47.1,
+        "loss_rate": 52.9,
+        "pf": 1.343
+      },
+      {
+        "bucket": "3_ATRR_1.6-2.2",
+        "n": 29,
+        "net_pnl": -845.65,
+        "avg_pnl": -29.16,
+        "wr": 34.5,
+        "loss_rate": 65.5,
+        "pf": 0.581
+      },
+      {
+        "bucket": "4_ATRR_>2.2",
+        "n": 1,
+        "net_pnl": -106.1,
+        "avg_pnl": -106.1,
+        "wr": 0.0,
+        "loss_rate": 100.0,
+        "pf": 0.0
+      }
+    ],
+    "by_r15_exhaustion": [
+      {
+        "bucket": "1_R15_<1.5ATR",
+        "n": 71,
+        "net_pnl": 2437.77,
+        "avg_pnl": 34.33,
+        "wr": 54.9,
+        "loss_rate": 45.1,
+        "pf": 1.757
+      },
+      {
+        "bucket": "2_R15_1.5-2.5",
+        "n": 200,
+        "net_pnl": 2038.69,
+        "avg_pnl": 10.19,
+        "wr": 45.5,
+        "loss_rate": 54.5,
+        "pf": 1.186
+      },
+      {
+        "bucket": "3_R15_2.5-3.5",
+        "n": 116,
+        "net_pnl": 2823.39,
+        "avg_pnl": 24.34,
+        "wr": 50.0,
+        "loss_rate": 50.0,
+        "pf": 1.493
+      },
+      {
+        "bucket": "4_R15_>3.5ATR",
+        "n": 41,
+        "net_pnl": 615.46,
+        "avg_pnl": 15.01,
+        "wr": 39.0,
+        "loss_rate": 61.0,
+        "pf": 1.248
+      }
+    ],
+    "by_gap_min": [
+      {
+        "bucket": "1_GAP_5-20m",
+        "n": 72,
+        "net_pnl": -899.03,
+        "avg_pnl": -12.49,
+        "wr": 38.9,
+        "loss_rate": 61.1,
+        "pf": 0.8
+      },
+      {
+        "bucket": "2_GAP_20-60m",
+        "n": 71,
+        "net_pnl": 1059.89,
+        "avg_pnl": 14.93,
+        "wr": 49.3,
+        "loss_rate": 50.7,
+        "pf": 1.292
+      },
+      {
+        "bucket": "3_GAP_60-180m",
+        "n": 30,
+        "net_pnl": 1608.11,
+        "avg_pnl": 53.6,
+        "wr": 56.7,
+        "loss_rate": 43.3,
+        "pf": 2.192
+      },
+      {
+        "bucket": "4_GAP_>180m_or_1st",
+        "n": 255,
+        "net_pnl": 6146.35,
+        "avg_pnl": 24.1,
+        "wr": 48.6,
+        "loss_rate": 51.4,
+        "pf": 1.476
+      }
+    ],
+    "by_side": [
+      {
+        "bucket": "LONG",
+        "n": 184,
+        "net_pnl": 1606.39,
+        "avg_pnl": 8.73,
+        "wr": 43.5,
+        "loss_rate": 56.5,
+        "pf": 1.157
+      },
+      {
+        "bucket": "SHORT",
+        "n": 244,
+        "net_pnl": 6308.93,
+        "avg_pnl": 25.86,
+        "wr": 50.8,
+        "loss_rate": 49.2,
+        "pf": 1.52
+      }
+    ],
+    "by_drift_regime": [
+      {
+        "bucket": "1_BEAR_DRIFT",
+        "n": 142,
+        "net_pnl": 4770.96,
+        "avg_pnl": 33.6,
+        "wr": 51.4,
+        "loss_rate": 48.6,
+        "pf": 1.693
+      },
+      {
+        "bucket": "2_NEUTRAL_DRIFT",
+        "n": 193,
+        "net_pnl": 2815.31,
+        "avg_pnl": 14.59,
+        "wr": 46.1,
+        "loss_rate": 53.9,
+        "pf": 1.273
+      },
+      {
+        "bucket": "3_BULL_DRIFT",
+        "n": 93,
+        "net_pnl": 329.06,
+        "avg_pnl": 3.54,
+        "wr": 45.2,
+        "loss_rate": 54.8,
+        "pf": 1.064
+      }
+    ],
+    "mfe_of_losers": {
+      "total_sl_losses": 223,
+      "losers_that_reached_4usd": 111,
+      "winners_that_dipped_back_after_4usd": 137
+    }
+  }
+}

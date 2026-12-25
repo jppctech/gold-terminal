@@ -2271,6 +2271,37 @@ kbd {
   max-width: calc(100% - 110px);
 }
 
+.pine-tables {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 14;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--tv-text-strong);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pine-table-group {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+}
+
+.pine-table-group[data-position^="top_"] { top: 40px; }
+.pine-table-group[data-position^="middle_"] { top: 50%; translate: 0 -50%; }
+.pine-table-group[data-position^="bottom_"] { bottom: 10px; }
+.pine-table-group[data-position$="_left"] { left: 12px; align-items: flex-start; }
+.pine-table-group[data-position$="_center"] { left: 50%; transform: translateX(-50%); align-items: center; }
+.pine-table-group[data-position$="_right"] { right: 12px; align-items: flex-end; }
+.pine-table-group .strategy-chart-hud { position: static; pointer-events: auto; max-width: 100%; }
+.pine-table-group table { border-collapse: collapse; line-height: 1.3; }
+.pine-table-group td { padding: 3px 7px; white-space: pre; }
+.pine-table-group td:empty { padding: 0; }
+.pine-table-group caption { font-size: 11px; background: var(--tv-bg); }
+
 .st-hud-title {
   padding: 1px 4px;
   color: var(--tv-text-strong);

@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickspire · R9 replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#152a42;font:15px/1.5 'Segoe UI',Arial,sans-serif}main{margin:auto;max-width:1510px;padding:24px 3%}h1,h2,p{margin:0}h1{font:normal clamp(26px,3vw,40px) Georgia,serif}h2{font-size:18px}a{color:#2354a0}small{font-weight:650;letter-spacing:.07em;color:#4e627a}header,.row,.top,.stats,nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+section,.top{margin-top:15px;border:1px solid #d9e1ed;background:white;border-radius:12px;overflow:hidden}.top,.row,.stats,article{padding:14px 20px}.row,.stats{border-bottom:1px solid #e5ebf3}nav{gap:8px}button,select{max-width:100%;cursor:pointer;font:600 14px 'Segoe UI',sans-serif;border:1px solid #c8d3e1;background:#fff;color:#1e3453;border-radius:6px;padding:9px 12px}button[aria-pressed=true]{background:#1b3352;color:white}button:hover,select:hover{border-color:#3774c5}strong{font-size:19px;display:block;font-variant-numeric:tabular-nums}p,footer{color:#445d79}footer{padding:14px 0;font-size:13px}.scroll{overflow:auto}svg{display:block;width:100%;min-width:960px}article{background:#f8fafd;border-top:1px solid #e5ebf3}article p{margin:6px 0}#comparison{color:#143b74;font-weight:600}#state{background:#eaf1fc;padding:6px 12px;border-radius:6px;font-weight:650}.top{background:#112d4b;color:white}.top small{color:#b6cee7}.top strong{font-size:18px}#clock{font-size:13px}
+@media(max-width:690px){.stats>div{width:44%}.top,.row,.stats,article{padding:12px}nav{max-width:100%}}
+</style>
+<main><header><div><small>TICKSPIRE &nbsp; / &nbsp; GOLD · PAPER REPLAY</small><h1>R9 trade review</h1></div>
+<nav><a href="review.html">Zone comparisons</a> · <a href="trades.csv">Trade ledger</a> · <a href="metrics.csv">All runs</a></nav></header>
+<div class="top"><div><small>DECISION</small><strong>Keep R9 offline</strong></div><div><small>Q4 2024 TICKS</small><strong>−10.24R → −7.22R</strong></div><div><small>16 MT5 DAYS</small><strong>+0.48R → +1.03R</strong></div><div><small>Q4 2009 MINUTES</small><strong>−7.85R → −8.85R</strong></div><div><small>LATER DRAWINGS</small><strong>12 / 30 → 10 / 30</strong></div></div>
+<section>
+<div class="row"><nav><select id="feed" aria-label="Quote source"><option value="ticks">2024 · Bid and ask</option><option value="primary">2026 · MT5</option></select>
+<select id="version" aria-label="Model"><option>R9</option><option>R8</option></select>
+<select id="case" aria-label="Trade"></select></nav>
+<nav><button id="back" aria-label="Previous trade">←</button><span id="count"></span><button id="next" aria-label="Next trade">→</button><button id="duplicate">Nov 12 repeat</button></nav></div>
+<div class="row"><div><h2 id="heading"></h2><p id="clock"></p></div><span id="state"></span>
+<nav><button id="full">5m · Setup</button><button id="trigger">1m · Entry</button></nav></div>
+<div class="stats" id="stats"></div><div class="scroll" id="panel"></div>
+<article><p id="comparison"></p><p id="detail"></p><p id="outcome"></p></article></section>
+<footer>Base spread runs only. The 43 records include shared trades across models. All times are IST. Purple marks the chosen zone. The vertical marker on M5 shows the test candle and on M1 shows the last closed confirmation candle. Candles use bids. The entry and exit use the applicable quoted side. The M1 view stops eight minutes after entry. Future candles appear for review only. Gaps are compressed. The 2009 comparison uses a simulated 0.20 spread. Scores describe the model and are not win probabilities.</footer></main>
+<script>
+const cards=/*DATA*/[];
+const el=k=>document.getElementById(k),price=x=>Number(x.toFixed(3)).toString(),fmt=x=>(x>=0?'+':'')+x.toFixed(2);
+let list=[],i=0,minute=false;
+function plot(t){
+ const b=minute?t.one:t.five,n=b.length,w=Math.max(1230,n*12+160),right=w-150,dx=(right-17)/n,x=j=>17+(j+.5)*dx;
+ const low=Math.min(...b.map(v=>v[3]),t.low,t.entry,...(minute?[]:[t.sl,t.tp,t.exit]));
+ const high=Math.max(...b.map(v=>v[2]),t.high,t.entry,...(minute?[]:[t.sl,t.tp,t.exit]));
+ const y=p=>435-380*(p-low)/(high-low);
+ const a=['<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="XAUUSD simulated trade" style="min-width:'+Math.max(960,n*11+150)+'px" viewBox="0 0 '+w+' 510" font-family="Segoe UI,Arial" font-size="13">'];
+ function line(x1,y1,x2,y2,c,s=1,d=''){a.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+s+'" stroke-dasharray="'+d+'"/>')}
+ function text(x,y,msg,c='#516681',align='middle'){a.push('<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" fill="'+c+'">'+msg+'</text>')}
+ function rect(x,y,w,h,c,o=1){a.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" opacity="'+o+'"/>')}
+ const index=at=>b.findLastIndex(v=>v[0]<=at);
+ const origin=minute?17:x(index(t.source))-dx*.47,entry=x(index(t.entryTime)),end=x(index(t.exitTime));
+ const mark=x(index(minute?t.confirmed-60:t.anchorTime));
+ const levels=[['ENTRY',t.entry,'#2257ad'],['SL',t.sl,'#c12b46'],['TP',t.tp,'#007e6c']].filter(v=>v[1]>=low&&v[1]<=high);
+ for(let j=0;j<=8;j++){
+   const p=low+(high-low)*j/8;line(14,y(p),right,y(p),'#e9edf3');
+   if(levels.every(v=>Math.abs(y(v[1])-y(p))>20))text(right+10,y(p)+4,p.toFixed(2),'#586b82','start');
+ }
+ for(let j=n-1;j>=0;j-=Math.ceil(65/dx)){line(x(j),40,x(j),455,'#edf1f6');text(x(j),483,b[j][5])}
+ if(!minute){
+   for(const [,p,c] of levels.slice(1))rect(entry,Math.min(y(p),y(t.entry)),Math.max(dx*.6,end-entry),Math.abs(y(p)-y(t.entry)),c,.12);
+ }
+ rect(origin,y(t.high),right-origin,y(t.low)-y(t.high),'#ad25b7',.21);
+ for(const p of [t.low,t.high])line(origin,y(p),right,y(p),'#96259e',1.6);
+ line(origin,y(t.low),origin,y(t.high),'#96259e',1.6);
+ line(mark,32,mark,456,'#61419d',1.4,'4 4');
+ text(Math.min(right-74,Math.max(mark,115)),24,minute?'M1 BREAK':'M5 TEST','#61419d');
+ if(!minute)text(origin,24,'BASE','#96259e','start');
+ b.forEach(([at,o,h,l,c,s],k)=>{
+   const color=c>=o?'#038c79':'#df485e';
+   a.push('<g><title>'+s+' · O '+price(o)+' H '+price(h)+' L '+price(l)+' C '+price(c)+'</title>');
+   line(x(k),y(h),x(k),y(l),color,1.35);rect(x(k)-dx*.34,Math.min(y(o),y(c)),dx*.68,Math.max(1.8,Math.abs(y(o)-y(c))),color);a.push('</g>');
+ });
+ for(const [name,p,c] of levels){
+   line(entry,y(p),right,y(p),c,1.6,'6 3');
+   text(right+10,y(p)+4,name+'  '+price(p),c,'start');
+ }
+ const dot=(x,p,c)=>a.push('<circle cx="'+x+'" cy="'+y(p)+'" r="6" stroke="white" stroke-width="2" fill="'+c+'"/>');
+ dot(entry,t.entry,'#2257ad');
+ if(!minute)dot(end,t.exit,t.r>0?'#007e6c':'#c12b46');
+ return a.join('')+'</svg>';
+}
+function render(){
+ const t=list[i];
+ el('case').value=String(i);el('count').textContent=(i+1)+' / '+list.length;
+ el('heading').textContent=t.model+' · '+t.side.toUpperCase()+' · '+t.start+' IST';
+ el('clock').textContent='Base '+t.origin+' · M5 test '+t.test+' · M1 confirmed '+t.confirm;
+ el('state').textContent=fmt(t.r)+'R   /   '+fmt(t.pnl)+' USD';
+ el('state').style.color=t.r>0?'#006856':'#a62a46';
+ el('stats').innerHTML=[['ZONE',price(t.low)+' – '+price(t.high)],['ENTRY',price(t.entry)],['STOP',price(t.sl)],['TARGET',price(t.tp)],['PLANNED',t.rr.toFixed(2)+'R'],['EXIT',price(t.exit)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+ el('panel').innerHTML=plot(t);el('panel').scrollLeft=minute?0:el('panel').scrollWidth;
+ el('full').setAttribute('aria-pressed',String(!minute));el('trigger').setAttribute('aria-pressed',String(minute));
+ el('comparison').textContent=t.compare;el('detail').textContent=t.reason;
+ el('outcome').textContent='Exit '+t.end+' IST. '+t.review;
+}
+function reset(){
+ list=cards.filter(t=>t.model===el('version').value&&t.key===el('feed').value);
+ i=0;el('case').innerHTML=list.map((v,k)=>'<option value="'+k+'">'+v.start.slice(5,16)+' · '+v.side+' · '+fmt(v.r)+'R</option>').join('');
+ render();
+}
+el('case').onchange=()=>{i=Number(el('case').value);render()};
+el('feed').onchange=el('version').onchange=reset;
+el('back').onclick=()=>{i=(i+list.length-1)%list.length;render()};
+el('next').onclick=()=>{i=(i+1)%list.length;render()};
+el('full').onclick=()=>{minute=false;render()};el('trigger').onclick=()=>{minute=true;render()};
+el('duplicate').onclick=()=>{
+ el('feed').value='primary';el('version').value='R8';minute=false;reset();
+ i=list.findIndex(v=>v.start.startsWith('2026-11-12 06:16'));render();
+};
+reset();
+</script></html>

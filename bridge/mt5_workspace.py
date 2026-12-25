@@ -293,6 +293,9 @@ def recent_tick_bars(info, before, count):
 def handle(role, request):
     command = request['command']
     terminal, account = account_context()
+    if role == 'flow' and command == 'profile':
+        from order_flow import capture
+        return capture(instrument(account, request), request)
     if role == 'quotes' and command == 'catalog':
         symbols = mt5.symbols_get()
         if symbols is None:

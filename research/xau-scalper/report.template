@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAUUSD · Tickspire research</title><style>[[CSS]]</style></head><body>
+<header><div class="wrap top"><a class="brand" href="#outcome">[[LOGO]] Tickspire</a><nav>
+<a href="#outcome">Results</a><a href="#review">Trade replay</a><a href="#challenge">Risk</a><a href="#tests">Tests</a><a href="#rules">Rules</a></nav>
+<button id="export"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export trades</button></div></header>
+<main class="wrap" id="outcome">
+<div class="intro"><div><div class="caption"><i></i>XAUUSD &nbsp; / &nbsp; MT5 demo history &nbsp; / &nbsp; 0.05 lots</div>
+<h1>Gold breakout study</h1><p>None of the 192 rules passed the selection checks. The highest-ranked rule stayed inside the 4% daily limit and still lost money in the final test.</p></div>
+<b class="decision">Research only · Rejected</b></div>
+<section class="paper"><div class="left">
+<div class="head"><h2>Net result</h2><div class="switch" id="scope"><button data-v="test" aria-pressed="true">Final test</button><button data-v="full">All years</button></div></div>
+<div class="big" id="total"></div><p id="period"></p>
+<div class="plot" id="curve"></div>
+<div class="legend"><span><b></b>Base costs</span><span><b></b>Higher costs</span><span id="sample"></span></div>
+</div><aside>
+<div class="head"><h2>Trade outcomes</h2><span id="n"></span></div>
+<div id="bar"></div><div id="parts"></div>
+<div class="metrics" id="metrics"></div>
+<p id="outnote"></p></aside></section>
+<p class="small">The curves show cumulative closed P/L in US dollars. Drawdown includes conservative intratrade extremes. The final test covers January 2025 through December 15, 2026. All years also includes model development and selection.</p>
+<section class="block" id="review">
+<div class="head"><h2>Replay the entries</h2><div class="selector"><button id="prev" aria-label="Previous trade">‹</button><select id="trade" aria-label="Trade date and direction"></select><button id="next" aria-label="Next trade">›</button></div></div>
+<p>All 290 final entries are available. Times follow the broker clock. Select a trade to see its 5-minute bid candles and simulated fills.</p>
+<div class="jump" id="jump"></div>
+<div class="paper replay"><div class="left"><div id="tradeLabel" class="head"></div><div class="plot" id="candles"></div><div class="legend"><span>Entry at 0 min</span><span>SL and TP use the candle model</span></div></div>
+<aside id="quote"></aside></div>
+<p class="small">For 233 matched entries, replaying 1,729,946 quotes through exit gave −$462.75 versus −$357.25 on the same candle entries. Seven actual opening spreads exceeded $0.50. The replay keeps the original schedule to isolate execution differences. MT5 returned no quotes for 57 earlier entries. No synthetic quotes fill those gaps.</p>
+<h3 style="margin-top:28px">What if the quotes determine which trades happen?</h3>
+<p>From June 2025 through December 15, 2026, MT5 supplied quote paths for all 314 qualifying signals. Recalculating each exit and cooldown in time order produced the results below. The $10,000 balance is illustrative.</p>
+<div class="scenario" id="tickStats"></div>
+<p class="small" id="tickNote"></p>
+</section>
+<section class="block" id="challenge">
+<div class="head"><h2>Daily risk and challenge scenarios</h2><label>Starting balance <select id="size" aria-label="Starting balance"></select></label></div>
+<p>Illustrative rules use an 8% closed-profit goal, 4% daily equity limit and 10% static total loss limit over 60 broker sessions. Every window starts flat.</p>
+<div class="scenario" id="sim"></div>
+<p id="scenarioNote"></p><p class="small">These windows overlap. Counts describe this historical sample and cannot give a pass probability. The daily floor uses the smaller of initial capital and opening balance for its loss allowance. Modelled drawdowns include open losses and costs. News bans, leverage, minimum trading days and consistency rules vary by firm. <a href="https://ftmo.com/en/trading-objectives/">Compare FTMO’s own objectives</a>.</p>
+</section>
+<section class="block" id="tests">
+<div class="head"><h2>Strategy comparison</h2><select id="filter" aria-label="Filter setup family"></select></div>
+<p>17 setup families, two entry timings, three target sizes and two trading windows gave 192 distinct tests after duplicates. Ranking considers results across years, neighboring target sizes and costs. Each dollar column shows net profit per trade.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Setup</th><th>Entry</th><th>Start¹</th><th>Target</th><th>2004–20</th><th>2021–24</th><th>Higher costs²</th><th>Win²</th><th>Target hit²</th><th>Trades²</th></tr></thead><tbody id="ranking"></tbody></table></div>
+<p class="small">¹ Earliest eligible hour in broker time. The London breakout also requires the range to finish at 14:00. ² Validation only. Direct uses the next open. M1 break waits up to five minutes for a close beyond the signal candle and enters at the following open.</p>
+<p>One additional machine-learning filter trained on preceding years lost $308.10 in 2015–20. It gained $37.90 on 131 validation trades and lost $171.70 at higher costs. It was rejected before testing 2025–26.</p></section>
+<section class="block" id="rules"><h2>What was tested</h2>
+<div class="method">
+<article><h3>1 &nbsp; Trend and range</h3><p>Use the high and low from 08:00 to just before 14:00 broker time. A long needs the last completed hourly close above EMA20, EMA20 above EMA50 and EMA20 higher than three hours earlier. Reverse all three tests for shorts. The average of 20 hourly true ranges must be at least $4.</p></article>
+<article><h3>2 &nbsp; Five-minute trigger</h3><p>A bullish candle must close above the range high and in its own top quarter. The previous close must be at or below the range high. Reverse these tests for shorts. Enter at the next minute open between 14:05 and 18:55. Require an hour of continuous M5 history and a matching final M1 close.</p></article>
+<article><h3>3 &nbsp; Position and exits</h3><p>One 0.05-lot position. Stop $4.50 from fill and target $15.75. Under base costs that plans $23.10 risk for $78.15 reward, about 1 to 3.38. Exit after 120 minutes at market. Gaps, time exits and costs can weaken realized reward. The final average winner was $64.97 and the average loss was $22.78.</p></article>
+<article><h3>4 &nbsp; Daily guard</h3><p>Take at most two entries per day with 30 minutes between exit and re-entry. Skip a trade unless the nominal stop plus $2.50 reserve fits inside the remaining daily budget. A gap can exceed the reserve. No automated trades were sent.</p></article>
+</div>
+<details><summary>Execution, history and statistical limits</summary>
+<p>MT5 delivered 7,129,276 M1, 1,511,480 M5, 516,936 M15, 130,897 H1, 34,494 H4 and 5,785 D1 candles. Every native M5 candle matched the corresponding M1 aggregation. The study begins June 11, 2004. Conditions first qualified in 2006. Some years had no trades. The broker feed is the only price source.</p>
+<p>Entry and exit use the correct bid or ask side. Spread in price units uses the preceding M1 field plus $0.05, floored at $0.20. A missing minute or zero spread uses $0.50. Skip signals above $0.50 before stress. Base simulation includes $0.05 adverse slippage on each fill and $0.35 round-trip commission. The higher-cost run adds $0.12 spread, uses $0.12 slippage per side and $0.50 commission. These are modelling assumptions.</p>
+<p>The stop takes priority on ambiguous candles after checking the open. A worse opening price passes through to a stop fill. Target fills are capped. Bound floating drawdown conservatively by taking the favorable extreme first. Two final trades span gaps in M1 history. The quote audit matches bid counts and OHLC through the full exit minute and preserves simultaneous ticks. Execution latency and market impact are unknown.</p>
+<p>Data through 2020 were used for development. Validation covered 2021–24. The separate predictive filter reused validation, and its results did not qualify. One frozen rule entered the final diagnostic. The 95% interval for mean net P/L is −$3.26 to +$3.10 per trade from 20,000 whole-month resamples. This covers 24 calendar blocks, including a partial December. It is not a guarantee of future outcomes.</p>
+<p><a href="https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py">MT5 bar history</a> · <a href="https://www.mql5.com/en/docs/python_metatrader5/mt5copyticksrange_py">MT5 quote history</a> · <a href="https://www.metatrader5.com/en/terminal/help/algotrading/tick_generation">Bid, ask and tick simulation</a></p>
+</details>
+</section></main>
+<footer class="wrap">Tickspire research &nbsp; / &nbsp; Offline historical simulation &nbsp; / &nbsp; USD</footer>
+<script>const D=[[DATA]];</script><script>[[SCRIPT]]</script>
+</body></html>

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { PINE_TEMPLATES } from '../lib/pine-engine.mjs';
 import { MAX_BARS } from '../lib/workspace.mjs';
+import { GOLD_STRATEGIES, goldStrategy } from '../lib/gold-strategies.mjs';
 import './studio.css';
 
 const amount = (value, signed = false) => Number.isFinite(value)
@@ -16,6 +17,10 @@ const percent = (value) => Number.isFinite(value) ? amount(value) + '%' : '—';
 const tone = (value) => value > 0 ? 'studio-gain' : value < 0 ? 'studio-loss' : '';
 const isoDate = (time) => Number.isFinite(time) ? new Date(time * 1000).toISOString().slice(0, 10) : '';
 const inputValue = (script, spec) => script.inputs?.[spec.key] ?? spec.defval;
+function inputTime(value) {
+  const date = new Date(Number(value));
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, -1) : '';
+}
 const dateFormat = (zone) => new Intl.DateTimeFormat('en-GB', {
   timeZone: zone, year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
 });
@@ -24,7 +29,9 @@ function Diagnostics({ result }) {
   if (result?.error) return <p className="studio-loss studio-message" role="alert">{result.error}</p>;
   if (!result?.warnings?.length) return null;
   return <details className="studio-message">
-    <summary>{result.warnings.length} compatibility {result.warnings.length === 1 ? 'warning' : 'warnings'}</summary>
+    <summary>{result.warnings.length} {result.settings
+      ? (result.warnings.length === 1 ? 'backtest note' : 'backtest notes')
+      : (result.warnings.length === 1 ? 'compatibility warning' : 'compatibility warnings')}</summary>
     {result.warnings.map((text) => <p key={text}>{text}</p>)}
   </details>;
 }
@@ -37,6 +44,13 @@ function ScriptInputs({ script, specs, onChange }) {
     {specs.map((spec) => {
       const value = inputValue(script, spec);
       const update = (next) => onChange(script.id, { ...script.inputs, [spec.key]: next });
+      if (spec.type === 'time') {
+        return <label key={spec.key + revision}>{spec.title} (UTC)
+          <input type="datetime-local" step="0.001" required defaultValue={inputTime(value)}
+            onChange={(e) => { if (e.target.validity.valid) update(e.target.valueAsNumber); }}
+            onBlur={(e) => { if (!e.target.validity.valid) e.target.value = inputTime(value); }} />
+        </label>;
+      }
       const numeric = ['int', 'float'].includes(spec.type);
       return <label key={spec.key + revision} className={spec.type === 'bool' ? 'studio-switch' : ''}>
         {spec.title}
@@ -191,6 +205,7 @@ function Summary({ summary }) {
 
 function TradeList({ trades, jump, date, digits }) {
   const [page, setPage] = useState(0);
+  if (!trades.length) return <p>No simulated trades in this period.</p>;
   const limit = 50;
   const total = Math.ceil(trades.length / limit);
   const end = trades.length - Math.min(total - 1, page) * limit;
@@ -228,7 +243,9 @@ function StrategyReport({ script, state, frame, jump, zone, digits, currency }) 
     ['Strategy', result.meta.title || script.name], ['Timeframe', frame], ['Tested bars', bt.barsCount.toLocaleString()],
     ['Warm-up bars', (result.barsProcessed - bt.barsCount).toLocaleString()],
     ['Execution time', result.elapsedMs + ' ms'], ['Starting capital', amount(bt.summary.initialCapital) + ' ' + currency],
-    ['Order size', state.orderQty + ' units'], ['Commission', state.commissionPct + '%'], ['Slippage per unit', state.slippage],
+    ['Order size', state.orderQty + ' units'], ['Commission', state.commissionPct + '%'],
+    ['Slippage per unit', result.meta.slippage ?? state.slippage],
+    ...(result.settings || []),
     ...result.inputs.map((spec) => [spec.title, String(inputValue(script, spec))])
   ];
   return <div className="studio-report">
@@ -249,10 +266,11 @@ function StrategyReport({ script, state, frame, jump, zone, digits, currency }) 
   </div>;
 }
 
-function Tester({ script, dirty, save, edit, result, state, update, run, chartFirst, chartLast, chartCount, ...reportProps }) {
+function Tester({ script, dirty, save, edit, result, state, update, run, cancel, chartFirst, chartLast, chartCount,
+  builtIn = false, supported = true, ...reportProps }) {
   const report = state.result;
   const custom = state.range === 'custom';
-  const chartOnly = state.scope === 'chart';
+  const chartOnly = !builtIn && state.scope === 'chart';
   const invalidDates = custom && (!state.customFrom || !state.customTo || state.customFrom > state.customTo);
   const numericInputs = [
     ['initialCapital', 'Starting capital (' + reportProps.currency + ')', 0.01],
@@ -261,13 +279,14 @@ function Tester({ script, dirty, save, edit, result, state, update, run, chartFi
     ['slippage', 'Slippage per unit', 0]
   ];
   const indicator = result?.ok && result.meta.kind !== 'strategy';
-  const blocked = state.running || dirty || indicator || invalidDates || (chartOnly && !chartCount);
+  const blocked = state.running || !supported || dirty || indicator || invalidDates || (chartOnly && !chartCount);
   const error = report?.error || result?.error;
-  const hasReport = report?.backtest?.summary?.totalTrades > 0;
+  const hasReport = builtIn ? report?.backtest?.barsCount > 0 : report?.backtest?.summary?.totalTrades > 0;
   function emptyMessage() {
     if (state.running) return ['Running simulation…', 'Loading bars and evaluating your strategy.'];
     if (dirty) return ['You have unsaved changes', 'Save your current draft before testing it.'];
-    if (error) return ['Check your script', error];
+    if (!supported) return ['Select XAUUSD', 'This strategy uses broker history for MT5 XAUUSD.'];
+    if (error) return [builtIn ? 'Backtest unavailable' : 'Check your script', error];
     if (indicator) return ['Choose a strategy', 'Indicators plot values. Select a strategy script to simulate trades.'];
     if (invalidDates) return ['Check the dates', 'Choose a start date on or before the end date.'];
     if (chartOnly && !chartCount) return ['Waiting for bars', 'Open a chart with history or try stored bars.'];
@@ -280,15 +299,18 @@ function Tester({ script, dirty, save, edit, result, state, update, run, chartFi
   }
   const [title, detail] = emptyMessage();
   return <div className="studio-tester">
-    <form onSubmit={(event) => { event.preventDefault(); if (!blocked) run(script.id); }}>
+    <form onSubmit={(event) => { event.preventDefault(); if (!blocked) run(script.id, builtIn); }}>
       <fieldset disabled={state.running}>
         <legend>Backtest setup</legend>
-        <label>Price history
+        {builtIn ? <div className="studio-history-source">
+          <strong>MT5 broker history</strong>
+          <span>{script.history}</span>
+        </div> : <label>Price history
           <select value={state.scope} onChange={(e) => update({ scope: e.target.value })}>
             <option value="all">Latest {MAX_BARS.toLocaleString('en-US')} stored bars</option>
             <option value="chart">Chart bars ({chartCount.toLocaleString()})</option>
           </select>
-        </label>
+        </label>}
         <label>Trading period
           <select value={state.range} onChange={(event) => {
             const range = event.target.value;
@@ -301,7 +323,8 @@ function Tester({ script, dirty, save, edit, result, state, update, run, chartFi
           }}>
             <option value="all">Full period</option><option value="1d">Last 24 hours</option>
             <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option><option value="custom">Custom dates</option>
+            <option value="90d">Last 90 days</option><option value="365d">Last 1 year</option>
+            <option value="custom">Custom dates</option>
           </select>
         </label>
         {custom && <>
@@ -311,25 +334,34 @@ function Tester({ script, dirty, save, edit, result, state, update, run, chartFi
             onChange={(e) => update({ customTo: e.target.value })} /></label>
         </>}
         <div className="studio-numbers">
-          {numericInputs.map(([key, label, min, max]) =>
-            <label key={key}>{label}
-              <input type="number" min={min} max={max} step="any" required defaultValue={state[key]}
-                onChange={(e) => { if (e.target.validity.valid) update({ [key]: e.target.valueAsNumber }); }}
-                onBlur={(e) => { if (!e.target.validity.valid) e.target.value = state[key]; }} />
-            </label>)}
+          {numericInputs.map(([key, label, min, max]) => {
+            const scriptDefault = !builtIn && key === 'slippage';
+            return <label key={key}>{label}
+              <input type="number" min={min} max={max} step="any" required={!scriptDefault}
+                placeholder={scriptDefault ? 'Script default' : undefined} defaultValue={state[key] ?? ''}
+                onChange={(e) => {
+                  if (e.target.validity.valid) update({ [key]: e.target.value === '' ? null : e.target.valueAsNumber });
+                }}
+                onBlur={(e) => { if (!e.target.validity.valid) e.target.value = state[key] ?? ''; }} />
+            </label>;
+          })}
         </div>
-        <button type="submit" className="studio-primary" disabled={blocked}>
-          <Play size={16} />{state.running ? 'Running…' : 'Run backtest'}
-        </button>
-        <p>Simulated trades only. Results use {reportProps.currency} and exclude broker currency conversion.</p>
       </fieldset>
+      <div className="studio-run">
+        {state.running
+          ? <button key="cancel" type="button" onClick={cancel}>Cancel backtest</button>
+          : <button key="run" type="submit" className="studio-primary" disabled={blocked}>
+              <Play size={16} />Run backtest
+            </button>}
+        <p>Simulated trades only. Results use {reportProps.currency} and exclude broker currency conversion.</p>
+      </div>
     </form>
     {!state.running && !dirty && !invalidDates && hasReport
       ? <StrategyReport script={script} state={state} {...reportProps} />
       : <div className="studio-empty" role="status">
           <Activity size={28} /><h3>{title}</h3><p>{detail}</p>
           {dirty && <button type="button" className="studio-primary" onClick={() => save(false)}>Save changes</button>}
-          {!state.running && (dirty || error || indicator || report) && <button type="button" onClick={edit}>Open editor</button>}
+          {!builtIn && !state.running && (dirty || error || indicator || report) && <button type="button" onClick={edit}>Open editor</button>}
           {!dirty && !error && <Diagnostics result={report} />}
         </div>}
   </div>;
@@ -338,8 +370,8 @@ function Tester({ script, dirty, save, edit, result, state, update, run, chartFi
 export default function BottomDock({
   open, tab, onTabChange, pineScripts, activeScriptId, onSelectScript, onSaveScript, onCreateScript, onApplyTemplate,
   onToggleScriptEnabled, onDeleteScript, onUpdateScriptInputs, activeResult, backtestState, chartFirstTime, chartLastTime,
-  chartBarsCount = 0, onUpdateBacktestConfig, onRunBacktestAll, onJumpToTime, frame, zone = 'UTC', priceDigits = 2,
-  quoteCurrency = 'USD'
+  chartBarsCount = 0, onUpdateBacktestConfig, onRunBacktestAll, onCancelBacktest, onJumpToTime, frame, zone = 'UTC', priceDigits = 2,
+  quoteCurrency = 'USD', nativeStrategyId, onSelectGoldStrategy, goldAvailable
 }) {
   // Drafts belong to scripts, not their timestamps. Input edits, chart
   // visibility changes and switching pages leave unsaved work in place.
@@ -356,6 +388,8 @@ export default function BottomDock({
 
   const script = pineScripts.find((s) => s.id === activeScriptId) || pineScripts[0];
   const draft = drafts.get(script?.id);
+  const native = goldStrategy(nativeStrategyId);
+  const selectedStrategy = native || script;
   function change(patch) {
     setDrafts((old) => {
       const next = new Map(old);
@@ -387,7 +421,17 @@ export default function BottomDock({
           <Activity size={17} />Strategy tester
         </button>
       </nav>
-      {script && <select aria-label="Active Pine script" value={script.id} disabled={backtestState.running}
+      {tab === 'tester' ? <select aria-label="Backtest strategy"
+        value={native?.id ?? 'pine:' + script?.id} disabled={backtestState.running}
+        onChange={(event) => event.target.value.startsWith('pine:')
+          ? onSelectScript(event.target.value.slice(5)) : onSelectGoldStrategy(event.target.value)}>
+        <optgroup label="Built-in strategies">
+          {GOLD_STRATEGIES.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </optgroup>
+        {!!pineScripts.length && <optgroup label="My Pine scripts">
+          {pineScripts.map(item => <option key={item.id} value={'pine:' + item.id}>{item.name}{drafts.has(item.id) ? ' •' : ''}</option>)}
+        </optgroup>}
+      </select> : script && <select aria-label="Active Pine script" value={script.id} disabled={backtestState.running}
         onChange={(e) => onSelectScript(e.target.value)}>
         {pineScripts.map((item) => <option key={item.id} value={item.id}>{item.name}{drafts.has(item.id) ? ' •' : ''}</option>)}
       </select>}
@@ -402,14 +446,16 @@ export default function BottomDock({
         <FilePlus2 size={16} />New script
       </button>
     </div>
-    {!script
+    {!selectedStrategy
       ? <div className="studio-empty"><Code2 size={28} /><h3>Start a script</h3><p>Create a new script or choose a template above.</p></div>
       : tab === 'pine'
         ? <Editor key={script.id} script={script} draft={draft} change={change} save={save} result={activeResult}
             toggle={onToggleScriptEnabled} remove={onDeleteScript} updateInputs={onUpdateScriptInputs} />
-        : <Tester key={script.id} script={script} dirty={!!draft} save={save} edit={() => onTabChange('pine')} result={activeResult}
-            state={backtestState} update={onUpdateBacktestConfig} run={onRunBacktestAll} chartFirst={chartFirstTime}
-            chartLast={chartLastTime} chartCount={chartBarsCount} frame={frame} jump={onJumpToTime} zone={zone}
-            digits={priceDigits} currency={quoteCurrency} />}
+        : <Tester key={selectedStrategy.id} script={selectedStrategy} dirty={!native && !!draft}
+            save={save} edit={() => onTabChange('pine')} result={native ? null : activeResult}
+            builtIn={Boolean(native)} supported={!native || goldAvailable}
+            state={backtestState} update={onUpdateBacktestConfig} run={onRunBacktestAll} cancel={onCancelBacktest} chartFirst={chartFirstTime}
+            chartLast={chartLastTime} chartCount={chartBarsCount} frame={native ? (native.champion === 'multi' ? 'M1/M5 + H1/H4/D1' : native.champion === 'm5' ? 'M5 + H1/H4/D1' : '1m') : frame} jump={onJumpToTime} zone={zone}
+            digits={priceDigits} currency={native ? 'USD' : quoteCurrency} />}
   </section>;
 }

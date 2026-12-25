@@ -1,0 +1,5 @@
+# Follow-up test on competing origins
+
+The first test is closed. Its results will stand. The scanner had the correct band but chose a competing source on 37 of 123 development reviews. Test one additional source-ranking head trained locally against the returning pivots seen by the plain independent scanner. Keep the NVIDIA L4 geometry fit frozen. Score the old source predictor plus a regularized conditional correction. Use the same month exclusions and forward comparison. Handle cases with no eligible taught source or no competing option separately. A retained zone does not imply a positive entry label.
+
+Keep all timing, spread, target and risk gates unchanged. Compare paper, the previous specialist, the new custom scanner and the same scanner with the source correction on Jan–Dec 2017. Use paired quotes from the same pinned archive, previously unused here. Freeze everything before replay. Check next-open and +0.10 ask, include unknowns and require the same promotion tests. This test is exploratory after seeing the two-year result. No optimization against 2017.

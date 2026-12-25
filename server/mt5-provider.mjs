@@ -99,6 +99,8 @@ export function startMT5(
               basis: m.basis,
               contractSize: m.contractSize,
               point: m.point,
+              tickSize: m.tickSize,
+              profitCurrency: m.profitCurrency,
               digits: m.digits,
               volumeMin: m.volumeMin,
               volumeStep: m.volumeStep,

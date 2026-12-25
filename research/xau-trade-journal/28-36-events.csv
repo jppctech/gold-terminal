@@ -1,0 +1,159 @@
+trade,variant,event,time_IST,bid,ask
+28,primary,first quote,2026-11-23 19:27:00.040,3645.06,3645.21
+28,primary,worst exit quote before barrier,2026-11-23 19:27:07.892,3644.15,3644.30
+28,primary,best exit quote before barrier,2026-11-23 19:51:52.531,3672.10,3672.25
+28,primary,TP,2026-11-23 19:51:52.628,3672.38,3672.53
+28,comparison,first quote,2026-11-23 19:26:00.031,3627.33,3627.48
+28,comparison,worst exit quote before barrier,2026-11-23 19:26:00.031,3627.33,3627.48
+28,comparison,1R,2026-11-23 19:26:14.333,3643.89,3644.04
+28,comparison,2R,2026-11-23 19:31:42.260,3660.12,3660.27
+28,comparison,best exit quote before barrier,2026-11-23 19:51:52.531,3672.10,3672.25
+28,comparison,TP,2026-11-23 19:51:52.628,3672.38,3672.53
+29,primary,first quote,2026-11-20 10:53:00.019,3522.97,3523.12
+29,primary,drawn entry or better,2026-11-20 10:53:11.251,3521.33,3521.48
+29,primary,first quote in zone,2026-11-20 11:00:07.333,3518.73,3518.88
+29,primary,first quote in zone within limits,2026-11-20 11:00:07.333,3518.73,3518.88
+29,primary,worst exit quote before barrier,2026-11-20 11:13:39.460,3514.62,3514.77
+29,primary,1R,2026-11-20 11:17:32.396,3534.22,3534.37
+29,primary,2R,2026-11-20 11:19:52.966,3545.28,3545.43
+29,primary,3R,2026-11-20 11:24:02.282,3556.40,3556.55
+29,primary,best exit quote before barrier,2026-11-20 14:00:01.003,3589.78,3589.93
+29,primary,TP,2026-11-20 14:00:01.104,3589.95,3590.10
+29,comparison,first quote,2026-11-20 10:49:00.084,3521.34,3521.49
+29,comparison,drawn entry or better,2026-11-20 10:49:00.084,3521.34,3521.49
+29,comparison,first quote in zone,2026-11-20 10:50:04.380,3518.72,3518.87
+29,comparison,first quote in zone within limits,2026-11-20 10:50:04.380,3518.72,3518.87
+29,comparison,worst exit quote before barrier,2026-11-20 11:13:39.460,3514.62,3514.77
+29,comparison,1R,2026-11-20 11:17:14.699,3530.95,3531.10
+29,comparison,2R,2026-11-20 11:17:53.082,3540.50,3540.65
+29,comparison,3R,2026-11-20 11:20:35.168,3549.93,3550.08
+29,comparison,best exit quote before barrier,2026-11-20 14:00:01.003,3589.78,3589.93
+29,comparison,TP,2026-11-20 14:00:01.104,3589.95,3590.10
+30,primary,first quote,2026-11-19 13:06:00.217,3733.93,3734.08
+30,primary,first quote in zone,2026-11-19 13:26:15.425,3737.42,3737.57
+30,primary,first quote in zone within limits,2026-11-19 13:26:15.425,3737.42,3737.57
+30,primary,drawn entry or better,2026-11-19 13:27:00.722,3737.66,3737.81
+30,primary,worst exit quote before barrier,2026-11-19 13:43:52.134,3742.51,3742.66
+30,primary,1R,2026-11-19 17:26:01.051,3722.87,3723.02
+30,primary,2R,2026-11-19 18:12:29.390,3711.94,3712.09
+30,primary,3R,2026-11-19 20:45:48.416,3701.03,3701.18
+30,primary,best exit quote before barrier,2026-11-19 20:59:07.874,3693.33,3693.48
+30,primary,TP,2026-11-19 20:59:07.975,3692.92,3693.07
+30,comparison,first quote,2026-11-19 12:57:00.257,3739.69,3739.84
+30,comparison,drawn entry or better,2026-11-19 12:57:00.257,3739.69,3739.84
+30,comparison,first quote in zone,2026-11-19 12:57:00.257,3739.69,3739.84
+30,comparison,first quote in zone within limits,2026-11-19 12:57:00.257,3739.69,3739.84
+30,comparison,1R,2026-11-19 12:59:12.251,3734.35,3734.50
+30,comparison,worst exit quote before barrier,2026-11-19 13:43:52.134,3742.51,3742.66
+30,comparison,2R,2026-11-19 14:53:42.401,3729.24,3729.39
+30,comparison,3R,2026-11-19 17:17:00.133,3723.98,3724.13
+30,comparison,best exit quote before barrier,2026-11-19 20:59:07.874,3693.33,3693.48
+30,comparison,TP,2026-11-19 20:59:07.975,3692.92,3693.07
+31,primary,first quote,2026-11-19 07:32:00.075,3751.57,3751.76
+31,primary,first quote in zone,2026-11-19 07:44:28.848,3753.31,3753.50
+31,primary,first quote in zone within limits,2026-11-19 07:44:28.848,3753.31,3753.50
+31,primary,worst exit quote before barrier,2026-11-19 07:44:29.552,3753.34,3753.53
+31,primary,1R,2026-11-19 08:00:31.402,3742.83,3743.02
+31,primary,2R,2026-11-19 08:13:57.211,3734.75,3734.94
+31,primary,3R,2026-11-19 08:20:32.158,3726.45,3726.64
+31,primary,best exit quote before barrier,2026-11-19 08:27:08.847,3714.52,3714.71
+31,primary,TP,2026-11-19 08:27:08.947,3713.31,3713.50
+31,comparison,first quote,2026-11-19 07:23:00.045,3752.30,3752.49
+31,comparison,first quote in zone,2026-11-19 07:23:03.283,3753.20,3753.39
+31,comparison,first quote in zone within limits,2026-11-19 07:23:03.283,3753.20,3753.39
+31,comparison,drawn entry or better,2026-11-19 07:23:05.905,3753.67,3753.86
+31,comparison,worst exit quote before barrier,2026-11-19 07:29:36.887,3756.59,3756.78
+31,comparison,1R,2026-11-19 08:00:05.558,3744.58,3744.77
+31,comparison,2R,2026-11-19 08:13:01.576,3736.92,3737.11
+31,comparison,3R,2026-11-19 08:18:18.492,3729.45,3729.64
+31,comparison,best exit quote before barrier,2026-11-19 08:27:08.847,3714.52,3714.71
+31,comparison,TP,2026-11-19 08:27:08.947,3713.31,3713.50
+32,primary,first quote,2026-11-17 21:17:00.083,3881.29,3881.42
+32,primary,worst exit quote before barrier,2026-11-17 21:17:02.495,3882.39,3882.52
+32,primary,1R,2026-11-17 21:34:39.159,3870.16,3870.29
+32,primary,2R,2026-11-18 00:09:52.025,3859.22,3859.37
+32,primary,best exit quote before barrier,2026-11-18 00:24:11.047,3854.87,3855.02
+32,primary,TP,2026-11-18 00:24:11.875,3854.76,3854.91
+32,comparison,first quote,2026-11-17 21:27:00.026,3876.97,3877.10
+32,comparison,worst exit quote before barrier,2026-11-17 21:29:15.168,3878.03,3878.16
+32,comparison,1R,2026-11-17 23:31:43.087,3861.53,3861.66
+32,comparison,best exit quote before barrier,2026-11-18 00:24:11.047,3854.87,3855.02
+32,comparison,TP,2026-11-18 00:24:11.875,3854.76,3854.91
+33,primary,first quote,2026-11-13 15:45:00.165,3901.04,3901.17
+33,primary,first quote in zone,2026-11-13 15:45:00.165,3901.04,3901.17
+33,primary,first quote in zone within limits,2026-11-13 15:45:00.165,3901.04,3901.17
+33,primary,worst exit quote before barrier,2026-11-13 15:45:00.475,3901.13,3901.26
+33,primary,1R,2026-11-13 16:05:11.906,3895.28,3895.41
+33,primary,2R,2026-11-13 16:19:54.121,3889.65,3889.78
+33,primary,best exit quote before barrier,2026-11-13 18:17:16.145,3886.33,3886.46
+33,primary,TP,2026-11-13 18:17:19.009,3886.29,3886.42
+33,comparison,first quote,2026-11-13 15:37:00.054,3902.99,3903.12
+33,comparison,drawn entry or better,2026-11-13 15:37:00.054,3902.99,3903.12
+33,comparison,first quote in zone,2026-11-13 15:37:00.054,3902.99,3903.12
+33,comparison,first quote in zone within limits,2026-11-13 15:37:00.054,3902.99,3903.12
+33,comparison,worst exit quote before barrier,2026-11-13 15:37:24.964,3903.11,3903.24
+33,comparison,1R,2026-11-13 15:46:47.972,3899.20,3899.33
+33,comparison,2R,2026-11-13 16:03:39.674,3895.51,3895.64
+33,comparison,3R,2026-11-13 16:16:51.149,3891.85,3891.98
+33,comparison,best exit quote before barrier,2026-11-13 18:17:16.145,3886.33,3886.46
+33,comparison,TP,2026-11-13 18:17:19.009,3886.29,3886.42
+34,primary,first quote,2026-11-10 23:13:00.080,4018.49,4018.62
+34,primary,drawn entry or better,2026-11-10 23:31:37.604,4016.49,4016.62
+34,primary,first quote in zone,2026-11-10 23:31:56.351,4016.01,4016.14
+34,primary,first quote in zone within limits,2026-11-10 23:31:56.351,4016.01,4016.14
+34,primary,worst exit quote before barrier,2026-11-10 23:32:26.592,4014.87,4015.00
+34,primary,1R,2026-11-11 00:01:55.699,4024.46,4024.59
+34,primary,2R,2026-11-11 00:07:24.150,4030.26,4030.39
+34,primary,3R,2026-11-11 02:00:49.867,4036.33,4036.54
+34,primary,last before gap,2026-11-11 02:29:59.986,4031.10,4031.31
+34,primary,first after gap,2026-11-11 04:30:10.675,4024.12,4040.73
+34,primary,best exit quote before barrier,2026-11-11 10:45:32.499,4054.07,4054.20
+34,primary,TP,2026-11-11 10:45:32.599,4054.26,4054.39
+34,comparison,first quote,2026-11-10 23:24:00.085,4021.11,4021.24
+34,comparison,drawn entry or better,2026-11-10 23:31:37.604,4016.49,4016.62
+34,comparison,first quote in zone,2026-11-10 23:31:56.351,4016.01,4016.14
+34,comparison,first quote in zone within limits,2026-11-10 23:31:56.351,4016.01,4016.14
+34,comparison,worst exit quote before barrier,2026-11-10 23:32:26.592,4014.87,4015.00
+34,comparison,1R,2026-11-11 00:07:20.632,4029.78,4029.91
+34,comparison,last before gap,2026-11-11 02:29:59.986,4031.10,4031.31
+34,comparison,first after gap,2026-11-11 04:30:10.675,4024.12,4040.73
+34,comparison,2R,2026-11-11 05:23:06.149,4038.19,4038.40
+34,comparison,3R,2026-11-11 07:06:01.546,4046.54,4046.71
+34,comparison,best exit quote before barrier,2026-11-11 10:45:32.499,4054.07,4054.20
+34,comparison,TP,2026-11-11 10:45:32.599,4054.26,4054.39
+35,primary,first quote,2026-11-09 21:47:00.111,4124.93,4125.06
+35,primary,worst exit quote before barrier,2026-11-09 21:50:38.706,4125.73,4125.86
+35,primary,1R,2026-11-09 21:55:01.427,4118.23,4118.36
+35,primary,2R,2026-11-09 22:16:15.735,4111.69,4111.82
+35,primary,best exit quote before barrier,2026-11-09 22:20:47.927,4106.55,4106.68
+35,primary,TP,2026-11-09 22:20:49.558,4106.41,4106.54
+35,comparison,first quote,2026-11-09 21:52:00.031,4123.42,4123.55
+35,comparison,worst exit quote before barrier,2026-11-09 21:52:00.734,4123.73,4123.86
+35,comparison,1R,2026-11-09 21:58:13.255,4115.14,4115.27
+35,comparison,2R,2026-11-09 22:20:46.801,4107.13,4107.26
+35,comparison,best exit quote before barrier,2026-11-09 22:20:47.927,4106.55,4106.68
+35,comparison,TP,2026-11-09 22:20:49.558,4106.41,4106.54
+36,primary,first quote,2026-11-10 00:22:00.479,4106.66,4106.79
+36,primary,drawn entry or better,2026-11-10 00:29:43.845,4104.23,4104.36
+36,primary,first quote in zone,2026-11-10 00:30:01.786,4103.95,4104.08
+36,primary,first quote in zone within limits,2026-11-10 00:30:01.786,4103.95,4104.08
+36,primary,worst exit quote before barrier,2026-11-10 00:41:46.652,4101.30,4101.43
+36,primary,last before gap,2026-11-10 00:50:26.221,4105.34,4105.47
+36,primary,first after gap,2026-11-10 00:51:36.649,4104.39,4104.52
+36,primary,1R,2026-11-10 01:06:21.878,4114.27,4114.40
+36,primary,2R,2026-11-10 01:08:27.817,4121.83,4121.96
+36,primary,3R,2026-11-10 01:08:37.271,4129.11,4129.24
+36,primary,best exit quote before barrier,2026-11-10 01:10:38.291,4130.42,4130.55
+36,primary,TP,2026-11-10 01:10:38.392,4130.90,4131.03
+36,comparison,first quote,2026-11-10 00:47:00.058,4103.39,4103.52
+36,comparison,worst exit quote before barrier,2026-11-10 00:47:00.058,4103.39,4103.52
+36,comparison,drawn entry or better,2026-11-10 00:47:00.058,4103.39,4103.52
+36,comparison,first quote in zone,2026-11-10 00:47:00.058,4103.39,4103.52
+36,comparison,first quote in zone within limits,2026-11-10 00:47:00.058,4103.39,4103.52
+36,comparison,last before gap,2026-11-10 00:50:26.221,4105.34,4105.47
+36,comparison,first after gap,2026-11-10 00:51:36.649,4104.39,4104.52
+36,comparison,1R,2026-11-10 00:56:55.565,4107.66,4107.79
+36,comparison,2R,2026-11-10 00:58:38.815,4111.82,4111.95
+36,comparison,3R,2026-11-10 01:06:27.969,4116.12,4116.25
+36,comparison,best exit quote before barrier,2026-11-10 01:10:38.291,4130.42,4130.55
+36,comparison,TP,2026-11-10 01:10:38.392,4130.90,4131.03

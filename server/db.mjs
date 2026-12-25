@@ -232,5 +232,5 @@ export function openStore(dir = process.env.DATA_DIR || './data') {
     };
   }
 
-  return { db, ingest, latest, saveOfficial, candles, allCandles, reserve, meta, workspace, checkpoint, stats };
+  return { db, dbPath, ingest, latest, saveOfficial, candles, allCandles, reserve, meta, workspace, checkpoint, stats };
 }

@@ -1,0 +1,4767 @@
+{
+  "generated_utc": "2026-12-23T07:59:09.267204+00:00",
+  "device": "cuda (Tesla T4)",
+  "elapsed_sec": 137.72,
+  "finalists": {
+    "CHAMP_C4_Quad_Online20D_RR22_BE13": {
+      "name": "CHAMP_C4_Quad_Online20D_RR22_BE13",
+      "2026_base": {
+        "trades": 710,
+        "trading_days": 252,
+        "trades_per_day": 2.82,
+        "pct_days_ge_1": 86.5,
+        "pct_days_ge_2": 48.0,
+        "net_usd": 14118.06,
+        "return_pct": 282.36,
+        "win_rate": 46.34,
+        "profit_factor": 1.363,
+        "expectancy_usd": 19.88,
+        "expectancy_r": 0.1913,
+        "avg_win_usd": 161.27,
+        "avg_loss_usd": 102.2,
+        "realized_rr": 1.58,
+        "avg_planned_risk_usd": 102.32,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1603.4,
+        "max_dd_pct": 12.25,
+        "worst_day_usd": -199.78,
+        "worst_day_pct": -4.0,
+        "max_consec_losses": 8,
+        "sharpe_daily": 3.28,
+        "profitable_months": 11,
+        "total_months": 12,
+        "monthly": {
+          "202601": {
+            "trades": 58,
+            "wins": 28,
+            "net_usd": 946.45,
+            "wr": 48.3,
+            "pf": 1.31
+          },
+          "202602": {
+            "trades": 55,
+            "wins": 25,
+            "net_usd": 1510.63,
+            "wr": 45.5,
+            "pf": 1.5
+          },
+          "202603": {
+            "trades": 95,
+            "wins": 50,
+            "net_usd": 3568.5,
+            "wr": 52.6,
+            "pf": 1.75
+          },
+          "202604": {
+            "trades": 42,
+            "wins": 19,
+            "net_usd": 550.65,
+            "wr": 45.2,
+            "pf": 1.23
+          },
+          "202605": {
+            "trades": 72,
+            "wins": 30,
+            "net_usd": 364.13,
+            "wr": 41.7,
+            "pf": 1.08
+          },
+          "202606": {
+            "trades": 67,
+            "wins": 37,
+            "net_usd": 3179.65,
+            "wr": 55.2,
+            "pf": 1.99
+          },
+          "202607": {
+            "trades": 55,
+            "wins": 25,
+            "net_usd": 827.53,
+            "wr": 45.5,
+            "pf": 1.28
+          },
+          "202608": {
+            "trades": 52,
+            "wins": 24,
+            "net_usd": 446.22,
+            "wr": 46.2,
+            "pf": 1.15
+          },
+          "202609": {
+            "trades": 56,
+            "wins": 22,
+            "net_usd": 172.64,
+            "wr": 39.3,
+            "pf": 1.05
+          },
+          "202610": {
+            "trades": 51,
+            "wins": 18,
+            "net_usd": -802.04,
+            "wr": 35.3,
+            "pf": 0.72
+          },
+          "202611": {
+            "trades": 64,
+            "wins": 32,
+            "net_usd": 2581.72,
+            "wr": 50.0,
+            "pf": 1.78
+          },
+          "202612": {
+            "trades": 43,
+            "wins": 19,
+            "net_usd": 771.98,
+            "wr": 44.2,
+            "pf": 1.32
+          }
+        },
+        "long": {
+          "trades": 252,
+          "wr": 44.84,
+          "pf": 1.245,
+          "net_usd": 3423.61
+        },
+        "short": {
+          "trades": 458,
+          "wr": 47.16,
+          "pf": 1.429,
+          "net_usd": 10694.45
+        },
+        "exits": {
+          "SL": 374,
+          "BE": 85,
+          "TP": 228,
+          "EOD": 21,
+          "TIME": 2
+        },
+        "cost_model": "base",
+        "skipped": {
+          "in_trade_or_cooldown": 1431,
+          "daily_4pct_cap": 1115
+        }
+      },
+      "2026_stress": {
+        "trades": 687,
+        "trading_days": 252,
+        "trades_per_day": 2.73,
+        "pct_days_ge_1": 86.5,
+        "pct_days_ge_2": 46.4,
+        "net_usd": 11803.22,
+        "return_pct": 236.06,
+        "win_rate": 45.41,
+        "profit_factor": 1.305,
+        "expectancy_usd": 17.18,
+        "expectancy_r": 0.1625,
+        "avg_win_usd": 161.95,
+        "avg_loss_usd": 103.26,
+        "realized_rr": 1.57,
+        "avg_planned_risk_usd": 103.18,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1434.21,
+        "max_dd_pct": 12.73,
+        "worst_day_usd": -199.82,
+        "worst_day_pct": -4.0,
+        "max_consec_losses": 8,
+        "sharpe_daily": 2.78,
+        "profitable_months": 11,
+        "total_months": 12,
+        "long": {
+          "trades": 245,
+          "wr": 42.86,
+          "pf": 1.115,
+          "net_usd": 1647.69
+        },
+        "short": {
+          "trades": 442,
+          "wr": 46.83,
+          "pf": 1.416,
+          "net_usd": 10155.53
+        },
+        "exits": {
+          "SL": 367,
+          "BE": 79,
+          "TP": 219,
+          "EOD": 21,
+          "TIME": 1
+        },
+        "cost_model": "stress"
+      },
+      "2026_h1": {
+        "trades": 389,
+        "trading_days": 127,
+        "trades_per_day": 3.06,
+        "pct_days_ge_1": 85.8,
+        "pct_days_ge_2": 48.0,
+        "net_usd": 10120.01,
+        "return_pct": 202.4,
+        "win_rate": 48.59,
+        "profit_factor": 1.486,
+        "expectancy_usd": 26.02,
+        "expectancy_r": 0.2545,
+        "avg_win_usd": 163.68,
+        "avg_loss_usd": 104.08,
+        "realized_rr": 1.57,
+        "avg_planned_risk_usd": 104.0,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1412.91,
+        "max_dd_pct": 12.25,
+        "worst_day_usd": -196.9,
+        "worst_day_pct": -3.94,
+        "max_consec_losses": 8,
+        "sharpe_daily": 4.24,
+        "profitable_months": 6,
+        "total_months": 6,
+        "long": {
+          "trades": 130,
+          "wr": 47.69,
+          "pf": 1.401,
+          "net_usd": 2751.24
+        },
+        "short": {
+          "trades": 259,
+          "wr": 49.03,
+          "pf": 1.528,
+          "net_usd": 7368.77
+        },
+        "exits": {
+          "SL": 197,
+          "BE": 49,
+          "TP": 135,
+          "EOD": 8
+        },
+        "cost_model": "base"
+      },
+      "2026_h2": {
+        "trades": 321,
+        "trading_days": 125,
+        "trades_per_day": 2.57,
+        "pct_days_ge_1": 87.2,
+        "pct_days_ge_2": 48.0,
+        "net_usd": 3998.05,
+        "return_pct": 79.96,
+        "win_rate": 43.61,
+        "profit_factor": 1.221,
+        "expectancy_usd": 12.45,
+        "expectancy_r": 0.1146,
+        "avg_win_usd": 158.02,
+        "avg_loss_usd": 100.14,
+        "realized_rr": 1.58,
+        "avg_planned_risk_usd": 100.29,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1603.4,
+        "max_dd_pct": 23.73,
+        "worst_day_usd": -199.78,
+        "worst_day_pct": -4.0,
+        "max_consec_losses": 8,
+        "sharpe_daily": 2.13,
+        "profitable_months": 5,
+        "total_months": 6,
+        "long": {
+          "trades": 122,
+          "wr": 41.8,
+          "pf": 1.094,
+          "net_usd": 672.37
+        },
+        "short": {
+          "trades": 199,
+          "wr": 44.72,
+          "pf": 1.302,
+          "net_usd": 3325.68
+        },
+        "exits": {
+          "BE": 36,
+          "EOD": 13,
+          "TP": 93,
+          "SL": 177,
+          "TIME": 2
+        },
+        "cost_model": "base"
+      },
+      "2025_base": {
+        "trades": 849,
+        "trading_days": 258,
+        "trades_per_day": 3.29,
+        "pct_days_ge_1": 84.5,
+        "pct_days_ge_2": 69.8,
+        "net_usd": 5836.44,
+        "return_pct": 116.73,
+        "win_rate": 46.29,
+        "profit_factor": 1.187,
+        "expectancy_usd": 6.87,
+        "expectancy_r": 0.125,
+        "avg_win_usd": 94.21,
+        "avg_loss_usd": 68.39,
+        "realized_rr": 1.38,
+        "avg_planned_risk_usd": 69.74,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1758.07,
+        "max_dd_pct": 16.36,
+        "worst_day_usd": -199.2,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 9,
+        "sharpe_daily": 2.25,
+        "profitable_months": 10,
+        "total_months": 12,
+        "long": {
+          "trades": 621,
+          "wr": 47.02,
+          "pf": 1.23,
+          "net_usd": 4860.61
+        },
+        "short": {
+          "trades": 228,
+          "wr": 44.3,
+          "pf": 1.097,
+          "net_usd": 975.84
+        },
+        "exits": {
+          "TP": 232,
+          "TIME": 7,
+          "SL": 436,
+          "BE": 113,
+          "EOD": 61
+        },
+        "cost_model": "base"
+      },
+      "2024_base": {
+        "trades": 773,
+        "trading_days": 259,
+        "trades_per_day": 2.98,
+        "pct_days_ge_1": 83.4,
+        "pct_days_ge_2": 71.0,
+        "net_usd": 1112.18,
+        "return_pct": 22.24,
+        "win_rate": 43.21,
+        "profit_factor": 1.058,
+        "expectancy_usd": 1.44,
+        "expectancy_r": 0.0081,
+        "avg_win_usd": 60.31,
+        "avg_loss_usd": 43.35,
+        "realized_rr": 1.39,
+        "avg_planned_risk_usd": 46.14,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1068.16,
+        "max_dd_pct": 17.02,
+        "worst_day_usd": -198.33,
+        "worst_day_pct": -3.97,
+        "max_consec_losses": 9,
+        "sharpe_daily": 0.63,
+        "profitable_months": 5,
+        "total_months": 12,
+        "long": {
+          "trades": 502,
+          "wr": 44.62,
+          "pf": 1.067,
+          "net_usd": 779.43
+        },
+        "short": {
+          "trades": 271,
+          "wr": 40.59,
+          "pf": 1.045,
+          "net_usd": 332.75
+        },
+        "exits": {
+          "BE": 100,
+          "EOD": 80,
+          "SL": 410,
+          "TP": 174,
+          "TIME": 9
+        },
+        "cost_model": "base"
+      },
+      "2025_monthly": {
+        "202501": {
+          "trades": 95,
+          "wins": 42,
+          "net_usd": 139.24,
+          "wr": 44.2,
+          "pf": 1.06
+        },
+        "202502": {
+          "trades": 76,
+          "wins": 35,
+          "net_usd": 245.53,
+          "wr": 46.1,
+          "pf": 1.11
+        },
+        "202503": {
+          "trades": 86,
+          "wins": 44,
+          "net_usd": 522.4,
+          "wr": 51.2,
+          "pf": 1.24
+        },
+        "202504": {
+          "trades": 52,
+          "wins": 23,
+          "net_usd": 123.66,
+          "wr": 44.2,
+          "pf": 1.05
+        },
+        "202505": {
+          "trades": 63,
+          "wins": 32,
+          "net_usd": 1544.68,
+          "wr": 50.8,
+          "pf": 1.57
+        },
+        "202506": {
+          "trades": 75,
+          "wins": 31,
+          "net_usd": -532.49,
+          "wr": 41.3,
+          "pf": 0.84
+        },
+        "202507": {
+          "trades": 61,
+          "wins": 29,
+          "net_usd": 349.03,
+          "wr": 47.5,
+          "pf": 1.21
+        },
+        "202508": {
+          "trades": 58,
+          "wins": 26,
+          "net_usd": 466.8,
+          "wr": 44.8,
+          "pf": 1.29
+        },
+        "202509": {
+          "trades": 81,
+          "wins": 40,
+          "net_usd": 1128.89,
+          "wr": 49.4,
+          "pf": 1.42
+        },
+        "202510": {
+          "trades": 90,
+          "wins": 45,
+          "net_usd": 1906.32,
+          "wr": 50.0,
+          "pf": 1.46
+        },
+        "202511": {
+          "trades": 47,
+          "wins": 19,
+          "net_usd": 242.5,
+          "wr": 40.4,
+          "pf": 1.09
+        },
+        "202512": {
+          "trades": 65,
+          "wins": 27,
+          "net_usd": -300.12,
+          "wr": 41.5,
+          "pf": 0.91
+        }
+      },
+      "2026_stress_monthly": {
+        "202601": {
+          "trades": 58,
+          "wins": 28,
+          "net_usd": 898.35,
+          "wr": 48.3,
+          "pf": 1.3
+        },
+        "202602": {
+          "trades": 55,
+          "wins": 23,
+          "net_usd": 1020.1,
+          "wr": 41.8,
+          "pf": 1.31
+        },
+        "202603": {
+          "trades": 94,
+          "wins": 50,
+          "net_usd": 3832.85,
+          "wr": 53.2,
+          "pf": 1.81
+        },
+        "202604": {
+          "trades": 42,
+          "wins": 19,
+          "net_usd": 512.65,
+          "wr": 45.2,
+          "pf": 1.21
+        },
+        "202605": {
+          "trades": 72,
+          "wins": 30,
+          "net_usd": 301.73,
+          "wr": 41.7,
+          "pf": 1.07
+        },
+        "202606": {
+          "trades": 66,
+          "wins": 35,
+          "net_usd": 3020.08,
+          "wr": 53.0,
+          "pf": 1.9
+        },
+        "202607": {
+          "trades": 54,
+          "wins": 24,
+          "net_usd": 260.26,
+          "wr": 44.4,
+          "pf": 1.08
+        },
+        "202608": {
+          "trades": 51,
+          "wins": 22,
+          "net_usd": 282.82,
+          "wr": 43.1,
+          "pf": 1.09
+        },
+        "202609": {
+          "trades": 51,
+          "wins": 22,
+          "net_usd": 460.48,
+          "wr": 43.1,
+          "pf": 1.15
+        },
+        "202610": {
+          "trades": 58,
+          "wins": 23,
+          "net_usd": 65.05,
+          "wr": 39.7,
+          "pf": 1.02
+        },
+        "202611": {
+          "trades": 54,
+          "wins": 25,
+          "net_usd": 1681.76,
+          "wr": 46.3,
+          "pf": 1.56
+        },
+        "202612": {
+          "trades": 32,
+          "wins": 11,
+          "net_usd": -532.91,
+          "wr": 34.4,
+          "pf": 0.75
+        }
+      },
+      "2026_by_engine": {
+        "A4_LonPD_BO": {
+          "trades": 165,
+          "wins": 74,
+          "net_usd": 2152.96,
+          "wr": 44.8,
+          "pf": 1.25
+        },
+        "A4_M1_Sweep": {
+          "trades": 167,
+          "wins": 78,
+          "net_usd": 2839.34,
+          "wr": 46.7,
+          "pf": 1.3
+        },
+        "A4_PB_EMA20": {
+          "trades": 235,
+          "wins": 111,
+          "net_usd": 6396.23,
+          "wr": 47.2,
+          "pf": 1.49
+        },
+        "A4_VolExp_TV": {
+          "trades": 143,
+          "wins": 66,
+          "net_usd": 2729.53,
+          "wr": 46.2,
+          "pf": 1.33
+        }
+      },
+      "mc_100k_2026_base": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 14118.06,
+        "obs_sharpe_ann": 3.27,
+        "daily_skew": 1.975,
+        "daily_kurtosis": 7.068,
+        "psr_vs_zero": 0.99997,
+        "dsr_n160": 0.74483,
+        "perm_pval_10k": 0.0002,
+        "mc_net_p05": 7509.1,
+        "mc_net_p25": 11274.88,
+        "mc_net_median": 13999.44,
+        "mc_net_p75": 16809.8,
+        "mc_net_p95": 20961.24,
+        "mc_prob_profitable": 0.9999,
+        "mc_dd_pct_median": 15.02,
+        "mc_dd_pct_p90": 26.13,
+        "mc_dd_pct_p95": 30.82,
+        "mc_dd_pct_p99": 41.87,
+        "mc_dd_usd_p95": 2374.33,
+        "mc_prob_dd_lt_10": 0.1444,
+        "mc_prob_dd_lt_15": 0.4989,
+        "mc_prob_dd_lt_20": 0.7501,
+        "mc_prob_dd_gt_30": 0.0564
+      },
+      "mc_100k_2026_stress": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 11803.22,
+        "obs_sharpe_ann": 2.77,
+        "daily_skew": 2.003,
+        "daily_kurtosis": 6.952,
+        "psr_vs_zero": 0.99954,
+        "dsr_n160": 0.51585,
+        "perm_pval_10k": 0.0015,
+        "mc_net_p05": 5352.54,
+        "mc_net_p25": 9011.52,
+        "mc_net_median": 11724.26,
+        "mc_net_p75": 14486.64,
+        "mc_net_p95": 18710.64,
+        "mc_prob_profitable": 0.9992,
+        "mc_dd_pct_median": 16.98,
+        "mc_dd_pct_p90": 29.62,
+        "mc_dd_pct_p95": 35.05,
+        "mc_dd_pct_p99": 47.91,
+        "mc_dd_usd_p95": 2607.73,
+        "mc_prob_dd_lt_10": 0.0791,
+        "mc_prob_dd_lt_15": 0.3781,
+        "mc_prob_dd_lt_20": 0.6525,
+        "mc_prob_dd_gt_30": 0.0955
+      },
+      "mc_100k_2yr_2025_2026": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 19954.51,
+        "obs_sharpe_ann": 2.79,
+        "daily_skew": 2.128,
+        "daily_kurtosis": 8.912,
+        "psr_vs_zero": 1.0,
+        "dsr_n160": 0.93101,
+        "perm_pval_10k": 0.0,
+        "mc_net_p05": 12048.71,
+        "mc_net_p25": 16625.65,
+        "mc_net_median": 19860.76,
+        "mc_net_p75": 23213.19,
+        "mc_net_p95": 28139.18,
+        "mc_prob_profitable": 1.0,
+        "mc_dd_pct_median": 16.07,
+        "mc_dd_pct_p90": 28.01,
+        "mc_dd_pct_p95": 33.07,
+        "mc_dd_pct_p99": 44.92,
+        "mc_dd_usd_p95": 2733.48,
+        "mc_prob_dd_lt_10": 0.1068,
+        "mc_prob_dd_lt_15": 0.4313,
+        "mc_prob_dd_lt_20": 0.698,
+        "mc_prob_dd_gt_30": 0.0754
+      }
+    },
+    "SISTER_C4_Quad_Online20D_RR20_BE10": {
+      "name": "SISTER_C4_Quad_Online20D_RR20_BE10",
+      "2026_base": {
+        "trades": 751,
+        "trading_days": 252,
+        "trades_per_day": 2.98,
+        "pct_days_ge_1": 86.5,
+        "pct_days_ge_2": 50.4,
+        "net_usd": 12353.13,
+        "return_pct": 247.06,
+        "win_rate": 50.87,
+        "profit_factor": 1.327,
+        "expectancy_usd": 16.45,
+        "expectancy_r": 0.161,
+        "avg_win_usd": 131.17,
+        "avg_loss_usd": 102.31,
+        "realized_rr": 1.28,
+        "avg_planned_risk_usd": 102.21,
+        "avg_planned_rr": 2.0,
+        "max_dd_usd": 1821.95,
+        "max_dd_pct": 11.87,
+        "worst_day_usd": -198.83,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 8,
+        "sharpe_daily": 3.0,
+        "profitable_months": 9,
+        "total_months": 12,
+        "monthly": {
+          "202601": {
+            "trades": 80,
+            "wins": 44,
+            "net_usd": 1176.87,
+            "wr": 55.0,
+            "pf": 1.32
+          },
+          "202602": {
+            "trades": 56,
+            "wins": 32,
+            "net_usd": 2060.53,
+            "wr": 57.1,
+            "pf": 1.82
+          },
+          "202603": {
+            "trades": 79,
+            "wins": 40,
+            "net_usd": 2177.7,
+            "wr": 50.6,
+            "pf": 1.53
+          },
+          "202604": {
+            "trades": 50,
+            "wins": 27,
+            "net_usd": 909.49,
+            "wr": 54.0,
+            "pf": 1.38
+          },
+          "202605": {
+            "trades": 80,
+            "wins": 37,
+            "net_usd": 726.17,
+            "wr": 46.2,
+            "pf": 1.16
+          },
+          "202606": {
+            "trades": 67,
+            "wins": 40,
+            "net_usd": 2931.89,
+            "wr": 59.7,
+            "pf": 2.01
+          },
+          "202607": {
+            "trades": 60,
+            "wins": 31,
+            "net_usd": 843.06,
+            "wr": 51.7,
+            "pf": 1.29
+          },
+          "202608": {
+            "trades": 58,
+            "wins": 30,
+            "net_usd": 159.64,
+            "wr": 51.7,
+            "pf": 1.05
+          },
+          "202609": {
+            "trades": 57,
+            "wins": 23,
+            "net_usd": -349.72,
+            "wr": 40.4,
+            "pf": 0.9
+          },
+          "202610": {
+            "trades": 55,
+            "wins": 22,
+            "net_usd": -748.26,
+            "wr": 40.0,
+            "pf": 0.74
+          },
+          "202611": {
+            "trades": 67,
+            "wins": 37,
+            "net_usd": 2756.16,
+            "wr": 55.2,
+            "pf": 1.89
+          },
+          "202612": {
+            "trades": 42,
+            "wins": 19,
+            "net_usd": -290.4,
+            "wr": 45.2,
+            "pf": 0.87
+          }
+        },
+        "long": {
+          "trades": 292,
+          "wr": 51.71,
+          "pf": 1.257,
+          "net_usd": 3673.96
+        },
+        "short": {
+          "trades": 459,
+          "wr": 50.33,
+          "pf": 1.37,
+          "net_usd": 8679.17
+        },
+        "exits": {
+          "SL": 364,
+          "BE": 131,
+          "TP": 241,
+          "EOD": 14,
+          "TIME": 1
+        },
+        "cost_model": "base",
+        "skipped": {
+          "in_trade_or_cooldown": 1384,
+          "daily_4pct_cap": 1121
+        }
+      },
+      "2026_stress": {
+        "trades": 717,
+        "trading_days": 252,
+        "trades_per_day": 2.85,
+        "pct_days_ge_1": 86.5,
+        "pct_days_ge_2": 48.0,
+        "net_usd": 9679.16,
+        "return_pct": 193.58,
+        "win_rate": 49.37,
+        "profit_factor": 1.259,
+        "expectancy_usd": 13.5,
+        "expectancy_r": 0.1279,
+        "avg_win_usd": 132.91,
+        "avg_loss_usd": 102.95,
+        "realized_rr": 1.29,
+        "avg_planned_risk_usd": 103.13,
+        "avg_planned_rr": 2.0,
+        "max_dd_usd": 1579.39,
+        "max_dd_pct": 15.63,
+        "worst_day_usd": -199.82,
+        "worst_day_pct": -4.0,
+        "max_consec_losses": 8,
+        "sharpe_daily": 2.45,
+        "profitable_months": 10,
+        "total_months": 12,
+        "long": {
+          "trades": 272,
+          "wr": 48.9,
+          "pf": 1.188,
+          "net_usd": 2663.14
+        },
+        "short": {
+          "trades": 445,
+          "wr": 49.66,
+          "pf": 1.303,
+          "net_usd": 7016.01
+        },
+        "exits": {
+          "SL": 357,
+          "BE": 118,
+          "TP": 227,
+          "EOD": 15
+        },
+        "cost_model": "stress"
+      },
+      "2026_h1": {
+        "trades": 412,
+        "trading_days": 127,
+        "trades_per_day": 3.24,
+        "pct_days_ge_1": 85.8,
+        "pct_days_ge_2": 49.6,
+        "net_usd": 9982.64,
+        "return_pct": 199.65,
+        "win_rate": 53.4,
+        "profit_factor": 1.498,
+        "expectancy_usd": 24.23,
+        "expectancy_r": 0.2382,
+        "avg_win_usd": 136.43,
+        "avg_loss_usd": 104.33,
+        "realized_rr": 1.31,
+        "avg_planned_risk_usd": 103.84,
+        "avg_planned_rr": 2.0,
+        "max_dd_usd": 914.61,
+        "max_dd_pct": 11.87,
+        "worst_day_usd": -193.04,
+        "worst_day_pct": -3.86,
+        "max_consec_losses": 7,
+        "sharpe_daily": 4.34,
+        "profitable_months": 6,
+        "total_months": 6,
+        "long": {
+          "trades": 162,
+          "wr": 53.7,
+          "pf": 1.433,
+          "net_usd": 3340.49
+        },
+        "short": {
+          "trades": 250,
+          "wr": 53.2,
+          "pf": 1.539,
+          "net_usd": 6642.15
+        },
+        "exits": {
+          "SL": 190,
+          "BE": 71,
+          "TP": 145,
+          "EOD": 6
+        },
+        "cost_model": "base"
+      },
+      "2026_h2": {
+        "trades": 339,
+        "trading_days": 125,
+        "trades_per_day": 2.71,
+        "pct_days_ge_1": 87.2,
+        "pct_days_ge_2": 51.2,
+        "net_usd": 2370.48,
+        "return_pct": 47.41,
+        "win_rate": 47.79,
+        "profit_factor": 1.134,
+        "expectancy_usd": 6.99,
+        "expectancy_r": 0.0673,
+        "avg_win_usd": 124.03,
+        "avg_loss_usd": 100.13,
+        "realized_rr": 1.24,
+        "avg_planned_risk_usd": 100.22,
+        "avg_planned_rr": 2.0,
+        "max_dd_usd": 1821.95,
+        "max_dd_pct": 27.89,
+        "worst_day_usd": -198.83,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 8,
+        "sharpe_daily": 1.34,
+        "profitable_months": 3,
+        "total_months": 6,
+        "long": {
+          "trades": 130,
+          "wr": 49.23,
+          "pf": 1.051,
+          "net_usd": 333.47
+        },
+        "short": {
+          "trades": 209,
+          "wr": 46.89,
+          "pf": 1.183,
+          "net_usd": 2037.01
+        },
+        "exits": {
+          "BE": 60,
+          "SL": 174,
+          "TP": 96,
+          "EOD": 8,
+          "TIME": 1
+        },
+        "cost_model": "base"
+      },
+      "2025_base": {
+        "trades": 921,
+        "trading_days": 258,
+        "trades_per_day": 3.57,
+        "pct_days_ge_1": 84.5,
+        "pct_days_ge_2": 72.1,
+        "net_usd": 6574.34,
+        "return_pct": 131.49,
+        "win_rate": 51.36,
+        "profit_factor": 1.211,
+        "expectancy_usd": 7.14,
+        "expectancy_r": 0.1238,
+        "avg_win_usd": 79.92,
+        "avg_loss_usd": 69.7,
+        "realized_rr": 1.15,
+        "avg_planned_risk_usd": 70.27,
+        "avg_planned_rr": 2.0,
+        "max_dd_usd": 1990.39,
+        "max_dd_pct": 15.16,
+        "worst_day_usd": -199.2,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 9,
+        "sharpe_daily": 2.51,
+        "profitable_months": 10,
+        "total_months": 12,
+        "long": {
+          "trades": 662,
+          "wr": 51.81,
+          "pf": 1.278,
+          "net_usd": 5801.83
+        },
+        "short": {
+          "trades": 259,
+          "wr": 50.19,
+          "pf": 1.074,
+          "net_usd": 772.51
+        },
+        "exits": {
+          "TP": 263,
+          "BE": 170,
+          "SL": 434,
+          "EOD": 51,
+          "TIME": 3
+        },
+        "cost_model": "base"
+      },
+      "2024_base": {
+        "trades": 853,
+        "trading_days": 259,
+        "trades_per_day": 3.29,
+        "pct_days_ge_1": 83.4,
+        "pct_days_ge_2": 71.4,
+        "net_usd": -112.79,
+        "return_pct": -2.26,
+        "win_rate": 48.53,
+        "profit_factor": 0.994,
+        "expectancy_usd": -0.13,
+        "expectancy_r": -0.0229,
+        "avg_win_usd": 46.55,
+        "avg_loss_usd": 44.15,
+        "realized_rr": 1.05,
+        "avg_planned_risk_usd": 46.63,
+        "avg_planned_rr": 2.0,
+        "max_dd_usd": 1001.78,
+        "max_dd_pct": 18.41,
+        "worst_day_usd": -193.26,
+        "worst_day_pct": -3.87,
+        "max_consec_losses": 9,
+        "sharpe_daily": -0.07,
+        "profitable_months": 6,
+        "total_months": 12,
+        "long": {
+          "trades": 546,
+          "wr": 49.82,
+          "pf": 0.964,
+          "net_usd": -421.88
+        },
+        "short": {
+          "trades": 307,
+          "wr": 46.25,
+          "pf": 1.041,
+          "net_usd": 309.09
+        },
+        "exits": {
+          "BE": 180,
+          "SL": 413,
+          "EOD": 66,
+          "TP": 189,
+          "TIME": 5
+        },
+        "cost_model": "base"
+      },
+      "2025_monthly": {
+        "202501": {
+          "trades": 96,
+          "wins": 47,
+          "net_usd": 40.57,
+          "wr": 49.0,
+          "pf": 1.02
+        },
+        "202502": {
+          "trades": 80,
+          "wins": 38,
+          "net_usd": 173.31,
+          "wr": 47.5,
+          "pf": 1.08
+        },
+        "202503": {
+          "trades": 95,
+          "wins": 54,
+          "net_usd": 822.69,
+          "wr": 56.8,
+          "pf": 1.39
+        },
+        "202504": {
+          "trades": 56,
+          "wins": 30,
+          "net_usd": 529.36,
+          "wr": 53.6,
+          "pf": 1.22
+        },
+        "202505": {
+          "trades": 73,
+          "wins": 42,
+          "net_usd": 1222.19,
+          "wr": 57.5,
+          "pf": 1.43
+        },
+        "202506": {
+          "trades": 86,
+          "wins": 42,
+          "net_usd": 264.8,
+          "wr": 48.8,
+          "pf": 1.08
+        },
+        "202507": {
+          "trades": 69,
+          "wins": 35,
+          "net_usd": 286.86,
+          "wr": 50.7,
+          "pf": 1.16
+        },
+        "202508": {
+          "trades": 62,
+          "wins": 31,
+          "net_usd": 252.1,
+          "wr": 50.0,
+          "pf": 1.16
+        },
+        "202509": {
+          "trades": 84,
+          "wins": 51,
+          "net_usd": 1421.04,
+          "wr": 60.7,
+          "pf": 1.67
+        },
+        "202510": {
+          "trades": 98,
+          "wins": 51,
+          "net_usd": 2241.54,
+          "wr": 52.0,
+          "pf": 1.51
+        },
+        "202511": {
+          "trades": 50,
+          "wins": 21,
+          "net_usd": -165.28,
+          "wr": 42.0,
+          "pf": 0.94
+        },
+        "202512": {
+          "trades": 72,
+          "wins": 31,
+          "net_usd": -514.84,
+          "wr": 43.1,
+          "pf": 0.86
+        }
+      },
+      "2026_stress_monthly": {
+        "202601": {
+          "trades": 64,
+          "wins": 32,
+          "net_usd": 731.26,
+          "wr": 50.0,
+          "pf": 1.22
+        },
+        "202602": {
+          "trades": 56,
+          "wins": 29,
+          "net_usd": 1096.19,
+          "wr": 51.8,
+          "pf": 1.39
+        },
+        "202603": {
+          "trades": 79,
+          "wins": 40,
+          "net_usd": 1913.75,
+          "wr": 50.6,
+          "pf": 1.46
+        },
+        "202604": {
+          "trades": 49,
+          "wins": 25,
+          "net_usd": 789.34,
+          "wr": 51.0,
+          "pf": 1.32
+        },
+        "202605": {
+          "trades": 80,
+          "wins": 36,
+          "net_usd": 549.02,
+          "wr": 45.0,
+          "pf": 1.12
+        },
+        "202606": {
+          "trades": 68,
+          "wins": 40,
+          "net_usd": 2775.26,
+          "wr": 58.8,
+          "pf": 1.92
+        },
+        "202607": {
+          "trades": 61,
+          "wins": 31,
+          "net_usd": 545.74,
+          "wr": 50.8,
+          "pf": 1.18
+        },
+        "202608": {
+          "trades": 56,
+          "wins": 27,
+          "net_usd": 193.14,
+          "wr": 48.2,
+          "pf": 1.06
+        },
+        "202609": {
+          "trades": 52,
+          "wins": 22,
+          "net_usd": 52.16,
+          "wr": 42.3,
+          "pf": 1.02
+        },
+        "202610": {
+          "trades": 63,
+          "wins": 28,
+          "net_usd": -167.38,
+          "wr": 44.4,
+          "pf": 0.95
+        },
+        "202611": {
+          "trades": 54,
+          "wins": 29,
+          "net_usd": 2021.85,
+          "wr": 53.7,
+          "pf": 1.78
+        },
+        "202612": {
+          "trades": 35,
+          "wins": 15,
+          "net_usd": -821.18,
+          "wr": 42.9,
+          "pf": 0.59
+        }
+      },
+      "2026_by_engine": {
+        "A4_LonPD_BO": {
+          "trades": 177,
+          "wins": 89,
+          "net_usd": 3242.62,
+          "wr": 50.3,
+          "pf": 1.39
+        },
+        "A4_M1_Sweep": {
+          "trades": 168,
+          "wins": 81,
+          "net_usd": 956.23,
+          "wr": 48.2,
+          "pf": 1.11
+        },
+        "A4_PB_EMA20": {
+          "trades": 259,
+          "wins": 136,
+          "net_usd": 5990.6,
+          "wr": 52.5,
+          "pf": 1.46
+        },
+        "A4_VolExp_TV": {
+          "trades": 147,
+          "wins": 76,
+          "net_usd": 2163.67,
+          "wr": 51.7,
+          "pf": 1.29
+        }
+      },
+      "mc_100k_2026_base": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 12353.13,
+        "obs_sharpe_ann": 2.99,
+        "daily_skew": 2.035,
+        "daily_kurtosis": 7.416,
+        "psr_vs_zero": 0.99986,
+        "dsr_n160": 0.62231,
+        "perm_pval_10k": 0.0006,
+        "mc_net_p05": 6236.7,
+        "mc_net_p25": 9774.92,
+        "mc_net_median": 12282.1,
+        "mc_net_p75": 14850.89,
+        "mc_net_p95": 18657.04,
+        "mc_prob_profitable": 0.9997,
+        "mc_dd_pct_median": 15.65,
+        "mc_dd_pct_p90": 27.3,
+        "mc_dd_pct_p95": 32.3,
+        "mc_dd_pct_p99": 44.38,
+        "mc_dd_usd_p95": 2430.95,
+        "mc_prob_dd_lt_10": 0.1196,
+        "mc_prob_dd_lt_15": 0.4581,
+        "mc_prob_dd_lt_20": 0.7202,
+        "mc_prob_dd_gt_30": 0.0685
+      },
+      "mc_100k_2026_stress": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 9679.16,
+        "obs_sharpe_ann": 2.45,
+        "daily_skew": 1.999,
+        "daily_kurtosis": 6.978,
+        "psr_vs_zero": 0.99792,
+        "dsr_n160": 0.368,
+        "perm_pval_10k": 0.0038,
+        "mc_net_p05": 4099.75,
+        "mc_net_p25": 7309.67,
+        "mc_net_median": 9606.48,
+        "mc_net_p75": 11976.98,
+        "mc_net_p95": 15435.54,
+        "mc_prob_profitable": 0.9984,
+        "mc_dd_pct_median": 17.53,
+        "mc_dd_pct_p90": 30.32,
+        "mc_dd_pct_p95": 35.89,
+        "mc_dd_pct_p99": 48.98,
+        "mc_dd_usd_p95": 2590.83,
+        "mc_prob_dd_lt_10": 0.0653,
+        "mc_prob_dd_lt_15": 0.3443,
+        "mc_prob_dd_lt_20": 0.627,
+        "mc_prob_dd_gt_30": 0.1041
+      },
+      "mc_100k_2yr_2025_2026": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 18927.47,
+        "obs_sharpe_ann": 2.73,
+        "daily_skew": 2.09,
+        "daily_kurtosis": 8.809,
+        "psr_vs_zero": 1.0,
+        "dsr_n160": 0.91439,
+        "perm_pval_10k": 0.0,
+        "mc_net_p05": 11607.36,
+        "mc_net_p25": 15834.28,
+        "mc_net_median": 18854.26,
+        "mc_net_p75": 21950.93,
+        "mc_net_p95": 26522.28,
+        "mc_prob_profitable": 1.0,
+        "mc_dd_pct_median": 15.59,
+        "mc_dd_pct_p90": 26.97,
+        "mc_dd_pct_p95": 31.76,
+        "mc_dd_pct_p99": 43.18,
+        "mc_dd_usd_p95": 2616.09,
+        "mc_prob_dd_lt_10": 0.1172,
+        "mc_prob_dd_lt_15": 0.4607,
+        "mc_prob_dd_lt_20": 0.7266,
+        "mc_prob_dd_gt_30": 0.0649
+      }
+    },
+    "RUNNER_C5_Core5_Online20D_RR22_BE13": {
+      "name": "RUNNER_C5_Core5_Online20D_RR22_BE13",
+      "2026_base": {
+        "trades": 807,
+        "trading_days": 252,
+        "trades_per_day": 3.2,
+        "pct_days_ge_1": 87.7,
+        "pct_days_ge_2": 59.1,
+        "net_usd": 15363.18,
+        "return_pct": 307.26,
+        "win_rate": 46.34,
+        "profit_factor": 1.354,
+        "expectancy_usd": 19.04,
+        "expectancy_r": 0.1908,
+        "avg_win_usd": 157.08,
+        "avg_loss_usd": 100.19,
+        "realized_rr": 1.57,
+        "avg_planned_risk_usd": 100.02,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1438.08,
+        "max_dd_pct": 18.3,
+        "worst_day_usd": -198.83,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 8,
+        "sharpe_daily": 3.44,
+        "profitable_months": 11,
+        "total_months": 12,
+        "monthly": {
+          "202601": {
+            "trades": 57,
+            "wins": 25,
+            "net_usd": 415.38,
+            "wr": 43.9,
+            "pf": 1.13
+          },
+          "202602": {
+            "trades": 55,
+            "wins": 25,
+            "net_usd": 1510.63,
+            "wr": 45.5,
+            "pf": 1.5
+          },
+          "202603": {
+            "trades": 97,
+            "wins": 51,
+            "net_usd": 3484.74,
+            "wr": 52.6,
+            "pf": 1.72
+          },
+          "202604": {
+            "trades": 59,
+            "wins": 25,
+            "net_usd": 659.4,
+            "wr": 42.4,
+            "pf": 1.19
+          },
+          "202605": {
+            "trades": 84,
+            "wins": 35,
+            "net_usd": 788.1,
+            "wr": 41.7,
+            "pf": 1.16
+          },
+          "202606": {
+            "trades": 74,
+            "wins": 42,
+            "net_usd": 3890.84,
+            "wr": 56.8,
+            "pf": 2.16
+          },
+          "202607": {
+            "trades": 61,
+            "wins": 28,
+            "net_usd": 968.43,
+            "wr": 45.9,
+            "pf": 1.31
+          },
+          "202608": {
+            "trades": 63,
+            "wins": 29,
+            "net_usd": 545.52,
+            "wr": 46.0,
+            "pf": 1.16
+          },
+          "202609": {
+            "trades": 86,
+            "wins": 41,
+            "net_usd": 1729.65,
+            "wr": 47.7,
+            "pf": 1.38
+          },
+          "202610": {
+            "trades": 55,
+            "wins": 21,
+            "net_usd": -831.08,
+            "wr": 38.2,
+            "pf": 0.72
+          },
+          "202611": {
+            "trades": 68,
+            "wins": 31,
+            "net_usd": 1593.17,
+            "wr": 45.6,
+            "pf": 1.43
+          },
+          "202612": {
+            "trades": 48,
+            "wins": 21,
+            "net_usd": 608.39,
+            "wr": 43.8,
+            "pf": 1.23
+          }
+        },
+        "long": {
+          "trades": 284,
+          "wr": 44.37,
+          "pf": 1.229,
+          "net_usd": 3554.57
+        },
+        "short": {
+          "trades": 523,
+          "wr": 47.42,
+          "pf": 1.424,
+          "net_usd": 11808.61
+        },
+        "exits": {
+          "SL": 426,
+          "BE": 97,
+          "TP": 261,
+          "EOD": 21,
+          "TIME": 2
+        },
+        "cost_model": "base",
+        "skipped": {
+          "in_trade_or_cooldown": 1609,
+          "daily_4pct_cap": 1031
+        }
+      },
+      "2026_stress": {
+        "trades": 792,
+        "trading_days": 252,
+        "trades_per_day": 3.14,
+        "pct_days_ge_1": 87.7,
+        "pct_days_ge_2": 57.5,
+        "net_usd": 12819.77,
+        "return_pct": 256.4,
+        "win_rate": 45.33,
+        "profit_factor": 1.292,
+        "expectancy_usd": 16.19,
+        "expectancy_r": 0.1628,
+        "avg_win_usd": 157.97,
+        "avg_loss_usd": 101.36,
+        "realized_rr": 1.56,
+        "avg_planned_risk_usd": 100.82,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1830.86,
+        "max_dd_pct": 18.76,
+        "worst_day_usd": -199.7,
+        "worst_day_pct": -3.99,
+        "max_consec_losses": 9,
+        "sharpe_daily": 2.91,
+        "profitable_months": 11,
+        "total_months": 12,
+        "long": {
+          "trades": 274,
+          "wr": 42.34,
+          "pf": 1.104,
+          "net_usd": 1635.02
+        },
+        "short": {
+          "trades": 518,
+          "wr": 46.91,
+          "pf": 1.398,
+          "net_usd": 11184.75
+        },
+        "exits": {
+          "SL": 425,
+          "BE": 90,
+          "TP": 255,
+          "EOD": 21,
+          "TIME": 1
+        },
+        "cost_model": "stress"
+      },
+      "2026_h1": {
+        "trades": 426,
+        "trading_days": 127,
+        "trades_per_day": 3.35,
+        "pct_days_ge_1": 85.8,
+        "pct_days_ge_2": 56.7,
+        "net_usd": 10749.1,
+        "return_pct": 214.98,
+        "win_rate": 47.65,
+        "profit_factor": 1.47,
+        "expectancy_usd": 25.23,
+        "expectancy_r": 0.2501,
+        "avg_win_usd": 165.73,
+        "avg_loss_usd": 102.66,
+        "realized_rr": 1.61,
+        "avg_planned_risk_usd": 102.81,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1412.91,
+        "max_dd_pct": 18.3,
+        "worst_day_usd": -196.9,
+        "worst_day_pct": -3.94,
+        "max_consec_losses": 8,
+        "sharpe_daily": 4.44,
+        "profitable_months": 6,
+        "total_months": 6,
+        "long": {
+          "trades": 138,
+          "wr": 45.65,
+          "pf": 1.313,
+          "net_usd": 2308.6
+        },
+        "short": {
+          "trades": 288,
+          "wr": 48.61,
+          "pf": 1.544,
+          "net_usd": 8440.5
+        },
+        "exits": {
+          "SL": 220,
+          "BE": 49,
+          "TP": 149,
+          "EOD": 8
+        },
+        "cost_model": "base"
+      },
+      "2026_h2": {
+        "trades": 381,
+        "trading_days": 125,
+        "trades_per_day": 3.05,
+        "pct_days_ge_1": 89.6,
+        "pct_days_ge_2": 61.6,
+        "net_usd": 4614.08,
+        "return_pct": 92.28,
+        "win_rate": 44.88,
+        "profit_factor": 1.225,
+        "expectancy_usd": 12.11,
+        "expectancy_r": 0.1246,
+        "avg_win_usd": 146.81,
+        "avg_loss_usd": 97.57,
+        "realized_rr": 1.5,
+        "avg_planned_risk_usd": 96.91,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1438.08,
+        "max_dd_pct": 17.35,
+        "worst_day_usd": -198.83,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 8,
+        "sharpe_daily": 2.29,
+        "profitable_months": 5,
+        "total_months": 6,
+        "long": {
+          "trades": 146,
+          "wr": 43.15,
+          "pf": 1.153,
+          "net_usd": 1245.97
+        },
+        "short": {
+          "trades": 235,
+          "wr": 45.96,
+          "pf": 1.272,
+          "net_usd": 3368.11
+        },
+        "exits": {
+          "BE": 48,
+          "EOD": 13,
+          "TP": 112,
+          "SL": 206,
+          "TIME": 2
+        },
+        "cost_model": "base"
+      },
+      "2025_base": {
+        "trades": 933,
+        "trading_days": 258,
+        "trades_per_day": 3.62,
+        "pct_days_ge_1": 89.9,
+        "pct_days_ge_2": 76.4,
+        "net_usd": 4140.48,
+        "return_pct": 82.81,
+        "win_rate": 44.59,
+        "profit_factor": 1.123,
+        "expectancy_usd": 4.44,
+        "expectancy_r": 0.0725,
+        "avg_win_usd": 90.8,
+        "avg_loss_usd": 65.05,
+        "realized_rr": 1.4,
+        "avg_planned_risk_usd": 67.28,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1983.45,
+        "max_dd_pct": 21.56,
+        "worst_day_usd": -199.2,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 10,
+        "sharpe_daily": 1.53,
+        "profitable_months": 7,
+        "total_months": 12,
+        "long": {
+          "trades": 677,
+          "wr": 45.79,
+          "pf": 1.192,
+          "net_usd": 4322.33
+        },
+        "short": {
+          "trades": 256,
+          "wr": 41.41,
+          "pf": 0.984,
+          "net_usd": -181.85
+        },
+        "exits": {
+          "TP": 243,
+          "TIME": 7,
+          "SL": 496,
+          "BE": 127,
+          "EOD": 60
+        },
+        "cost_model": "base"
+      },
+      "2024_base": {
+        "trades": 872,
+        "trading_days": 259,
+        "trades_per_day": 3.37,
+        "pct_days_ge_1": 86.5,
+        "pct_days_ge_2": 74.5,
+        "net_usd": 870.6,
+        "return_pct": 17.41,
+        "win_rate": 41.63,
+        "profit_factor": 1.042,
+        "expectancy_usd": 1.0,
+        "expectancy_r": 0.0024,
+        "avg_win_usd": 58.97,
+        "avg_loss_usd": 40.35,
+        "realized_rr": 1.46,
+        "avg_planned_risk_usd": 43.61,
+        "avg_planned_rr": 2.2,
+        "max_dd_usd": 1270.54,
+        "max_dd_pct": 19.04,
+        "worst_day_usd": -198.33,
+        "worst_day_pct": -3.97,
+        "max_consec_losses": 10,
+        "sharpe_daily": 0.48,
+        "profitable_months": 6,
+        "total_months": 12,
+        "long": {
+          "trades": 565,
+          "wr": 43.89,
+          "pf": 1.073,
+          "net_usd": 918.32
+        },
+        "short": {
+          "trades": 307,
+          "wr": 37.46,
+          "pf": 0.994,
+          "net_usd": -47.73
+        },
+        "exits": {
+          "BE": 111,
+          "EOD": 80,
+          "SL": 470,
+          "TP": 202,
+          "TIME": 9
+        },
+        "cost_model": "base"
+      },
+      "2025_monthly": {
+        "202501": {
+          "trades": 96,
+          "wins": 42,
+          "net_usd": 133.17,
+          "wr": 43.8,
+          "pf": 1.06
+        },
+        "202502": {
+          "trades": 79,
+          "wins": 35,
+          "net_usd": 82.78,
+          "wr": 44.3,
+          "pf": 1.04
+        },
+        "202503": {
+          "trades": 93,
+          "wins": 48,
+          "net_usd": 687.47,
+          "wr": 51.6,
+          "pf": 1.31
+        },
+        "202504": {
+          "trades": 59,
+          "wins": 23,
+          "net_usd": -327.64,
+          "wr": 39.0,
+          "pf": 0.89
+        },
+        "202505": {
+          "trades": 69,
+          "wins": 34,
+          "net_usd": 1487.47,
+          "wr": 49.3,
+          "pf": 1.51
+        },
+        "202506": {
+          "trades": 78,
+          "wins": 33,
+          "net_usd": -351.19,
+          "wr": 42.3,
+          "pf": 0.89
+        },
+        "202507": {
+          "trades": 75,
+          "wins": 32,
+          "net_usd": 92.14,
+          "wr": 42.7,
+          "pf": 1.05
+        },
+        "202508": {
+          "trades": 67,
+          "wins": 26,
+          "net_usd": -164.0,
+          "wr": 38.8,
+          "pf": 0.91
+        },
+        "202509": {
+          "trades": 85,
+          "wins": 42,
+          "net_usd": 1082.72,
+          "wr": 49.4,
+          "pf": 1.4
+        },
+        "202510": {
+          "trades": 100,
+          "wins": 50,
+          "net_usd": 2100.96,
+          "wr": 50.0,
+          "pf": 1.45
+        },
+        "202511": {
+          "trades": 56,
+          "wins": 20,
+          "net_usd": -209.62,
+          "wr": 35.7,
+          "pf": 0.93
+        },
+        "202512": {
+          "trades": 76,
+          "wins": 31,
+          "net_usd": -473.77,
+          "wr": 40.8,
+          "pf": 0.87
+        }
+      },
+      "2026_stress_monthly": {
+        "202601": {
+          "trades": 57,
+          "wins": 25,
+          "net_usd": 366.88,
+          "wr": 43.9,
+          "pf": 1.12
+        },
+        "202602": {
+          "trades": 55,
+          "wins": 23,
+          "net_usd": 1020.1,
+          "wr": 41.8,
+          "pf": 1.31
+        },
+        "202603": {
+          "trades": 96,
+          "wins": 51,
+          "net_usd": 3747.09,
+          "wr": 53.1,
+          "pf": 1.78
+        },
+        "202604": {
+          "trades": 59,
+          "wins": 25,
+          "net_usd": 610.3,
+          "wr": 42.4,
+          "pf": 1.17
+        },
+        "202605": {
+          "trades": 84,
+          "wins": 35,
+          "net_usd": 715.5,
+          "wr": 41.7,
+          "pf": 1.14
+        },
+        "202606": {
+          "trades": 72,
+          "wins": 39,
+          "net_usd": 3497.77,
+          "wr": 54.2,
+          "pf": 2.0
+        },
+        "202607": {
+          "trades": 59,
+          "wins": 26,
+          "net_usd": 379.53,
+          "wr": 44.1,
+          "pf": 1.12
+        },
+        "202608": {
+          "trades": 60,
+          "wins": 26,
+          "net_usd": 272.32,
+          "wr": 43.3,
+          "pf": 1.08
+        },
+        "202609": {
+          "trades": 87,
+          "wins": 42,
+          "net_usd": 1889.15,
+          "wr": 48.3,
+          "pf": 1.41
+        },
+        "202610": {
+          "trades": 62,
+          "wins": 26,
+          "net_usd": 21.94,
+          "wr": 41.9,
+          "pf": 1.01
+        },
+        "202611": {
+          "trades": 58,
+          "wins": 24,
+          "net_usd": 690.41,
+          "wr": 41.4,
+          "pf": 1.2
+        },
+        "202612": {
+          "trades": 43,
+          "wins": 17,
+          "net_usd": -391.23,
+          "wr": 39.5,
+          "pf": 0.85
+        }
+      },
+      "2026_by_engine": {
+        "A4_LonPD_BO": {
+          "trades": 165,
+          "wins": 75,
+          "net_usd": 2417.97,
+          "wr": 45.5,
+          "pf": 1.29
+        },
+        "A4_M1_Sweep": {
+          "trades": 179,
+          "wins": 83,
+          "net_usd": 3015.8,
+          "wr": 46.4,
+          "pf": 1.3
+        },
+        "A4_PB_EMA20": {
+          "trades": 243,
+          "wins": 112,
+          "net_usd": 5701.98,
+          "wr": 46.1,
+          "pf": 1.42
+        },
+        "A4_VolExp_TV": {
+          "trades": 145,
+          "wins": 65,
+          "net_usd": 2180.63,
+          "wr": 44.8,
+          "pf": 1.26
+        },
+        "A2_S7A_SessOpen": {
+          "trades": 75,
+          "wins": 39,
+          "net_usd": 2046.8,
+          "wr": 52.0,
+          "pf": 1.75
+        }
+      },
+      "mc_100k_2026_base": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 15363.18,
+        "obs_sharpe_ann": 3.43,
+        "daily_skew": 1.856,
+        "daily_kurtosis": 6.493,
+        "psr_vs_zero": 0.99999,
+        "dsr_n160": 0.80312,
+        "perm_pval_10k": 0.0001,
+        "mc_net_p05": 8386.08,
+        "mc_net_p25": 12397.66,
+        "mc_net_median": 15285.12,
+        "mc_net_p75": 18249.34,
+        "mc_net_p95": 22642.54,
+        "mc_prob_profitable": 0.9999,
+        "mc_dd_pct_median": 14.93,
+        "mc_dd_pct_p90": 26.18,
+        "mc_dd_pct_p95": 30.98,
+        "mc_dd_pct_p99": 42.34,
+        "mc_dd_usd_p95": 2425.81,
+        "mc_prob_dd_lt_10": 0.1528,
+        "mc_prob_dd_lt_15": 0.5045,
+        "mc_prob_dd_lt_20": 0.7531,
+        "mc_prob_dd_gt_30": 0.0579
+      },
+      "mc_100k_2026_stress": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 12819.77,
+        "obs_sharpe_ann": 2.91,
+        "daily_skew": 1.901,
+        "daily_kurtosis": 6.501,
+        "psr_vs_zero": 0.99974,
+        "dsr_n160": 0.5804,
+        "perm_pval_10k": 0.0013,
+        "mc_net_p05": 6067.07,
+        "mc_net_p25": 9909.79,
+        "mc_net_median": 12724.37,
+        "mc_net_p75": 15611.58,
+        "mc_net_p95": 20036.71,
+        "mc_prob_profitable": 0.9995,
+        "mc_dd_pct_median": 17.2,
+        "mc_dd_pct_p90": 30.39,
+        "mc_dd_pct_p95": 36.0,
+        "mc_dd_pct_p99": 49.41,
+        "mc_dd_usd_p95": 2733.04,
+        "mc_prob_dd_lt_10": 0.0821,
+        "mc_prob_dd_lt_15": 0.3697,
+        "mc_prob_dd_lt_20": 0.6382,
+        "mc_prob_dd_gt_30": 0.1048
+      },
+      "mc_100k_2yr_2025_2026": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 19503.66,
+        "obs_sharpe_ann": 2.62,
+        "daily_skew": 2.046,
+        "daily_kurtosis": 8.347,
+        "psr_vs_zero": 0.99999,
+        "dsr_n160": 0.88,
+        "perm_pval_10k": 0.0001,
+        "mc_net_p05": 11118.4,
+        "mc_net_p25": 15970.65,
+        "mc_net_median": 19436.03,
+        "mc_net_p75": 22979.76,
+        "mc_net_p95": 28231.24,
+        "mc_prob_profitable": 1.0,
+        "mc_dd_pct_median": 17.93,
+        "mc_dd_pct_p90": 31.7,
+        "mc_dd_pct_p95": 37.7,
+        "mc_dd_pct_p99": 52.45,
+        "mc_dd_usd_p95": 3105.15,
+        "mc_prob_dd_lt_10": 0.0641,
+        "mc_prob_dd_lt_15": 0.3323,
+        "mc_prob_dd_lt_20": 0.6019,
+        "mc_prob_dd_gt_30": 0.1228
+      }
+    },
+    "MULTI_M6_Core5_FV15m_RR22_BE13": {
+      "name": "MULTI_M6_Core5_FV15m_RR22_BE13",
+      "2026_base": {
+        "trades": 1060,
+        "trading_days": 252,
+        "trades_per_day": 4.21,
+        "pct_days_ge_1": 96.0,
+        "pct_days_ge_2": 86.9,
+        "net_usd": 14527.62,
+        "return_pct": 290.55,
+        "win_rate": 46.7,
+        "profit_factor": 1.276,
+        "expectancy_usd": 13.71,
+        "expectancy_r": 0.1462,
+        "avg_win_usd": 135.78,
+        "avg_loss_usd": 93.24,
+        "realized_rr": 1.46,
+        "avg_planned_risk_usd": 92.35,
+        "avg_planned_rr": 2.26,
+        "max_dd_usd": 1585.4,
+        "max_dd_pct": 23.59,
+        "worst_day_usd": -263.35,
+        "worst_day_pct": -5.27,
+        "max_consec_losses": 10,
+        "sharpe_daily": 3.09,
+        "profitable_months": 11,
+        "total_months": 12,
+        "monthly": {
+          "202601": {
+            "trades": 76,
+            "wins": 31,
+            "net_usd": 357.39,
+            "wr": 40.8,
+            "pf": 1.08
+          },
+          "202602": {
+            "trades": 76,
+            "wins": 36,
+            "net_usd": 1365.84,
+            "wr": 47.4,
+            "pf": 1.35
+          },
+          "202603": {
+            "trades": 102,
+            "wins": 50,
+            "net_usd": 1978.7,
+            "wr": 49.0,
+            "pf": 1.37
+          },
+          "202604": {
+            "trades": 87,
+            "wins": 42,
+            "net_usd": 888.79,
+            "wr": 48.3,
+            "pf": 1.2
+          },
+          "202605": {
+            "trades": 104,
+            "wins": 45,
+            "net_usd": 837.37,
+            "wr": 43.3,
+            "pf": 1.15
+          },
+          "202606": {
+            "trades": 95,
+            "wins": 46,
+            "net_usd": 3080.69,
+            "wr": 48.4,
+            "pf": 1.67
+          },
+          "202607": {
+            "trades": 85,
+            "wins": 40,
+            "net_usd": 493.63,
+            "wr": 47.1,
+            "pf": 1.12
+          },
+          "202608": {
+            "trades": 94,
+            "wins": 48,
+            "net_usd": 1660.63,
+            "wr": 51.1,
+            "pf": 1.38
+          },
+          "202609": {
+            "trades": 116,
+            "wins": 52,
+            "net_usd": 1264.53,
+            "wr": 44.8,
+            "pf": 1.21
+          },
+          "202610": {
+            "trades": 85,
+            "wins": 40,
+            "net_usd": -858.13,
+            "wr": 47.1,
+            "pf": 0.76
+          },
+          "202611": {
+            "trades": 74,
+            "wins": 36,
+            "net_usd": 2292.55,
+            "wr": 48.6,
+            "pf": 1.67
+          },
+          "202612": {
+            "trades": 66,
+            "wins": 29,
+            "net_usd": 1165.63,
+            "wr": 43.9,
+            "pf": 1.36
+          }
+        },
+        "long": {
+          "trades": 425,
+          "wr": 44.24,
+          "pf": 1.141,
+          "net_usd": 2986.29
+        },
+        "short": {
+          "trades": 635,
+          "wr": 48.35,
+          "pf": 1.366,
+          "net_usd": 11541.32
+        },
+        "exits": {
+          "SL": 557,
+          "BE": 161,
+          "TP": 314,
+          "TIME": 5,
+          "EOD": 23
+        },
+        "cost_model": "base",
+        "skipped": {
+          "in_trade_or_cooldown": 1753,
+          "daily_4pct_cap": 1222
+        }
+      },
+      "2026_stress": {
+        "trades": 1035,
+        "trading_days": 252,
+        "trades_per_day": 4.11,
+        "pct_days_ge_1": 96.0,
+        "pct_days_ge_2": 86.5,
+        "net_usd": 11917.96,
+        "return_pct": 238.36,
+        "win_rate": 45.51,
+        "profit_factor": 1.226,
+        "expectancy_usd": 11.51,
+        "expectancy_r": 0.1194,
+        "avg_win_usd": 137.13,
+        "avg_loss_usd": 93.38,
+        "realized_rr": 1.47,
+        "avg_planned_risk_usd": 92.97,
+        "avg_planned_rr": 2.26,
+        "max_dd_usd": 1617.0,
+        "max_dd_pct": 21.54,
+        "worst_day_usd": -267.35,
+        "worst_day_pct": -5.35,
+        "max_consec_losses": 10,
+        "sharpe_daily": 2.58,
+        "profitable_months": 10,
+        "total_months": 12,
+        "long": {
+          "trades": 410,
+          "wr": 42.93,
+          "pf": 1.057,
+          "net_usd": 1216.91
+        },
+        "short": {
+          "trades": 625,
+          "wr": 47.2,
+          "pf": 1.34,
+          "net_usd": 10701.05
+        },
+        "exits": {
+          "SL": 551,
+          "BE": 153,
+          "TP": 305,
+          "TIME": 4,
+          "EOD": 22
+        },
+        "cost_model": "stress"
+      },
+      "2026_h1": {
+        "trades": 540,
+        "trading_days": 127,
+        "trades_per_day": 4.25,
+        "pct_days_ge_1": 93.7,
+        "pct_days_ge_2": 79.5,
+        "net_usd": 8508.78,
+        "return_pct": 170.18,
+        "win_rate": 46.3,
+        "profit_factor": 1.304,
+        "expectancy_usd": 15.76,
+        "expectancy_r": 0.1596,
+        "avg_win_usd": 145.98,
+        "avg_loss_usd": 96.51,
+        "realized_rr": 1.51,
+        "avg_planned_risk_usd": 97.09,
+        "avg_planned_rr": 2.25,
+        "max_dd_usd": 1585.4,
+        "max_dd_pct": 23.59,
+        "worst_day_usd": -199.71,
+        "worst_day_pct": -3.99,
+        "max_consec_losses": 10,
+        "sharpe_daily": 3.42,
+        "profitable_months": 6,
+        "total_months": 6,
+        "long": {
+          "trades": 198,
+          "wr": 43.43,
+          "pf": 1.096,
+          "net_usd": 987.92
+        },
+        "short": {
+          "trades": 342,
+          "wr": 47.95,
+          "pf": 1.425,
+          "net_usd": 7520.86
+        },
+        "exits": {
+          "SL": 286,
+          "BE": 77,
+          "TP": 165,
+          "TIME": 2,
+          "EOD": 10
+        },
+        "cost_model": "base"
+      },
+      "2026_h2": {
+        "trades": 520,
+        "trading_days": 125,
+        "trades_per_day": 4.16,
+        "pct_days_ge_1": 98.4,
+        "pct_days_ge_2": 94.4,
+        "net_usd": 6018.84,
+        "return_pct": 120.38,
+        "win_rate": 47.12,
+        "profit_factor": 1.244,
+        "expectancy_usd": 11.57,
+        "expectancy_r": 0.1323,
+        "avg_win_usd": 125.36,
+        "avg_loss_usd": 89.8,
+        "realized_rr": 1.4,
+        "avg_planned_risk_usd": 87.42,
+        "avg_planned_rr": 2.27,
+        "max_dd_usd": 1467.74,
+        "max_dd_pct": 16.93,
+        "worst_day_usd": -263.35,
+        "worst_day_pct": -5.27,
+        "max_consec_losses": 8,
+        "sharpe_daily": 2.74,
+        "profitable_months": 5,
+        "total_months": 6,
+        "long": {
+          "trades": 227,
+          "wr": 44.93,
+          "pf": 1.185,
+          "net_usd": 1998.38
+        },
+        "short": {
+          "trades": 293,
+          "wr": 48.81,
+          "pf": 1.29,
+          "net_usd": 4020.46
+        },
+        "exits": {
+          "BE": 84,
+          "SL": 271,
+          "EOD": 13,
+          "TP": 149,
+          "TIME": 3
+        },
+        "cost_model": "base"
+      },
+      "2025_base": {
+        "trades": 1070,
+        "trading_days": 258,
+        "trades_per_day": 4.15,
+        "pct_days_ge_1": 95.0,
+        "pct_days_ge_2": 85.7,
+        "net_usd": 3324.5,
+        "return_pct": 66.49,
+        "win_rate": 43.46,
+        "profit_factor": 1.088,
+        "expectancy_usd": 3.11,
+        "expectancy_r": 0.0533,
+        "avg_win_usd": 88.26,
+        "avg_loss_usd": 62.34,
+        "realized_rr": 1.42,
+        "avg_planned_risk_usd": 64.32,
+        "avg_planned_rr": 2.23,
+        "max_dd_usd": 1949.63,
+        "max_dd_pct": 27.22,
+        "worst_day_usd": -199.2,
+        "worst_day_pct": -3.98,
+        "max_consec_losses": 9,
+        "sharpe_daily": 1.11,
+        "profitable_months": 8,
+        "total_months": 12,
+        "long": {
+          "trades": 739,
+          "wr": 45.2,
+          "pf": 1.159,
+          "net_usd": 3848.14
+        },
+        "short": {
+          "trades": 331,
+          "wr": 39.58,
+          "pf": 0.961,
+          "net_usd": -523.65
+        },
+        "exits": {
+          "TP": 276,
+          "TIME": 10,
+          "SL": 584,
+          "BE": 142,
+          "EOD": 58
+        },
+        "cost_model": "base"
+      },
+      "2024_base": {
+        "trades": 915,
+        "trading_days": 259,
+        "trades_per_day": 3.53,
+        "pct_days_ge_1": 87.6,
+        "pct_days_ge_2": 77.2,
+        "net_usd": -350.87,
+        "return_pct": -7.02,
+        "win_rate": 40.87,
+        "profit_factor": 0.984,
+        "expectancy_usd": -0.38,
+        "expectancy_r": -0.0239,
+        "avg_win_usd": 56.56,
+        "avg_loss_usd": 39.75,
+        "realized_rr": 1.42,
+        "avg_planned_risk_usd": 42.85,
+        "avg_planned_rr": 2.21,
+        "max_dd_usd": 2204.75,
+        "max_dd_pct": 33.03,
+        "worst_day_usd": -198.33,
+        "worst_day_pct": -3.97,
+        "max_consec_losses": 10,
+        "sharpe_daily": -0.2,
+        "profitable_months": 5,
+        "total_months": 12,
+        "long": {
+          "trades": 588,
+          "wr": 44.22,
+          "pf": 1.086,
+          "net_usd": 1115.59
+        },
+        "short": {
+          "trades": 327,
+          "wr": 34.86,
+          "pf": 0.829,
+          "net_usd": -1466.46
+        },
+        "exits": {
+          "BE": 122,
+          "EOD": 76,
+          "SL": 500,
+          "TP": 205,
+          "TIME": 12
+        },
+        "cost_model": "base"
+      },
+      "2025_monthly": {
+        "202501": {
+          "trades": 102,
+          "wins": 44,
+          "net_usd": 16.88,
+          "wr": 43.1,
+          "pf": 1.01
+        },
+        "202502": {
+          "trades": 100,
+          "wins": 44,
+          "net_usd": 196.3,
+          "wr": 44.0,
+          "pf": 1.07
+        },
+        "202503": {
+          "trades": 108,
+          "wins": 49,
+          "net_usd": 147.07,
+          "wr": 45.4,
+          "pf": 1.05
+        },
+        "202504": {
+          "trades": 66,
+          "wins": 25,
+          "net_usd": -657.83,
+          "wr": 37.9,
+          "pf": 0.81
+        },
+        "202505": {
+          "trades": 78,
+          "wins": 36,
+          "net_usd": 1254.5,
+          "wr": 46.2,
+          "pf": 1.39
+        },
+        "202506": {
+          "trades": 90,
+          "wins": 37,
+          "net_usd": -280.41,
+          "wr": 41.1,
+          "pf": 0.92
+        },
+        "202507": {
+          "trades": 76,
+          "wins": 32,
+          "net_usd": 46.96,
+          "wr": 42.1,
+          "pf": 1.02
+        },
+        "202508": {
+          "trades": 75,
+          "wins": 29,
+          "net_usd": -346.01,
+          "wr": 38.7,
+          "pf": 0.84
+        },
+        "202509": {
+          "trades": 97,
+          "wins": 46,
+          "net_usd": 1108.43,
+          "wr": 47.4,
+          "pf": 1.36
+        },
+        "202510": {
+          "trades": 107,
+          "wins": 50,
+          "net_usd": 1650.08,
+          "wr": 46.7,
+          "pf": 1.33
+        },
+        "202511": {
+          "trades": 74,
+          "wins": 31,
+          "net_usd": -68.85,
+          "wr": 41.9,
+          "pf": 0.98
+        },
+        "202512": {
+          "trades": 97,
+          "wins": 42,
+          "net_usd": 257.36,
+          "wr": 43.3,
+          "pf": 1.06
+        }
+      },
+      "2026_stress_monthly": {
+        "202601": {
+          "trades": 69,
+          "wins": 30,
+          "net_usd": 455.84,
+          "wr": 43.5,
+          "pf": 1.12
+        },
+        "202602": {
+          "trades": 68,
+          "wins": 28,
+          "net_usd": 708.71,
+          "wr": 41.2,
+          "pf": 1.18
+        },
+        "202603": {
+          "trades": 101,
+          "wins": 50,
+          "net_usd": 2233.25,
+          "wr": 49.5,
+          "pf": 1.43
+        },
+        "202604": {
+          "trades": 86,
+          "wins": 42,
+          "net_usd": 919.69,
+          "wr": 48.8,
+          "pf": 1.21
+        },
+        "202605": {
+          "trades": 104,
+          "wins": 45,
+          "net_usd": 746.57,
+          "wr": 43.3,
+          "pf": 1.13
+        },
+        "202606": {
+          "trades": 93,
+          "wins": 43,
+          "net_usd": 2666.32,
+          "wr": 46.2,
+          "pf": 1.56
+        },
+        "202607": {
+          "trades": 80,
+          "wins": 34,
+          "net_usd": -451.01,
+          "wr": 42.5,
+          "pf": 0.89
+        },
+        "202608": {
+          "trades": 91,
+          "wins": 46,
+          "net_usd": 1466.65,
+          "wr": 50.5,
+          "pf": 1.34
+        },
+        "202609": {
+          "trades": 118,
+          "wins": 54,
+          "net_usd": 1400.88,
+          "wr": 45.8,
+          "pf": 1.23
+        },
+        "202610": {
+          "trades": 92,
+          "wins": 41,
+          "net_usd": -78.98,
+          "wr": 44.6,
+          "pf": 0.98
+        },
+        "202611": {
+          "trades": 64,
+          "wins": 29,
+          "net_usd": 1385.19,
+          "wr": 45.3,
+          "pf": 1.44
+        },
+        "202612": {
+          "trades": 69,
+          "wins": 29,
+          "net_usd": 464.86,
+          "wr": 42.0,
+          "pf": 1.13
+        }
+      },
+      "2026_by_engine": {
+        "A4_LonPD_BO": {
+          "trades": 152,
+          "wins": 69,
+          "net_usd": 2044.16,
+          "wr": 45.4,
+          "pf": 1.26
+        },
+        "A4_M1_Sweep": {
+          "trades": 167,
+          "wins": 81,
+          "net_usd": 3056.25,
+          "wr": 48.5,
+          "pf": 1.33
+        },
+        "A4_PB_EMA20": {
+          "trades": 226,
+          "wins": 104,
+          "net_usd": 5285.18,
+          "wr": 46.0,
+          "pf": 1.41
+        },
+        "A4_VolExp_TV": {
+          "trades": 131,
+          "wins": 55,
+          "net_usd": 980.14,
+          "wr": 42.0,
+          "pf": 1.12
+        },
+        "A3_S5_FV15m": {
+          "trades": 323,
+          "wins": 155,
+          "net_usd": 2192.96,
+          "wr": 48.0,
+          "pf": 1.18
+        },
+        "A2_S7A_SessOpen": {
+          "trades": 61,
+          "wins": 31,
+          "net_usd": 968.93,
+          "wr": 50.8,
+          "pf": 1.41
+        }
+      },
+      "mc_100k_2026_base": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 14527.62,
+        "obs_sharpe_ann": 3.09,
+        "daily_skew": 1.622,
+        "daily_kurtosis": 5.401,
+        "psr_vs_zero": 0.99985,
+        "dsr_n160": 0.65957,
+        "perm_pval_10k": 0.0006,
+        "mc_net_p05": 7341.08,
+        "mc_net_p25": 11457.81,
+        "mc_net_median": 14417.74,
+        "mc_net_p75": 17462.82,
+        "mc_net_p95": 21993.22,
+        "mc_prob_profitable": 0.9998,
+        "mc_dd_pct_median": 18.08,
+        "mc_dd_pct_p90": 31.79,
+        "mc_dd_pct_p95": 37.56,
+        "mc_dd_pct_p99": 51.63,
+        "mc_dd_usd_p95": 2935.6,
+        "mc_prob_dd_lt_10": 0.0602,
+        "mc_prob_dd_lt_15": 0.3207,
+        "mc_prob_dd_lt_20": 0.5947,
+        "mc_prob_dd_gt_30": 0.1236
+      },
+      "mc_100k_2026_stress": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 11917.96,
+        "obs_sharpe_ann": 2.57,
+        "daily_skew": 1.694,
+        "daily_kurtosis": 5.54,
+        "psr_vs_zero": 0.99842,
+        "dsr_n160": 0.42483,
+        "perm_pval_10k": 0.0026,
+        "mc_net_p05": 5039.98,
+        "mc_net_p25": 8977.21,
+        "mc_net_median": 11819.31,
+        "mc_net_p75": 14762.2,
+        "mc_net_p95": 19170.34,
+        "mc_prob_profitable": 0.9983,
+        "mc_dd_pct_median": 20.44,
+        "mc_dd_pct_p90": 36.27,
+        "mc_dd_pct_p95": 42.81,
+        "mc_dd_pct_p99": 58.94,
+        "mc_dd_usd_p95": 3231.7,
+        "mc_prob_dd_lt_10": 0.0288,
+        "mc_prob_dd_lt_15": 0.2176,
+        "mc_prob_dd_lt_20": 0.4792,
+        "mc_prob_dd_gt_30": 0.1912
+      },
+      "mc_100k_2yr_2025_2026": {
+        "n_paths": 100000,
+        "block_len_days": 5,
+        "obs_net_usd": 17852.11,
+        "obs_sharpe_ann": 2.25,
+        "daily_skew": 1.856,
+        "daily_kurtosis": 7.022,
+        "psr_vs_zero": 0.99987,
+        "dsr_n160": 0.70368,
+        "perm_pval_10k": 0.0005,
+        "mc_net_p05": 9200.25,
+        "mc_net_p25": 14198.32,
+        "mc_net_median": 17771.05,
+        "mc_net_p75": 21426.59,
+        "mc_net_p95": 26724.17,
+        "mc_prob_profitable": 0.9997,
+        "mc_dd_pct_median": 21.5,
+        "mc_dd_pct_p90": 38.07,
+        "mc_dd_pct_p95": 45.21,
+        "mc_dd_pct_p99": 62.81,
+        "mc_dd_usd_p95": 3722.27,
+        "mc_prob_dd_lt_10": 0.0195,
+        "mc_prob_dd_lt_15": 0.1839,
+        "mc_prob_dd_lt_20": 0.4307,
+        "mc_prob_dd_gt_30": 0.2254
+      }
+    }
+  },
+  "clean_c4_walkforward_cnn": {
+    "mean_oos_ic": 0.0365,
+    "folds": [
+      {
+        "month": 202601,
+        "fit_n": 6598,
+        "test_n": 401,
+        "oos_ic": 0.033
+      },
+      {
+        "month": 202602,
+        "fit_n": 6922,
+        "test_n": 208,
+        "oos_ic": 0.1347
+      },
+      {
+        "month": 202603,
+        "fit_n": 7081,
+        "test_n": 294,
+        "oos_ic": -0.0246
+      },
+      {
+        "month": 202604,
+        "fit_n": 7320,
+        "test_n": 227,
+        "oos_ic": 0.0378
+      },
+      {
+        "month": 202605,
+        "fit_n": 7561,
+        "test_n": 338,
+        "oos_ic": 0.0619
+      },
+      {
+        "month": 202606,
+        "fit_n": 7843,
+        "test_n": 325,
+        "oos_ic": 0.19
+      },
+      {
+        "month": 202607,
+        "fit_n": 8086,
+        "test_n": 264,
+        "oos_ic": 0.1494
+      },
+      {
+        "month": 202608,
+        "fit_n": 8353,
+        "test_n": 310,
+        "oos_ic": 0.0045
+      },
+      {
+        "month": 202609,
+        "fit_n": 8620,
+        "test_n": 319,
+        "oos_ic": -0.0691
+      },
+      {
+        "month": 202610,
+        "fit_n": 8850,
+        "test_n": 324,
+        "oos_ic": 0.0555
+      },
+      {
+        "month": 202611,
+        "fit_n": 9133,
+        "test_n": 298,
+        "oos_ic": -0.1104
+      },
+      {
+        "month": 202612,
+        "fit_n": 9432,
+        "test_n": 213,
+        "oos_ic": -0.0244
+      }
+    ],
+    "models": [
+      {
+        "name": "C4_PureRule_NoML",
+        "2026_base": {
+          "trades": 710,
+          "trading_days": 252,
+          "trades_per_day": 2.82,
+          "pct_days_ge_1": 86.5,
+          "pct_days_ge_2": 48.0,
+          "net_usd": 14118.06,
+          "return_pct": 282.36,
+          "win_rate": 46.34,
+          "profit_factor": 1.363,
+          "expectancy_usd": 19.88,
+          "expectancy_r": 0.1913,
+          "avg_win_usd": 161.27,
+          "avg_loss_usd": 102.2,
+          "realized_rr": 1.58,
+          "avg_planned_risk_usd": 102.32,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1603.4,
+          "max_dd_pct": 12.25,
+          "worst_day_usd": -199.78,
+          "worst_day_pct": -4.0,
+          "max_consec_losses": 8,
+          "sharpe_daily": 3.28,
+          "profitable_months": 11,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 58,
+              "wins": 28,
+              "net_usd": 946.45,
+              "wr": 48.3,
+              "pf": 1.31
+            },
+            "202602": {
+              "trades": 55,
+              "wins": 25,
+              "net_usd": 1510.63,
+              "wr": 45.5,
+              "pf": 1.5
+            },
+            "202603": {
+              "trades": 95,
+              "wins": 50,
+              "net_usd": 3568.5,
+              "wr": 52.6,
+              "pf": 1.75
+            },
+            "202604": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 550.65,
+              "wr": 45.2,
+              "pf": 1.23
+            },
+            "202605": {
+              "trades": 72,
+              "wins": 30,
+              "net_usd": 364.13,
+              "wr": 41.7,
+              "pf": 1.08
+            },
+            "202606": {
+              "trades": 67,
+              "wins": 37,
+              "net_usd": 3179.65,
+              "wr": 55.2,
+              "pf": 1.99
+            },
+            "202607": {
+              "trades": 55,
+              "wins": 25,
+              "net_usd": 827.53,
+              "wr": 45.5,
+              "pf": 1.28
+            },
+            "202608": {
+              "trades": 52,
+              "wins": 24,
+              "net_usd": 446.22,
+              "wr": 46.2,
+              "pf": 1.15
+            },
+            "202609": {
+              "trades": 56,
+              "wins": 22,
+              "net_usd": 172.64,
+              "wr": 39.3,
+              "pf": 1.05
+            },
+            "202610": {
+              "trades": 51,
+              "wins": 18,
+              "net_usd": -802.04,
+              "wr": 35.3,
+              "pf": 0.72
+            },
+            "202611": {
+              "trades": 64,
+              "wins": 32,
+              "net_usd": 2581.72,
+              "wr": 50.0,
+              "pf": 1.78
+            },
+            "202612": {
+              "trades": 43,
+              "wins": 19,
+              "net_usd": 771.98,
+              "wr": 44.2,
+              "pf": 1.32
+            }
+          },
+          "long": {
+            "trades": 252,
+            "wr": 44.84,
+            "pf": 1.245,
+            "net_usd": 3423.61
+          },
+          "short": {
+            "trades": 458,
+            "wr": 47.16,
+            "pf": 1.429,
+            "net_usd": 10694.45
+          },
+          "exits": {
+            "SL": 374,
+            "BE": 85,
+            "TP": 228,
+            "EOD": 21,
+            "TIME": 2
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 1431,
+            "daily_4pct_cap": 1115
+          }
+        },
+        "2026_stress": {
+          "trades": 687,
+          "trading_days": 252,
+          "trades_per_day": 2.73,
+          "pct_days_ge_1": 86.5,
+          "pct_days_ge_2": 46.4,
+          "net_usd": 11803.22,
+          "return_pct": 236.06,
+          "win_rate": 45.41,
+          "profit_factor": 1.305,
+          "expectancy_usd": 17.18,
+          "expectancy_r": 0.1625,
+          "avg_win_usd": 161.95,
+          "avg_loss_usd": 103.26,
+          "realized_rr": 1.57,
+          "avg_planned_risk_usd": 103.18,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1434.21,
+          "max_dd_pct": 12.73,
+          "worst_day_usd": -199.82,
+          "worst_day_pct": -4.0,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.78,
+          "profitable_months": 11,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 58,
+              "wins": 28,
+              "net_usd": 898.35,
+              "wr": 48.3,
+              "pf": 1.3
+            },
+            "202602": {
+              "trades": 55,
+              "wins": 23,
+              "net_usd": 1020.1,
+              "wr": 41.8,
+              "pf": 1.31
+            },
+            "202603": {
+              "trades": 94,
+              "wins": 50,
+              "net_usd": 3832.85,
+              "wr": 53.2,
+              "pf": 1.81
+            },
+            "202604": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 512.65,
+              "wr": 45.2,
+              "pf": 1.21
+            },
+            "202605": {
+              "trades": 72,
+              "wins": 30,
+              "net_usd": 301.73,
+              "wr": 41.7,
+              "pf": 1.07
+            },
+            "202606": {
+              "trades": 66,
+              "wins": 35,
+              "net_usd": 3020.08,
+              "wr": 53.0,
+              "pf": 1.9
+            },
+            "202607": {
+              "trades": 54,
+              "wins": 24,
+              "net_usd": 260.26,
+              "wr": 44.4,
+              "pf": 1.08
+            },
+            "202608": {
+              "trades": 51,
+              "wins": 22,
+              "net_usd": 282.82,
+              "wr": 43.1,
+              "pf": 1.09
+            },
+            "202609": {
+              "trades": 51,
+              "wins": 22,
+              "net_usd": 460.48,
+              "wr": 43.1,
+              "pf": 1.15
+            },
+            "202610": {
+              "trades": 58,
+              "wins": 23,
+              "net_usd": 65.05,
+              "wr": 39.7,
+              "pf": 1.02
+            },
+            "202611": {
+              "trades": 54,
+              "wins": 25,
+              "net_usd": 1681.76,
+              "wr": 46.3,
+              "pf": 1.56
+            },
+            "202612": {
+              "trades": 32,
+              "wins": 11,
+              "net_usd": -532.91,
+              "wr": 34.4,
+              "pf": 0.75
+            }
+          },
+          "long": {
+            "trades": 245,
+            "wr": 42.86,
+            "pf": 1.115,
+            "net_usd": 1647.69
+          },
+          "short": {
+            "trades": 442,
+            "wr": 46.83,
+            "pf": 1.416,
+            "net_usd": 10155.53
+          },
+          "exits": {
+            "SL": 367,
+            "BE": 79,
+            "TP": 219,
+            "EOD": 21,
+            "TIME": 1
+          },
+          "cost_model": "stress",
+          "skipped": {
+            "in_trade_or_cooldown": 1358,
+            "daily_4pct_cap": 1211
+          }
+        },
+        "2026_h1": {
+          "trades": 389,
+          "trading_days": 127,
+          "trades_per_day": 3.06,
+          "pct_days_ge_1": 85.8,
+          "pct_days_ge_2": 48.0,
+          "net_usd": 10120.01,
+          "return_pct": 202.4,
+          "win_rate": 48.59,
+          "profit_factor": 1.486,
+          "expectancy_usd": 26.02,
+          "expectancy_r": 0.2545,
+          "avg_win_usd": 163.68,
+          "avg_loss_usd": 104.08,
+          "realized_rr": 1.57,
+          "avg_planned_risk_usd": 104.0,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1412.91,
+          "max_dd_pct": 12.25,
+          "worst_day_usd": -196.9,
+          "worst_day_pct": -3.94,
+          "max_consec_losses": 8,
+          "sharpe_daily": 4.24,
+          "profitable_months": 6,
+          "total_months": 6,
+          "monthly": {
+            "202601": {
+              "trades": 58,
+              "wins": 28,
+              "net_usd": 946.45,
+              "wr": 48.3,
+              "pf": 1.31
+            },
+            "202602": {
+              "trades": 55,
+              "wins": 25,
+              "net_usd": 1510.63,
+              "wr": 45.5,
+              "pf": 1.5
+            },
+            "202603": {
+              "trades": 95,
+              "wins": 50,
+              "net_usd": 3568.5,
+              "wr": 52.6,
+              "pf": 1.75
+            },
+            "202604": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 550.65,
+              "wr": 45.2,
+              "pf": 1.23
+            },
+            "202605": {
+              "trades": 72,
+              "wins": 30,
+              "net_usd": 364.13,
+              "wr": 41.7,
+              "pf": 1.08
+            },
+            "202606": {
+              "trades": 67,
+              "wins": 37,
+              "net_usd": 3179.65,
+              "wr": 55.2,
+              "pf": 1.99
+            }
+          },
+          "long": {
+            "trades": 130,
+            "wr": 47.69,
+            "pf": 1.401,
+            "net_usd": 2751.24
+          },
+          "short": {
+            "trades": 259,
+            "wr": 49.03,
+            "pf": 1.528,
+            "net_usd": 7368.77
+          },
+          "exits": {
+            "SL": 197,
+            "BE": 49,
+            "TP": 135,
+            "EOD": 8
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 672,
+            "daily_4pct_cap": 601
+          }
+        },
+        "2026_h2": {
+          "trades": 321,
+          "trading_days": 125,
+          "trades_per_day": 2.57,
+          "pct_days_ge_1": 87.2,
+          "pct_days_ge_2": 48.0,
+          "net_usd": 3998.05,
+          "return_pct": 79.96,
+          "win_rate": 43.61,
+          "profit_factor": 1.221,
+          "expectancy_usd": 12.45,
+          "expectancy_r": 0.1146,
+          "avg_win_usd": 158.02,
+          "avg_loss_usd": 100.14,
+          "realized_rr": 1.58,
+          "avg_planned_risk_usd": 100.29,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1603.4,
+          "max_dd_pct": 23.73,
+          "worst_day_usd": -199.78,
+          "worst_day_pct": -4.0,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.13,
+          "profitable_months": 5,
+          "total_months": 6,
+          "monthly": {
+            "202607": {
+              "trades": 55,
+              "wins": 25,
+              "net_usd": 827.53,
+              "wr": 45.5,
+              "pf": 1.28
+            },
+            "202608": {
+              "trades": 52,
+              "wins": 24,
+              "net_usd": 446.22,
+              "wr": 46.2,
+              "pf": 1.15
+            },
+            "202609": {
+              "trades": 56,
+              "wins": 22,
+              "net_usd": 172.64,
+              "wr": 39.3,
+              "pf": 1.05
+            },
+            "202610": {
+              "trades": 51,
+              "wins": 18,
+              "net_usd": -802.04,
+              "wr": 35.3,
+              "pf": 0.72
+            },
+            "202611": {
+              "trades": 64,
+              "wins": 32,
+              "net_usd": 2581.72,
+              "wr": 50.0,
+              "pf": 1.78
+            },
+            "202612": {
+              "trades": 43,
+              "wins": 19,
+              "net_usd": 771.98,
+              "wr": 44.2,
+              "pf": 1.32
+            }
+          },
+          "long": {
+            "trades": 122,
+            "wr": 41.8,
+            "pf": 1.094,
+            "net_usd": 672.37
+          },
+          "short": {
+            "trades": 199,
+            "wr": 44.72,
+            "pf": 1.302,
+            "net_usd": 3325.68
+          },
+          "exits": {
+            "BE": 36,
+            "EOD": 13,
+            "TP": 93,
+            "SL": 177,
+            "TIME": 2
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 759,
+            "daily_4pct_cap": 514
+          }
+        }
+      },
+      {
+        "name": "C4_CNN_KeepTop85",
+        "2026_base": {
+          "trades": 618,
+          "trading_days": 252,
+          "trades_per_day": 2.45,
+          "pct_days_ge_1": 86.1,
+          "pct_days_ge_2": 43.7,
+          "net_usd": 12529.31,
+          "return_pct": 250.59,
+          "win_rate": 46.76,
+          "profit_factor": 1.37,
+          "expectancy_usd": 20.27,
+          "expectancy_r": 0.1931,
+          "avg_win_usd": 160.68,
+          "avg_loss_usd": 103.06,
+          "realized_rr": 1.56,
+          "avg_planned_risk_usd": 102.7,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1769.54,
+          "max_dd_pct": 18.14,
+          "worst_day_usd": -277.9,
+          "worst_day_pct": -5.56,
+          "max_consec_losses": 8,
+          "sharpe_daily": 3.04,
+          "profitable_months": 11,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 55,
+              "wins": 26,
+              "net_usd": 327.7,
+              "wr": 47.3,
+              "pf": 1.11
+            },
+            "202602": {
+              "trades": 58,
+              "wins": 30,
+              "net_usd": 2321.93,
+              "wr": 51.7,
+              "pf": 1.81
+            },
+            "202603": {
+              "trades": 64,
+              "wins": 31,
+              "net_usd": 1372.2,
+              "wr": 48.4,
+              "pf": 1.39
+            },
+            "202604": {
+              "trades": 30,
+              "wins": 12,
+              "net_usd": 15.79,
+              "wr": 40.0,
+              "pf": 1.01
+            },
+            "202605": {
+              "trades": 57,
+              "wins": 25,
+              "net_usd": 1069.83,
+              "wr": 43.9,
+              "pf": 1.32
+            },
+            "202606": {
+              "trades": 60,
+              "wins": 34,
+              "net_usd": 3139.81,
+              "wr": 56.7,
+              "pf": 2.13
+            },
+            "202607": {
+              "trades": 53,
+              "wins": 25,
+              "net_usd": 844.36,
+              "wr": 47.2,
+              "pf": 1.28
+            },
+            "202608": {
+              "trades": 47,
+              "wins": 22,
+              "net_usd": 325.91,
+              "wr": 46.8,
+              "pf": 1.12
+            },
+            "202609": {
+              "trades": 42,
+              "wins": 17,
+              "net_usd": 627.87,
+              "wr": 40.5,
+              "pf": 1.24
+            },
+            "202610": {
+              "trades": 49,
+              "wins": 18,
+              "net_usd": -664.03,
+              "wr": 36.7,
+              "pf": 0.76
+            },
+            "202611": {
+              "trades": 63,
+              "wins": 32,
+              "net_usd": 2669.81,
+              "wr": 50.8,
+              "pf": 1.83
+            },
+            "202612": {
+              "trades": 40,
+              "wins": 17,
+              "net_usd": 478.14,
+              "wr": 42.5,
+              "pf": 1.21
+            }
+          },
+          "long": {
+            "trades": 236,
+            "wr": 45.34,
+            "pf": 1.271,
+            "net_usd": 3572.32
+          },
+          "short": {
+            "trades": 382,
+            "wr": 47.64,
+            "pf": 1.432,
+            "net_usd": 8956.99
+          },
+          "exits": {
+            "BE": 78,
+            "TP": 198,
+            "SL": 320,
+            "EOD": 20,
+            "TIME": 2
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 1162,
+            "daily_4pct_cap": 979
+          }
+        },
+        "2026_stress": {
+          "trades": 596,
+          "trading_days": 252,
+          "trades_per_day": 2.37,
+          "pct_days_ge_1": 86.1,
+          "pct_days_ge_2": 42.5,
+          "net_usd": 8531.06,
+          "return_pct": 170.62,
+          "win_rate": 44.63,
+          "profit_factor": 1.248,
+          "expectancy_usd": 14.31,
+          "expectancy_r": 0.135,
+          "avg_win_usd": 161.38,
+          "avg_loss_usd": 104.23,
+          "realized_rr": 1.55,
+          "avg_planned_risk_usd": 103.56,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1819.34,
+          "max_dd_pct": 19.18,
+          "worst_day_usd": -280.6,
+          "worst_day_pct": -5.61,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.16,
+          "profitable_months": 9,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 54,
+              "wins": 25,
+              "net_usd": 257.64,
+              "wr": 46.3,
+              "pf": 1.08
+            },
+            "202602": {
+              "trades": 58,
+              "wins": 28,
+              "net_usd": 1827.1,
+              "wr": 48.3,
+              "pf": 1.58
+            },
+            "202603": {
+              "trades": 63,
+              "wins": 31,
+              "net_usd": 1657.05,
+              "wr": 49.2,
+              "pf": 1.48
+            },
+            "202604": {
+              "trades": 30,
+              "wins": 12,
+              "net_usd": -12.01,
+              "wr": 40.0,
+              "pf": 0.99
+            },
+            "202605": {
+              "trades": 55,
+              "wins": 24,
+              "net_usd": 879.73,
+              "wr": 43.6,
+              "pf": 1.27
+            },
+            "202606": {
+              "trades": 60,
+              "wins": 32,
+              "net_usd": 2878.64,
+              "wr": 53.3,
+              "pf": 1.95
+            },
+            "202607": {
+              "trades": 52,
+              "wins": 24,
+              "net_usd": 277.39,
+              "wr": 46.2,
+              "pf": 1.09
+            },
+            "202608": {
+              "trades": 46,
+              "wins": 20,
+              "net_usd": 157.5,
+              "wr": 43.5,
+              "pf": 1.06
+            },
+            "202609": {
+              "trades": 42,
+              "wins": 16,
+              "net_usd": 254.67,
+              "wr": 38.1,
+              "pf": 1.09
+            },
+            "202610": {
+              "trades": 50,
+              "wins": 18,
+              "net_usd": -815.39,
+              "wr": 36.0,
+              "pf": 0.72
+            },
+            "202611": {
+              "trades": 53,
+              "wins": 25,
+              "net_usd": 1770.85,
+              "wr": 47.2,
+              "pf": 1.61
+            },
+            "202612": {
+              "trades": 33,
+              "wins": 11,
+              "net_usd": -602.11,
+              "wr": 33.3,
+              "pf": 0.73
+            }
+          },
+          "long": {
+            "trades": 228,
+            "wr": 42.98,
+            "pf": 1.132,
+            "net_usd": 1778.15
+          },
+          "short": {
+            "trades": 368,
+            "wr": 45.65,
+            "pf": 1.323,
+            "net_usd": 6752.91
+          },
+          "exits": {
+            "BE": 70,
+            "TP": 185,
+            "SL": 320,
+            "EOD": 20,
+            "TIME": 1
+          },
+          "cost_model": "stress",
+          "skipped": {
+            "in_trade_or_cooldown": 1084,
+            "daily_4pct_cap": 1079
+          }
+        },
+        "2026_h1": {
+          "trades": 324,
+          "trading_days": 127,
+          "trades_per_day": 2.55,
+          "pct_days_ge_1": 85.8,
+          "pct_days_ge_2": 42.5,
+          "net_usd": 8247.26,
+          "return_pct": 164.95,
+          "win_rate": 48.77,
+          "profit_factor": 1.476,
+          "expectancy_usd": 25.45,
+          "expectancy_r": 0.2481,
+          "avg_win_usd": 161.85,
+          "avg_loss_usd": 104.37,
+          "realized_rr": 1.55,
+          "avg_planned_risk_usd": 104.38,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1769.54,
+          "max_dd_pct": 18.14,
+          "worst_day_usd": -196.9,
+          "worst_day_pct": -3.94,
+          "max_consec_losses": 8,
+          "sharpe_daily": 3.59,
+          "profitable_months": 6,
+          "total_months": 6,
+          "monthly": {
+            "202601": {
+              "trades": 55,
+              "wins": 26,
+              "net_usd": 327.7,
+              "wr": 47.3,
+              "pf": 1.11
+            },
+            "202602": {
+              "trades": 58,
+              "wins": 30,
+              "net_usd": 2321.93,
+              "wr": 51.7,
+              "pf": 1.81
+            },
+            "202603": {
+              "trades": 64,
+              "wins": 31,
+              "net_usd": 1372.2,
+              "wr": 48.4,
+              "pf": 1.39
+            },
+            "202604": {
+              "trades": 30,
+              "wins": 12,
+              "net_usd": 15.79,
+              "wr": 40.0,
+              "pf": 1.01
+            },
+            "202605": {
+              "trades": 57,
+              "wins": 25,
+              "net_usd": 1069.83,
+              "wr": 43.9,
+              "pf": 1.32
+            },
+            "202606": {
+              "trades": 60,
+              "wins": 34,
+              "net_usd": 3139.81,
+              "wr": 56.7,
+              "pf": 2.13
+            }
+          },
+          "long": {
+            "trades": 123,
+            "wr": 47.97,
+            "pf": 1.385,
+            "net_usd": 2540.25
+          },
+          "short": {
+            "trades": 201,
+            "wr": 49.25,
+            "pf": 1.532,
+            "net_usd": 5707.01
+          },
+          "exits": {
+            "BE": 44,
+            "TP": 111,
+            "SL": 162,
+            "EOD": 7
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 519,
+            "daily_4pct_cap": 567
+          }
+        },
+        "2026_h2": {
+          "trades": 294,
+          "trading_days": 125,
+          "trades_per_day": 2.35,
+          "pct_days_ge_1": 86.4,
+          "pct_days_ge_2": 44.8,
+          "net_usd": 4282.05,
+          "return_pct": 85.64,
+          "win_rate": 44.56,
+          "profit_factor": 1.258,
+          "expectancy_usd": 14.56,
+          "expectancy_r": 0.1326,
+          "avg_win_usd": 159.28,
+          "avg_loss_usd": 101.74,
+          "realized_rr": 1.57,
+          "avg_planned_risk_usd": 100.86,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 999.94,
+          "max_dd_pct": 15.06,
+          "worst_day_usd": -277.9,
+          "worst_day_pct": -5.56,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.39,
+          "profitable_months": 5,
+          "total_months": 6,
+          "monthly": {
+            "202607": {
+              "trades": 53,
+              "wins": 25,
+              "net_usd": 844.36,
+              "wr": 47.2,
+              "pf": 1.28
+            },
+            "202608": {
+              "trades": 47,
+              "wins": 22,
+              "net_usd": 325.91,
+              "wr": 46.8,
+              "pf": 1.12
+            },
+            "202609": {
+              "trades": 42,
+              "wins": 17,
+              "net_usd": 627.87,
+              "wr": 40.5,
+              "pf": 1.24
+            },
+            "202610": {
+              "trades": 49,
+              "wins": 18,
+              "net_usd": -664.03,
+              "wr": 36.7,
+              "pf": 0.76
+            },
+            "202611": {
+              "trades": 63,
+              "wins": 32,
+              "net_usd": 2669.81,
+              "wr": 50.8,
+              "pf": 1.83
+            },
+            "202612": {
+              "trades": 40,
+              "wins": 17,
+              "net_usd": 478.14,
+              "wr": 42.5,
+              "pf": 1.21
+            }
+          },
+          "long": {
+            "trades": 113,
+            "wr": 42.48,
+            "pf": 1.156,
+            "net_usd": 1032.08
+          },
+          "short": {
+            "trades": 181,
+            "wr": 45.86,
+            "pf": 1.325,
+            "net_usd": 3249.97
+          },
+          "exits": {
+            "BE": 34,
+            "EOD": 13,
+            "TP": 87,
+            "SL": 158,
+            "TIME": 2
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 643,
+            "daily_4pct_cap": 412
+          }
+        }
+      },
+      {
+        "name": "C4_CNN_KeepTop75",
+        "2026_base": {
+          "trades": 568,
+          "trading_days": 252,
+          "trades_per_day": 2.25,
+          "pct_days_ge_1": 83.3,
+          "pct_days_ge_2": 43.7,
+          "net_usd": 13619.26,
+          "return_pct": 272.39,
+          "win_rate": 48.06,
+          "profit_factor": 1.446,
+          "expectancy_usd": 23.98,
+          "expectancy_r": 0.2309,
+          "avg_win_usd": 161.75,
+          "avg_loss_usd": 103.52,
+          "realized_rr": 1.56,
+          "avg_planned_risk_usd": 102.89,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1368.63,
+          "max_dd_pct": 14.11,
+          "worst_day_usd": -277.9,
+          "worst_day_pct": -5.56,
+          "max_consec_losses": 7,
+          "sharpe_daily": 3.5,
+          "profitable_months": 11,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 56,
+              "wins": 28,
+              "net_usd": 573.01,
+              "wr": 50.0,
+              "pf": 1.2
+            },
+            "202602": {
+              "trades": 48,
+              "wins": 26,
+              "net_usd": 2319.98,
+              "wr": 54.2,
+              "pf": 2.03
+            },
+            "202603": {
+              "trades": 49,
+              "wins": 25,
+              "net_usd": 1172.45,
+              "wr": 51.0,
+              "pf": 1.46
+            },
+            "202604": {
+              "trades": 28,
+              "wins": 13,
+              "net_usd": 628.02,
+              "wr": 46.4,
+              "pf": 1.41
+            },
+            "202605": {
+              "trades": 49,
+              "wins": 19,
+              "net_usd": 329.64,
+              "wr": 38.8,
+              "pf": 1.11
+            },
+            "202606": {
+              "trades": 57,
+              "wins": 32,
+              "net_usd": 3279.72,
+              "wr": 56.1,
+              "pf": 2.23
+            },
+            "202607": {
+              "trades": 49,
+              "wins": 22,
+              "net_usd": 269.14,
+              "wr": 44.9,
+              "pf": 1.09
+            },
+            "202608": {
+              "trades": 45,
+              "wins": 23,
+              "net_usd": 788.39,
+              "wr": 51.1,
+              "pf": 1.33
+            },
+            "202609": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 1292.11,
+              "wr": 45.2,
+              "pf": 1.54
+            },
+            "202610": {
+              "trades": 45,
+              "wins": 18,
+              "net_usd": -341.74,
+              "wr": 40.0,
+              "pf": 0.86
+            },
+            "202611": {
+              "trades": 60,
+              "wins": 29,
+              "net_usd": 2229.21,
+              "wr": 48.3,
+              "pf": 1.69
+            },
+            "202612": {
+              "trades": 40,
+              "wins": 19,
+              "net_usd": 1079.34,
+              "wr": 47.5,
+              "pf": 1.51
+            }
+          },
+          "long": {
+            "trades": 224,
+            "wr": 46.88,
+            "pf": 1.338,
+            "net_usd": 4113.92
+          },
+          "short": {
+            "trades": 344,
+            "wr": 48.84,
+            "pf": 1.518,
+            "net_usd": 9505.34
+          },
+          "exits": {
+            "BE": 70,
+            "TP": 189,
+            "SL": 287,
+            "EOD": 21,
+            "TIME": 1
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 1047,
+            "daily_4pct_cap": 813
+          }
+        },
+        "2026_stress": {
+          "trades": 548,
+          "trading_days": 252,
+          "trades_per_day": 2.17,
+          "pct_days_ge_1": 83.3,
+          "pct_days_ge_2": 42.5,
+          "net_usd": 10554.22,
+          "return_pct": 211.08,
+          "win_rate": 46.17,
+          "profit_factor": 1.343,
+          "expectancy_usd": 19.26,
+          "expectancy_r": 0.1837,
+          "avg_win_usd": 163.51,
+          "avg_loss_usd": 104.46,
+          "realized_rr": 1.57,
+          "avg_planned_risk_usd": 103.79,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1384.63,
+          "max_dd_pct": 14.24,
+          "worst_day_usd": -280.6,
+          "worst_day_pct": -5.61,
+          "max_consec_losses": 7,
+          "sharpe_daily": 2.83,
+          "profitable_months": 11,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 54,
+              "wins": 27,
+              "net_usd": 595.38,
+              "wr": 50.0,
+              "pf": 1.21
+            },
+            "202602": {
+              "trades": 48,
+              "wins": 24,
+              "net_usd": 1836.45,
+              "wr": 50.0,
+              "pf": 1.74
+            },
+            "202603": {
+              "trades": 48,
+              "wins": 25,
+              "net_usd": 1468.8,
+              "wr": 52.1,
+              "pf": 1.6
+            },
+            "202604": {
+              "trades": 28,
+              "wins": 13,
+              "net_usd": 602.92,
+              "wr": 46.4,
+              "pf": 1.39
+            },
+            "202605": {
+              "trades": 49,
+              "wins": 19,
+              "net_usd": 289.44,
+              "wr": 38.8,
+              "pf": 1.09
+            },
+            "202606": {
+              "trades": 56,
+              "wins": 30,
+              "net_usd": 3129.08,
+              "wr": 53.6,
+              "pf": 2.12
+            },
+            "202607": {
+              "trades": 49,
+              "wins": 22,
+              "net_usd": 10.87,
+              "wr": 44.9,
+              "pf": 1.0
+            },
+            "202608": {
+              "trades": 44,
+              "wins": 21,
+              "net_usd": 619.99,
+              "wr": 47.7,
+              "pf": 1.24
+            },
+            "202609": {
+              "trades": 42,
+              "wins": 18,
+              "net_usd": 919.31,
+              "wr": 42.9,
+              "pf": 1.37
+            },
+            "202610": {
+              "trades": 45,
+              "wins": 18,
+              "net_usd": -373.16,
+              "wr": 40.0,
+              "pf": 0.85
+            },
+            "202611": {
+              "trades": 52,
+              "wins": 23,
+              "net_usd": 1454.65,
+              "wr": 44.2,
+              "pf": 1.48
+            },
+            "202612": {
+              "trades": 33,
+              "wins": 13,
+              "net_usd": 0.49,
+              "wr": 39.4,
+              "pf": 1.0
+            }
+          },
+          "long": {
+            "trades": 216,
+            "wr": 44.91,
+            "pf": 1.222,
+            "net_usd": 2730.57
+          },
+          "short": {
+            "trades": 332,
+            "wr": 46.99,
+            "pf": 1.423,
+            "net_usd": 7823.64
+          },
+          "exits": {
+            "BE": 62,
+            "TP": 178,
+            "SL": 287,
+            "EOD": 21
+          },
+          "cost_model": "stress",
+          "skipped": {
+            "in_trade_or_cooldown": 973,
+            "daily_4pct_cap": 907
+          }
+        },
+        "2026_h1": {
+          "trades": 287,
+          "trading_days": 127,
+          "trades_per_day": 2.26,
+          "pct_days_ge_1": 81.9,
+          "pct_days_ge_2": 43.3,
+          "net_usd": 8302.82,
+          "return_pct": 166.06,
+          "win_rate": 49.83,
+          "profit_factor": 1.553,
+          "expectancy_usd": 28.93,
+          "expectancy_r": 0.2794,
+          "avg_win_usd": 162.96,
+          "avg_loss_usd": 104.17,
+          "realized_rr": 1.56,
+          "avg_planned_risk_usd": 104.68,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1368.63,
+          "max_dd_pct": 14.11,
+          "worst_day_usd": -197.39,
+          "worst_day_pct": -3.95,
+          "max_consec_losses": 7,
+          "sharpe_daily": 3.89,
+          "profitable_months": 6,
+          "total_months": 6,
+          "monthly": {
+            "202601": {
+              "trades": 56,
+              "wins": 28,
+              "net_usd": 573.01,
+              "wr": 50.0,
+              "pf": 1.2
+            },
+            "202602": {
+              "trades": 48,
+              "wins": 26,
+              "net_usd": 2319.98,
+              "wr": 54.2,
+              "pf": 2.03
+            },
+            "202603": {
+              "trades": 49,
+              "wins": 25,
+              "net_usd": 1172.45,
+              "wr": 51.0,
+              "pf": 1.46
+            },
+            "202604": {
+              "trades": 28,
+              "wins": 13,
+              "net_usd": 628.02,
+              "wr": 46.4,
+              "pf": 1.41
+            },
+            "202605": {
+              "trades": 49,
+              "wins": 19,
+              "net_usd": 329.64,
+              "wr": 38.8,
+              "pf": 1.11
+            },
+            "202606": {
+              "trades": 57,
+              "wins": 32,
+              "net_usd": 3279.72,
+              "wr": 56.1,
+              "pf": 2.23
+            }
+          },
+          "long": {
+            "trades": 116,
+            "wr": 49.14,
+            "pf": 1.421,
+            "net_usd": 2567.65
+          },
+          "short": {
+            "trades": 171,
+            "wr": 50.29,
+            "pf": 1.644,
+            "net_usd": 5735.16
+          },
+          "exits": {
+            "BE": 39,
+            "TP": 101,
+            "SL": 140,
+            "EOD": 7
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 463,
+            "daily_4pct_cap": 460
+          }
+        },
+        "2026_h2": {
+          "trades": 281,
+          "trading_days": 125,
+          "trades_per_day": 2.25,
+          "pct_days_ge_1": 84.8,
+          "pct_days_ge_2": 44.0,
+          "net_usd": 5316.45,
+          "return_pct": 106.33,
+          "win_rate": 46.26,
+          "profit_factor": 1.342,
+          "expectancy_usd": 18.92,
+          "expectancy_r": 0.1813,
+          "avg_win_usd": 160.41,
+          "avg_loss_usd": 102.9,
+          "realized_rr": 1.56,
+          "avg_planned_risk_usd": 101.06,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 850.7,
+          "max_dd_pct": 14.02,
+          "worst_day_usd": -277.9,
+          "worst_day_pct": -5.56,
+          "max_consec_losses": 7,
+          "sharpe_daily": 3.07,
+          "profitable_months": 5,
+          "total_months": 6,
+          "monthly": {
+            "202607": {
+              "trades": 49,
+              "wins": 22,
+              "net_usd": 269.14,
+              "wr": 44.9,
+              "pf": 1.09
+            },
+            "202608": {
+              "trades": 45,
+              "wins": 23,
+              "net_usd": 788.39,
+              "wr": 51.1,
+              "pf": 1.33
+            },
+            "202609": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 1292.11,
+              "wr": 45.2,
+              "pf": 1.54
+            },
+            "202610": {
+              "trades": 45,
+              "wins": 18,
+              "net_usd": -341.74,
+              "wr": 40.0,
+              "pf": 0.86
+            },
+            "202611": {
+              "trades": 60,
+              "wins": 29,
+              "net_usd": 2229.21,
+              "wr": 48.3,
+              "pf": 1.69
+            },
+            "202612": {
+              "trades": 40,
+              "wins": 19,
+              "net_usd": 1079.34,
+              "wr": 47.5,
+              "pf": 1.51
+            }
+          },
+          "long": {
+            "trades": 108,
+            "wr": 44.44,
+            "pf": 1.254,
+            "net_usd": 1546.27
+          },
+          "short": {
+            "trades": 173,
+            "wr": 47.4,
+            "pf": 1.399,
+            "net_usd": 3770.18
+          },
+          "exits": {
+            "BE": 31,
+            "EOD": 14,
+            "TP": 88,
+            "SL": 147,
+            "TIME": 1
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 584,
+            "daily_4pct_cap": 353
+          }
+        }
+      },
+      {
+        "name": "C4_CNN_KeepTop65",
+        "2026_base": {
+          "trades": 479,
+          "trading_days": 252,
+          "trades_per_day": 1.9,
+          "pct_days_ge_1": 82.5,
+          "pct_days_ge_2": 40.1,
+          "net_usd": 10640.32,
+          "return_pct": 212.81,
+          "win_rate": 48.02,
+          "profit_factor": 1.413,
+          "expectancy_usd": 22.21,
+          "expectancy_r": 0.2119,
+          "avg_win_usd": 158.37,
+          "avg_loss_usd": 103.56,
+          "realized_rr": 1.53,
+          "avg_planned_risk_usd": 102.81,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1256.1,
+          "max_dd_pct": 18.59,
+          "worst_day_usd": -277.9,
+          "worst_day_pct": -5.56,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.81,
+          "profitable_months": 12,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 44,
+              "wins": 22,
+              "net_usd": 329.61,
+              "wr": 50.0,
+              "pf": 1.14
+            },
+            "202602": {
+              "trades": 43,
+              "wins": 24,
+              "net_usd": 2177.98,
+              "wr": 55.8,
+              "pf": 2.13
+            },
+            "202603": {
+              "trades": 30,
+              "wins": 14,
+              "net_usd": 620.0,
+              "wr": 46.7,
+              "pf": 1.36
+            },
+            "202604": {
+              "trades": 27,
+              "wins": 11,
+              "net_usd": 287.47,
+              "wr": 40.7,
+              "pf": 1.18
+            },
+            "202605": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 427.83,
+              "wr": 45.2,
+              "pf": 1.18
+            },
+            "202606": {
+              "trades": 51,
+              "wins": 30,
+              "net_usd": 3010.49,
+              "wr": 58.8,
+              "pf": 2.33
+            },
+            "202607": {
+              "trades": 42,
+              "wins": 18,
+              "net_usd": 162.76,
+              "wr": 42.9,
+              "pf": 1.06
+            },
+            "202608": {
+              "trades": 36,
+              "wins": 17,
+              "net_usd": 12.18,
+              "wr": 47.2,
+              "pf": 1.01
+            },
+            "202609": {
+              "trades": 29,
+              "wins": 12,
+              "net_usd": 124.14,
+              "wr": 41.4,
+              "pf": 1.07
+            },
+            "202610": {
+              "trades": 39,
+              "wins": 19,
+              "net_usd": 675.34,
+              "wr": 48.7,
+              "pf": 1.36
+            },
+            "202611": {
+              "trades": 58,
+              "wins": 28,
+              "net_usd": 2143.59,
+              "wr": 48.3,
+              "pf": 1.69
+            },
+            "202612": {
+              "trades": 38,
+              "wins": 16,
+              "net_usd": 668.93,
+              "wr": 42.1,
+              "pf": 1.3
+            }
+          },
+          "long": {
+            "trades": 193,
+            "wr": 46.63,
+            "pf": 1.265,
+            "net_usd": 2807.2
+          },
+          "short": {
+            "trades": 286,
+            "wr": 48.95,
+            "pf": 1.515,
+            "net_usd": 7833.12
+          },
+          "exits": {
+            "SL": 241,
+            "TP": 155,
+            "EOD": 23,
+            "BE": 59,
+            "TIME": 1
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 844,
+            "daily_4pct_cap": 734
+          }
+        },
+        "2026_stress": {
+          "trades": 465,
+          "trading_days": 252,
+          "trades_per_day": 1.85,
+          "pct_days_ge_1": 82.5,
+          "pct_days_ge_2": 38.5,
+          "net_usd": 8563.57,
+          "return_pct": 171.27,
+          "win_rate": 46.45,
+          "profit_factor": 1.329,
+          "expectancy_usd": 18.42,
+          "expectancy_r": 0.1732,
+          "avg_win_usd": 160.1,
+          "avg_loss_usd": 104.49,
+          "realized_rr": 1.53,
+          "avg_planned_risk_usd": 103.75,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1329.1,
+          "max_dd_pct": 17.14,
+          "worst_day_usd": -280.6,
+          "worst_day_pct": -5.61,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.38,
+          "profitable_months": 10,
+          "total_months": 12,
+          "monthly": {
+            "202601": {
+              "trades": 42,
+              "wins": 21,
+              "net_usd": 374.66,
+              "wr": 50.0,
+              "pf": 1.17
+            },
+            "202602": {
+              "trades": 43,
+              "wins": 22,
+              "net_usd": 1698.05,
+              "wr": 51.2,
+              "pf": 1.79
+            },
+            "202603": {
+              "trades": 30,
+              "wins": 14,
+              "net_usd": 597.0,
+              "wr": 46.7,
+              "pf": 1.35
+            },
+            "202604": {
+              "trades": 27,
+              "wins": 11,
+              "net_usd": 262.67,
+              "wr": 40.7,
+              "pf": 1.16
+            },
+            "202605": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 389.83,
+              "wr": 45.2,
+              "pf": 1.16
+            },
+            "202606": {
+              "trades": 50,
+              "wins": 28,
+              "net_usd": 2863.42,
+              "wr": 56.0,
+              "pf": 2.2
+            },
+            "202607": {
+              "trades": 42,
+              "wins": 18,
+              "net_usd": -87.5,
+              "wr": 42.9,
+              "pf": 0.97
+            },
+            "202608": {
+              "trades": 33,
+              "wins": 15,
+              "net_usd": 52.17,
+              "wr": 45.5,
+              "pf": 1.03
+            },
+            "202609": {
+              "trades": 29,
+              "wins": 11,
+              "net_usd": -240.56,
+              "wr": 37.9,
+              "pf": 0.87
+            },
+            "202610": {
+              "trades": 39,
+              "wins": 19,
+              "net_usd": 648.88,
+              "wr": 48.7,
+              "pf": 1.35
+            },
+            "202611": {
+              "trades": 50,
+              "wins": 22,
+              "net_usd": 1370.32,
+              "wr": 44.0,
+              "pf": 1.47
+            },
+            "202612": {
+              "trades": 38,
+              "wins": 16,
+              "net_usd": 634.63,
+              "wr": 42.1,
+              "pf": 1.28
+            }
+          },
+          "long": {
+            "trades": 191,
+            "wr": 45.55,
+            "pf": 1.21,
+            "net_usd": 2272.38
+          },
+          "short": {
+            "trades": 274,
+            "wr": 47.08,
+            "pf": 1.413,
+            "net_usd": 6291.2
+          },
+          "exits": {
+            "SL": 241,
+            "TP": 149,
+            "EOD": 22,
+            "BE": 53
+          },
+          "cost_model": "stress",
+          "skipped": {
+            "in_trade_or_cooldown": 793,
+            "daily_4pct_cap": 799
+          }
+        },
+        "2026_h1": {
+          "trades": 237,
+          "trading_days": 127,
+          "trades_per_day": 1.87,
+          "pct_days_ge_1": 81.9,
+          "pct_days_ge_2": 41.7,
+          "net_usd": 6853.39,
+          "return_pct": 137.07,
+          "win_rate": 50.63,
+          "profit_factor": 1.563,
+          "expectancy_usd": 28.92,
+          "expectancy_r": 0.2792,
+          "avg_win_usd": 158.54,
+          "avg_loss_usd": 104.03,
+          "realized_rr": 1.52,
+          "avg_planned_risk_usd": 104.6,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1226.51,
+          "max_dd_pct": 18.59,
+          "worst_day_usd": -197.39,
+          "worst_day_pct": -3.95,
+          "max_consec_losses": 7,
+          "sharpe_daily": 3.31,
+          "profitable_months": 6,
+          "total_months": 6,
+          "monthly": {
+            "202601": {
+              "trades": 44,
+              "wins": 22,
+              "net_usd": 329.61,
+              "wr": 50.0,
+              "pf": 1.14
+            },
+            "202602": {
+              "trades": 43,
+              "wins": 24,
+              "net_usd": 2177.98,
+              "wr": 55.8,
+              "pf": 2.13
+            },
+            "202603": {
+              "trades": 30,
+              "wins": 14,
+              "net_usd": 620.0,
+              "wr": 46.7,
+              "pf": 1.36
+            },
+            "202604": {
+              "trades": 27,
+              "wins": 11,
+              "net_usd": 287.47,
+              "wr": 40.7,
+              "pf": 1.18
+            },
+            "202605": {
+              "trades": 42,
+              "wins": 19,
+              "net_usd": 427.83,
+              "wr": 45.2,
+              "pf": 1.18
+            },
+            "202606": {
+              "trades": 51,
+              "wins": 30,
+              "net_usd": 3010.49,
+              "wr": 58.8,
+              "pf": 2.33
+            }
+          },
+          "long": {
+            "trades": 101,
+            "wr": 50.5,
+            "pf": 1.338,
+            "net_usd": 1749.64
+          },
+          "short": {
+            "trades": 136,
+            "wr": 50.74,
+            "pf": 1.729,
+            "net_usd": 5103.75
+          },
+          "exits": {
+            "SL": 113,
+            "TP": 82,
+            "EOD": 9,
+            "BE": 33
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 362,
+            "daily_4pct_cap": 387
+          }
+        },
+        "2026_h2": {
+          "trades": 242,
+          "trading_days": 125,
+          "trades_per_day": 1.94,
+          "pct_days_ge_1": 83.2,
+          "pct_days_ge_2": 38.4,
+          "net_usd": 3786.93,
+          "return_pct": 75.74,
+          "win_rate": 45.45,
+          "profit_factor": 1.278,
+          "expectancy_usd": 15.65,
+          "expectancy_r": 0.146,
+          "avg_win_usd": 158.19,
+          "avg_loss_usd": 103.13,
+          "realized_rr": 1.53,
+          "avg_planned_risk_usd": 101.07,
+          "avg_planned_rr": 2.2,
+          "max_dd_usd": 1256.1,
+          "max_dd_pct": 20.83,
+          "worst_day_usd": -277.9,
+          "worst_day_pct": -5.56,
+          "max_consec_losses": 8,
+          "sharpe_daily": 2.24,
+          "profitable_months": 6,
+          "total_months": 6,
+          "monthly": {
+            "202607": {
+              "trades": 42,
+              "wins": 18,
+              "net_usd": 162.76,
+              "wr": 42.9,
+              "pf": 1.06
+            },
+            "202608": {
+              "trades": 36,
+              "wins": 17,
+              "net_usd": 12.18,
+              "wr": 47.2,
+              "pf": 1.01
+            },
+            "202609": {
+              "trades": 29,
+              "wins": 12,
+              "net_usd": 124.14,
+              "wr": 41.4,
+              "pf": 1.07
+            },
+            "202610": {
+              "trades": 39,
+              "wins": 19,
+              "net_usd": 675.34,
+              "wr": 48.7,
+              "pf": 1.36
+            },
+            "202611": {
+              "trades": 58,
+              "wins": 28,
+              "net_usd": 2143.59,
+              "wr": 48.3,
+              "pf": 1.69
+            },
+            "202612": {
+              "trades": 38,
+              "wins": 16,
+              "net_usd": 668.93,
+              "wr": 42.1,
+              "pf": 1.3
+            }
+          },
+          "long": {
+            "trades": 92,
+            "wr": 42.39,
+            "pf": 1.195,
+            "net_usd": 1057.56
+          },
+          "short": {
+            "trades": 150,
+            "wr": 47.33,
+            "pf": 1.333,
+            "net_usd": 2729.37
+          },
+          "exits": {
+            "EOD": 14,
+            "TP": 73,
+            "SL": 128,
+            "BE": 26,
+            "TIME": 1
+          },
+          "cost_model": "base",
+          "skipped": {
+            "in_trade_or_cooldown": 482,
+            "daily_4pct_cap": 347
+          }
+        }
+      }
+    ]
+  },
+  "champion_plateau_13pt": {
+    "passed": 10,
+    "total": 13,
+    "rows": [
+      {
+        "perturbation": "Nominal_RR2.2_BE1.3_SL10.5",
+        "tpd": 2.82,
+        "wr": 46.34,
+        "pf": 1.363,
+        "net": 14118.06,
+        "dd": 12.25,
+        "sharpe": 3.28,
+        "months": "11/12",
+        "stress_pf": 1.305,
+        "stress_net": 11803.22,
+        "stress_dd": 12.73,
+        "y25_pf": 1.187,
+        "y24_pf": 1.058,
+        "pass": true
+      },
+      {
+        "perturbation": "SL_Cap_9.0 (-14%)",
+        "tpd": 3.5,
+        "wr": 43.88,
+        "pf": 1.232,
+        "net": 10383.66,
+        "dd": 27.24,
+        "sharpe": 2.51,
+        "months": "9/12",
+        "stress_pf": 1.134,
+        "stress_net": 6061.7,
+        "stress_dd": 28.67,
+        "y25_pf": 1.186,
+        "y24_pf": 1.024,
+        "pass": false
+      },
+      {
+        "perturbation": "SL_Cap_9.5 (-10%)",
+        "tpd": 3.41,
+        "wr": 44.42,
+        "pf": 1.252,
+        "net": 11436.23,
+        "dd": 20.23,
+        "sharpe": 2.58,
+        "months": "10/12",
+        "stress_pf": 1.202,
+        "stress_net": 9301.76,
+        "stress_dd": 23.61,
+        "y25_pf": 1.191,
+        "y24_pf": 1.058,
+        "pass": false
+      },
+      {
+        "perturbation": "SL_Cap_11.5 (+10%)",
+        "tpd": 2.81,
+        "wr": 46.39,
+        "pf": 1.356,
+        "net": 13991.78,
+        "dd": 13.96,
+        "sharpe": 3.24,
+        "months": "11/12",
+        "stress_pf": 1.265,
+        "stress_net": 10102.16,
+        "stress_dd": 16.33,
+        "y25_pf": 1.189,
+        "y24_pf": 1.058,
+        "pass": true
+      },
+      {
+        "perturbation": "SL_Cap_12.0 (+14%)",
+        "tpd": 2.81,
+        "wr": 46.39,
+        "pf": 1.356,
+        "net": 13991.78,
+        "dd": 13.96,
+        "sharpe": 3.24,
+        "months": "11/12",
+        "stress_pf": 1.265,
+        "stress_net": 10102.16,
+        "stress_dd": 16.33,
+        "y25_pf": 1.189,
+        "y24_pf": 1.058,
+        "pass": true
+      },
+      {
+        "perturbation": "RR_2.0 (-0.2)",
+        "tpd": 2.77,
+        "wr": 45.64,
+        "pf": 1.317,
+        "net": 12329.29,
+        "dd": 18.25,
+        "sharpe": 2.93,
+        "months": "9/12",
+        "stress_pf": 1.246,
+        "stress_net": 9524.23,
+        "stress_dd": 18.72,
+        "y25_pf": 1.236,
+        "y24_pf": 1.01,
+        "pass": false
+      },
+      {
+        "perturbation": "RR_2.1 (-0.1)",
+        "tpd": 2.74,
+        "wr": 45.59,
+        "pf": 1.307,
+        "net": 11797.22,
+        "dd": 15.5,
+        "sharpe": 2.85,
+        "months": "10/12",
+        "stress_pf": 1.283,
+        "stress_net": 10746.21,
+        "stress_dd": 15.97,
+        "y25_pf": 1.252,
+        "y24_pf": 1.028,
+        "pass": true
+      },
+      {
+        "perturbation": "RR_2.3 (+0.1)",
+        "tpd": 2.79,
+        "wr": 46.23,
+        "pf": 1.366,
+        "net": 14163.62,
+        "dd": 11.42,
+        "sharpe": 3.21,
+        "months": "10/12",
+        "stress_pf": 1.293,
+        "stress_net": 11161.77,
+        "stress_dd": 12.12,
+        "y25_pf": 1.17,
+        "y24_pf": 1.011,
+        "pass": true
+      },
+      {
+        "perturbation": "RR_2.5 (+0.3)",
+        "tpd": 2.71,
+        "wr": 45.83,
+        "pf": 1.361,
+        "net": 13635.32,
+        "dd": 14.63,
+        "sharpe": 3.09,
+        "months": "10/12",
+        "stress_pf": 1.268,
+        "stress_net": 10022.87,
+        "stress_dd": 15.56,
+        "y25_pf": 1.211,
+        "y24_pf": 1.03,
+        "pass": true
+      },
+      {
+        "perturbation": "BE_1.1 (-0.2)",
+        "tpd": 2.96,
+        "wr": 49.2,
+        "pf": 1.331,
+        "net": 12834.06,
+        "dd": 13.98,
+        "sharpe": 3.03,
+        "months": "9/12",
+        "stress_pf": 1.261,
+        "stress_net": 10099.13,
+        "stress_dd": 14.08,
+        "y25_pf": 1.173,
+        "y24_pf": 1.065,
+        "pass": true
+      },
+      {
+        "perturbation": "BE_1.5 (+0.2)",
+        "tpd": 2.66,
+        "wr": 43.67,
+        "pf": 1.347,
+        "net": 13384.82,
+        "dd": 15.21,
+        "sharpe": 3.12,
+        "months": "11/12",
+        "stress_pf": 1.3,
+        "stress_net": 11612.14,
+        "stress_dd": 15.68,
+        "y25_pf": 1.187,
+        "y24_pf": 1.045,
+        "pass": true
+      },
+      {
+        "perturbation": "DZ_Th_0.06 (-25%)",
+        "tpd": 2.8,
+        "wr": 46.38,
+        "pf": 1.367,
+        "net": 14198.55,
+        "dd": 12.14,
+        "sharpe": 3.3,
+        "months": "11/12",
+        "stress_pf": 1.309,
+        "stress_net": 11888.01,
+        "stress_dd": 12.61,
+        "y25_pf": 1.168,
+        "y24_pf": 1.047,
+        "pass": true
+      },
+      {
+        "perturbation": "DZ_Th_0.10 (+25%)",
+        "tpd": 2.83,
+        "wr": 46.36,
+        "pf": 1.363,
+        "net": 14198.44,
+        "dd": 12.6,
+        "sharpe": 3.3,
+        "months": "11/12",
+        "stress_pf": 1.305,
+        "stress_net": 11878.6,
+        "stress_dd": 13.13,
+        "y25_pf": 1.211,
+        "y24_pf": 1.062,
+        "pass": true
+      }
+    ]
+  },
+  "champion_cpcv_pbo": {
+    "n_strategies": 13,
+    "n_blocks": 12,
+    "n_splits": 924,
+    "pbo": 0.6991,
+    "prob_is_winner_above_oos_median": 0.3009,
+    "median_logit": -0.588
+  }
+}

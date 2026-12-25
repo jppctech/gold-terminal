@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>XAUUSD Retest Lab | Tickspire</title>
+<link rel="icon" href="%%ICON%%">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z" fill="currentColor" stroke-width="1"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M11 8l5 4-5 4z"/></symbol>
+<symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 4v16h18M7 16v-5m5 5V6m5 10V9"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+<symbol id="i-rule" viewBox="0 0 24 24"><path d="M3 5q6-2 9 1 3-3 9-1v14q-6-2-9 1-3-3-9-1ZM12 6v14"/></symbol>
+<symbol id="i-session" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM12 8v5m0 3v.2"/></symbol>
+<symbol id="i-candle" viewBox="0 0 24 24"><path d="M6 2v5m0 10v5M18 2v3m0 8v9"/><rect x="3" y="7" width="6" height="10" rx="1"/><rect x="15" y="5" width="6" height="8" rx="1"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+</defs></svg>
+<header>
+ <div class="wrap top">
+  <div class="logo">%%LOGO%%<strong>Tickspire</strong><span>Retest Lab</span></div>
+  <nav aria-label="Views">
+   <button data-nav="replay" type="button"><svg><use href="#i-replay"/></svg>Replay</button>
+   <button data-nav="results" type="button"><svg><use href="#i-bar"/></svg>Results</button>
+   <button data-nav="trades" type="button"><svg><use href="#i-log"/></svg>Trades</button>
+   <button data-nav="rules" type="button"><svg><use href="#i-rule"/></svg>Rules</button>
+   <button data-nav="session" type="button" hidden><svg><use href="#i-session"/></svg>Session</button>
+  </nav>
+  <div class="safety"><svg><use href="#i-shield"/></svg>Paper only</div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="topline">
+  <h1><span class="gold" aria-hidden="true"><svg viewBox="0 0 28 26"><path d="M11 4h6l3 7H8zM5 13h6l3 8H2zm12 0h6l3 8H14Z" fill="currentColor" stroke="none"/></svg></span>XAUUSD <small>1 min</small></h1>
+  <div class="options" id="options">
+   <label class="select"><svg><use href="#i-layers"/></svg><select id="model" aria-label="Setup">
+    <option value="A">Hourly and session return</option>
+    <option value="B">Failed break and retest</option>
+    <option value="C">Time-at-price boundary</option>
+   </select><svg><use href="#i-down"/></svg></label>
+   <label class="select"><select id="cost" aria-label="Execution cost">
+    <option value="normal">Base costs</option><option value="adverse">Higher costs</option>
+   </select><svg><use href="#i-down"/></svg></label>
+  </div>
+  <button class="textlink" id="verdict" data-open="results">No setup passed <svg><use href="#i-go"/></svg></button>
+ </div>
+ <section id="replay" class="view" aria-label="Candle replay" hidden>
+  <div class="stage">
+   <div class="plot">
+    <div class="charttop">
+     <div class="cluster"><span id="timeframe" class="tf">M1</span><strong id="chart-source"></strong><span class="quiet" id="archive-count"></span></div>
+     <div class="cluster dates"><button id="older" class="square" title="Older trade" aria-label="Older trade"><svg><use href="#i-prev"/></svg></button>
+     <label class="select"><select id="date" aria-label="Choose historical trade"></select><svg><use href="#i-down"/></svg></label>
+     <button id="newer" class="square" title="Newer trade" aria-label="Newer trade"><svg><use href="#i-next"/></svg></button>
+     <button id="expand" title="Expand chart" aria-label="Expand chart" aria-pressed="false" class="square"><svg><use href="#i-expand"/></svg></button></div>
+    </div>
+    <div class="chartbody">
+     <div id="ohlc" aria-label="Candle prices"></div>
+     <svg id="chart" role="img" aria-label="Historical candlestick chart"></svg>
+    </div>
+    <div class="transport">
+     <div class="cluster tools"><button id="play" aria-label="Play from retest"><svg><use href="#i-play"/></svg>Replay</button>
+     <button id="back" class="square" aria-label="Previous step" title="Previous candle"><svg><use href="#i-prev"/></svg></button>
+     <button id="ahead" class="square" aria-label="Next step" title="Next candle"><svg><use href="#i-next"/></svg></button></div>
+     <input type="range" min="0" value="0" step="1" id="scrub" aria-label="Replay progress">
+     <span id="clock"></span>
+     <button id="speed" aria-label="Change replay speed" title="Change replay speed">1×</button>
+    </div>
+    <div id="timeline" aria-label="Explore the trade"></div>
+   </div>
+   <aside id="ticket" aria-label="Paper plan"></aside>
+  </div>
+  <div class="after"><span id="replay-note"></span><button class="textlink" data-open="rules">See entry rules <svg><use href="#i-go"/></svg></button></div>
+  <div class="resultstrip" id="strip"></div>
+ </section>
+ <section id="results" class="view" aria-label="Performance" hidden>
+  <div class="titlebar"><h2>Performance</h2><label class="select"><select id="period" aria-label="Test period">
+   <option value="quotes">MT5 quotes · Jun 2025 to Dec 2026</option>
+   <option value="quote_window">Matched dates · MT5 candles</option>
+   <option value="final">Final candles · Jan 2025 to Dec 2026</option>
+   <option value="validation">Validation · 2023 to 2024</option>
+   <option value="dev">Development · 2004 to 2022</option>
+   <option value="external">Other feed · Jan 2025 to Jul 2026</option>
+  </select><svg><use href="#i-down"/></svg></label></div>
+  <div id="evidence"></div>
+ </section>
+ <section id="trades" class="view" aria-label="Simulated ledger" hidden>
+  <div class="titlebar"><h2>Quote replay trades <span id="count" class="quiet"></span></h2>
+   <div class="cluster filters">
+    <input type="month" id="month" aria-label="Filter by trade month" min="2025-06" max="2026-12">
+    <label class="select"><select id="side" aria-label="Side"><option value="all">Both sides</option><option value="1">Long</option><option value="-1">Short</option></select><svg><use href="#i-down"/></svg></label>
+    <label class="select"><select id="exit" aria-label="Exit type"><option value="all">All exits</option><option>Stop</option><option>Target</option><option>Time</option></select><svg><use href="#i-down"/></svg></label>
+    <button id="clear" class="textlink">Reset</button><button id="csv"><svg><use href="#i-dl"/></svg>CSV</button>
+   </div>
+  </div>
+  <div class="sheet" id="ledger"></div>
+  <p class="fine">Select a timestamp to open its replay. Times use the MT5 chart clock. Amounts include the modeled spread, slippage and commission.</p>
+ </section>
+ <section id="rules" class="view" aria-label="Strategy rules" hidden><div id="method"></div></section>
+ <section id="session" class="view" aria-label="Session audit" hidden><div id="watch"></div></section>
+ <footer><span>Tickspire Research</span><span>Simulated XAUUSD trades. No broker orders or guaranteed returns.</span></footer>
+</main>
+<noscript>This offline replay requires JavaScript. The accompanying CSV files contain every simulated trade.</noscript>
+<script id="payload" type="application/json">%%PAYLOAD%%</script>
+<script>%%SCRIPT%%</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {epoch} from '../../xau-coach/tape.mjs';
+import {followUp} from './recheck.mjs';
+const data=JSON.parse(readFileSync(new URL('../../xau-trade-journal/43-44.json',import.meta.url)));
+const trade=data.trades[1];
+const instant=s=>epoch(data.date+' '+s);
+const bar=([t,open,high,low,close])=>({time:instant(t),open,high,low,close});
+const [prior,rejection]=trade.m5.map(bar);
+const quotes=trade.quoteStudy.map(q=>({time:instant(q.minute)+q.ms/1000,bid:q.bid,ask:q.ask}));
+const study={prior,rejection,zone:data.demand,sl:trade.sl,tp:trade.tp,minutes:trade.m1.map(bar),now:instant('14:21'),quotes};
+test('A delayed stale bid cannot borrow another quote from the same M1',()=>{
+  const before=followUp({...study,now:instant('14:19')+59});
+  assert.equal(before.length,1);
+  assert.equal(before[0].status,'quote failed');
+  assert.equal(before[0].quote.bid,3643.19);
+  const after=followUp(study);
+  assert.equal(after.length,2);
+  assert.equal(after[1].status,'valid study quote');
+  assert.equal(after[1].quote.ask,3643.87);
+  assert.equal(after[1].minute,5);
+  assert.equal(after[1].close,3643.48);
+  assert.equal(+after[1].check.rr.toFixed(2),2.68);
+});
+test('Do not wait through an absent quote or bypass risk, price or time controls',()=>{
+  assert.equal(followUp({...study,quotes:quotes.slice(-1)})[0].status,'no quote');
+  assert.equal(followUp({...study,tp:3647})[1].status,'risk or reward failed');
+  assert.equal(followUp({...study,quotes:[...quotes.slice(0,-1),{...quotes.at(-1),ask:3644.25}]})[1].status,'outside early window');
+  assert.throws(()=>followUp({...study,quotes:[...quotes].reverse()}));
+  assert.equal(followUp({...study,lag:0})[0].quote.ask,3643.44);
+  assert.equal(followUp({...study,now:instant('14:19')-1}).length,0);
+});

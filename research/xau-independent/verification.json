@@ -1,0 +1,7 @@
+{
+  "device": "NVIDIA L4",
+  "sha256": "cc9108bcce10328c267a280eda85bb8ee318fd2ea6332b6e7e03eca74ea0b4b7",
+  "digest": "e1fc68e9ba71b0b7f6b362e1b1938897ebc0430ea92a7daa8323a5dbb4f19e41",
+  "folds": 35,
+  "maxCPUError": 1.3322676295501878e-15
+}

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import DrawingStyle from './drawing-style';
 import { TvIcon } from './tv-icons';
 import {
@@ -9,15 +9,42 @@ import {
 import {
   cacheImage, decodeImage, DrawingManager, IMAGE_MAX_BYTES, makeCoords, setImageReader
 } from 'lightweight-charts-drawing';
-import { seriesChange } from '../lib/workspace.mjs';
-import { indicator } from '../lib/indicators.mjs';
+import { barIndexAt, seriesChange } from '../lib/workspace.mjs';
+import { nextBucket } from '../lib/market.mjs';
+import {
+  GOLD_APEX6R_INDICATOR,
+  GOLD_CHAMPION_INDICATOR,
+  GOLD_FUSION_INDICATOR,
+  GOLD_LIQUIDITY_INDICATOR,
+  GOLD_QUAD_M5_INDICATOR,
+  GOLD_SESSION_INDICATOR,
+  GOLD_SHIFTSCALP_INDICATOR,
+  GOLD_SPRINT30_INDICATOR,
+  indicator
+} from '../lib/indicators.mjs';
+import { pineLineData } from '../lib/pine-chart.mjs';
 import { transformBarsForKind } from '../lib/chart-styles.mjs';
+import { FlowStrip, useOrderFlow } from './order-flow';
+import { GoldChampionReadings, GoldLiquidityReadings, GoldSessionReadings, useGoldStudy } from './gold-session-study';
+import { useChampionAlertMonitor } from './champion-alerts.mjs';
+import { goldLiquidityLayer, goldSessionLayer } from './gold-session-layer.mjs';
+import { goldChampionLayer } from './gold-champion-layer.mjs';
+import { xauBotLayer } from './xau-bot-layer.mjs';
+import PineTables from './pine-tables';
+import { flowLayer, profileWidth } from './flow-layer.mjs';
+import { sessionRangeLayer } from './session-range-layer.mjs';
+import { supportsSessions } from '../lib/trading-sessions.mjs';
+import { goldHistoryClock } from '../lib/gold-history-clock.mjs';
+import { deltaSeries } from '../lib/order-flow.mjs';
 import {
   createHighLowSeries, createHlcAreaSeries, createKagiSeries, createPointAndFigureSeries,
-  createSessionVolumeProfileSeries, createTpoSeries, createVolumeCandlesSeries, createVolumeFootprintSeries
+  createVolumeCandlesSeries
 } from './chart-custom-series';
 import { frameToInterval, tvDrawingVisible } from '../lib/tv-drawings.mjs';
-import { captureViewport, linkedCandle, loadViewport, restoreViewport, saveViewport, viewportForFit } from '../lib/chart-viewport.mjs';
+import {
+  CHART_PAGE, captureViewport, chartWindowStart, firstAtOrAfter, linkedCandle,
+  loadViewport, restoreViewport, saveViewport, viewportForFit
+} from '../lib/chart-viewport.mjs';
 
 const noop = () => {};
 const empty = [];
@@ -32,9 +59,6 @@ const CUSTOM_SERIES_FACTORIES = {
   'Volume candles': createVolumeCandlesSeries,
   'HLC area': createHlcAreaSeries,
   'High-low': createHighLowSeries,
-  'Volume footprint': createVolumeFootprintSeries,
-  'Time price opportunity': createTpoSeries,
-  'Session volume profile': createSessionVolumeProfileSeries,
   Kagi: createKagiSeries,
   'Point & figure': createPointAndFigureSeries
 };
@@ -204,14 +228,14 @@ function readFileAsDataUrl(file) {
 }
 
 export default function MarketChart({
-  bars, frame, kind, indicators = empty, showIndicators = true, pineOutputs = empty,
+  bars: history, frame, kind, indicators = empty, showIndicators = true, pineOutputs = empty,
   drawings = empty, onCommitDrawings = noop, tool = 'cursor', onToolChange = noop, activeGlyph = null,
   selectedIds = empty, onSelectionChange = noop, magnet, stayInDrawingMode, lockAllDrawings,
-  grid, theme, zone = 'UTC', invertScale = false, logScale = false,
+  grid, theme, zone = 'UTC', sessionRanges, clockId, invertScale = false, logScale = false,
   onHover = noop, onReady = noop, resetKey, showDrawings, onShowDrawingsChange = noop, liveKey,
   replayMode, replayCutoff = null, livePrice, countdown, priceDigits = 2, quoteCurrency,
   stale = false, riskBudget = 10, account = 1000, onOpenDrawing, onCreateAlert,
-  onReachLeftEdge, onZoomChange, onOpenTester, viewportKey, linkedTime, onCrosshair
+  onReachLeftEdge, onZoomChange, onOpenTester, viewportKey, linkedTime, onCrosshair, orderFlow, zoneBot
 }) {
   const host = useRef(null);
   const chart = useRef(null);
@@ -220,11 +244,11 @@ export default function MarketChart({
   const dmRef = useRef(null);
   const coordsRef = useRef(null);
   const series = useRef(new Map());
+  const studyData = useRef(new Map());
   const hlinesRef = useRef([]);
   const latest = useRef({});
   const previous = useRef([]);
   const lastFrame = useRef(null);
-  const barIndex = useRef(new Map());
   const suppressRef = useRef(false);
   const lastSyncedJson = useRef('[]');
   const scheduleRef = useRef(() => {});
@@ -238,6 +262,109 @@ export default function MarketChart({
   const viewportIdentity = viewportKey ? `${viewportKey}:${logScale ? 'log' : 'linear'}` : '';
 
   const [render, setRender] = useState(0);
+  const [flowHover,setFlowHover] = useState(null);
+  const [visible,setVisible] = useState(null);
+  const flow = useOrderFlow({options:orderFlow,kind,frame,visible,cutoff:replayCutoff,enabled:showIndicators});
+  const goldChampionSelected = indicators.some(i => i.id === GOLD_CHAMPION_INDICATOR);
+  const goldQuadM5Selected = indicators.some(i => i.id === GOLD_QUAD_M5_INDICATOR);
+  const goldFusionSelected = indicators.some(i => i.id === GOLD_FUSION_INDICATOR);
+  const goldSprint30Selected = indicators.some(i => i.id === GOLD_SPRINT30_INDICATOR);
+  const goldApex6rSelected = indicators.some(i => i.id === GOLD_APEX6R_INDICATOR);
+  const goldShiftScalpSelected = indicators.some(i => i.id === GOLD_SHIFTSCALP_INDICATOR);
+  const goldSessionSelected = indicators.some(i => i.id === GOLD_SESSION_INDICATOR);
+  const goldLiquiditySelected = indicators.some(i => i.id === GOLD_LIQUIDITY_INDICATOR);
+  const goldChampion = useGoldStudy({
+    study: 'champion-multi', enabled: showIndicators && goldChampionSelected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const goldQuadM5 = useGoldStudy({
+    study: 'quad-m5', enabled: showIndicators && goldQuadM5Selected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const goldFusion = useGoldStudy({
+    study: 'champion-fusion', enabled: showIndicators && goldFusionSelected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const goldSprint30 = useGoldStudy({
+    study: 'champion-sprint30', enabled: showIndicators && goldSprint30Selected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const goldApex6r = useGoldStudy({
+    study: 'champion-apex6r', enabled: showIndicators && goldApex6rSelected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const goldShiftScalp = useGoldStudy({
+    study: 'champion-shift-scalp', enabled: showIndicators && goldShiftScalpSelected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  useChampionAlertMonitor({
+    mode: 'multi', data: goldChampion.data, enabled: showIndicators && goldChampionSelected && !replayMode, digits
+  });
+  useChampionAlertMonitor({
+    mode: 'm5', data: goldQuadM5.data, enabled: showIndicators && goldQuadM5Selected && !replayMode, digits
+  });
+  useChampionAlertMonitor({
+    mode: 'fusion', data: goldFusion.data, enabled: showIndicators && goldFusionSelected && !replayMode, digits
+  });
+  useChampionAlertMonitor({
+    mode: 'sprint30', data: goldSprint30.data, enabled: showIndicators && goldSprint30Selected && !replayMode, digits
+  });
+  useChampionAlertMonitor({
+    mode: 'apex6r', data: goldApex6r.data, enabled: showIndicators && goldApex6rSelected && !replayMode, digits
+  });
+  useChampionAlertMonitor({
+    mode: 'shift-scalp', data: goldShiftScalp.data, enabled: showIndicators && goldShiftScalpSelected && !replayMode, digits
+  });
+  const goldSession = useGoldStudy({
+    enabled: showIndicators && goldSessionSelected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const goldLiquidity = useGoldStudy({
+    study: 'liquidity', enabled: showIndicators && goldLiquiditySelected, market: orderFlow, frame, kind, replayMode, replayCutoff
+  });
+  const localIndicators = useMemo(() => indicators.filter(i =>
+    i.id !== GOLD_CHAMPION_INDICATOR && i.id !== GOLD_QUAD_M5_INDICATOR && i.id !== GOLD_FUSION_INDICATOR &&
+    i.id !== GOLD_SPRINT30_INDICATOR && i.id !== GOLD_APEX6R_INDICATOR && i.id !== GOLD_SHIFTSCALP_INDICATOR && i.id !== GOLD_SESSION_INDICATOR && i.id !== GOLD_LIQUIDITY_INDICATOR), [indicators]);
+  // Charting thousands of invisible points on every live tick is expensive.
+  // Keep the full input for studies and expand the rendered series on demand.
+  const plain = kind === 'Candles' || kind === 'Bars';
+  const windowKey = [viewportIdentity, frame, kind, resetKey, liveKey].join(':');
+  const [windowSize, setWindowSize] = useState(null);
+  const depth = windowSize?.key === windowKey ? windowSize.depth : CHART_PAGE;
+  const start = plain && !replayMode && !flow.active ? chartWindowStart(history, depth, drawings) : 0;
+  const bars = useMemo(() => start ? history.slice(start) : history, [history, start]);
+  const firstShown = start ? bars[0].time : -Infinity;
+  const pendingJump = useRef(null);
+  function moreBars() {
+    if (!start) return onReachLeftEdge?.();
+    setWindowSize({ key: windowKey, depth: bars.length + CHART_PAGE });
+  }
+  function scrollToTime(time) {
+    if (!chart.current || !bars.length || !Number.isFinite(time)) return;
+    if (start && time < firstShown) {
+      pendingJump.current = { key: windowKey, time };
+      setWindowSize({ key: windowKey, depth: history.length - firstAtOrAfter(history, time) + 180 });
+      return;
+    }
+    cancelAnimationFrame(restoreFrame.current);
+    viewportRestoring.current = false;
+    const idx = Math.min(bars.length - 1, firstAtOrAfter(bars, time));
+    chart.current.timeScale().setVisibleLogicalRange({
+      from: Math.max(0, idx - 45), to: Math.min(bars.length + 8, idx + 45)
+    });
+  }
+  const canJumpToStudy = (time) => history.length > 0 && time >= history[0].time && time < nextBucket(history.at(-1).time, frame);
+  const columns=flow.active ? Number(flow.config.profile)+Number(flow.config.tpo) : 0;
+  const [fitRange,setFitRange]=useState(null);
+  const requestedHistory=useRef(null);
+  const fitFlow=()=>{
+    if(!flow.data)return;
+    if(!bars.length || flow.data.end<=bars[0].time && replayMode){
+      orderFlow?.notice?.('The session is outside the loaded chart range.');
+      return;
+    }
+    requestedHistory.current=null;
+    setFitRange({start:flow.data.bars[0].time,end:flow.data.end,frame});
+  };
+  useEffect(()=>{
+    if(orderFlow?.focus?.current && orderFlow.focus.current===orderFlow.config && flow.data && !replayMode){
+      orderFlow.focus.current=null;
+      fitFlow();
+    }
+  },[flow.data,orderFlow?.config,replayMode]);
   const [editingText, setEditingText] = useState(null);
   const [editingCell, setEditingCell] = useState(null);
   const [ruler, setRuler] = useState(null);
@@ -246,15 +373,11 @@ export default function MarketChart({
   const zoomStartRef = useRef(null);
 
   latest.current = {
-    bars, frame, zone, onHover, tool, onToolChange, activeGlyph, onSelectionChange,
+    bars, history, frame, zone, onHover, tool, onToolChange, activeGlyph, onSelectionChange,
     onShowDrawingsChange, onCommitDrawings, drawings, replayMode, replayCutoff,
     lockAllDrawings, magnet, stayInDrawingMode, riskBudget, account, showDrawings,
-    onReachLeftEdge, onZoomChange, viewportIdentity, logScale, onCrosshair, digits, quoteCurrency
+    onReachLeftEdge: moreBars, scrollToTime, onZoomChange, viewportIdentity, logScale, onCrosshair, digits, quoteCurrency, flowActive:flow.active
   };
-
-  useEffect(() => {
-    barIndex.current = new Map(bars.map((b) => [b.time, b]));
-  }, [bars]);
 
   // Mount chart instance and lifecycle listeners.
   useEffect(() => {
@@ -281,8 +404,16 @@ export default function MarketChart({
     chart.current = c;
 
     const hover = (p) => {
-      const hoveredBar = barIndex.current.get(p.time) || null;
+      const list = latest.current.bars;
+      const hoveredBar = list[barIndexAt(list, p.time)] || null;
       latest.current.onHover(hoveredBar);
+      if(latest.current.flowActive){
+        const d=series.current.get('flow:delta');
+        const point=d && p.seriesData?.get(d);
+        setFlowHover(p.point && main.current ? {
+          price:p.paneIndex===0?main.current.coordinateToPrice(p.point.y):null, value:point?.value
+        }:null);
+      }
       if (p.sourceEvent) latest.current.onCrosshair?.(typeof p.time === 'number' ? p.time : null);
       if (rulerStartRef.current && p.point && main.current) {
         const price = main.current.coordinateToPrice(p.point.y);
@@ -429,17 +560,7 @@ export default function MarketChart({
         rememberGesture();
         if (nextSpan >= total * 0.9) latest.current.onZoomChange?.(false);
       },
-      scrollToTime: (targetTime) => {
-        const list = latest.current.bars;
-        if (!list.length || !Number.isFinite(targetTime)) return;
-        let idx = list.findIndex((b) => b.time >= targetTime);
-        if (idx < 0) idx = list.length - 1;
-        const half = 45;
-        c.timeScale().setVisibleLogicalRange({
-          from: Math.max(0, idx - half),
-          to: Math.min(list.length + 8, idx + half)
-        });
-      },
+      scrollToTime: (targetTime) => latest.current.scrollToTime(targetTime),
       addImageFile: async (file) => {
         const dm = dmRef.current;
         if (!dm || !file) return false;
@@ -485,6 +606,7 @@ export default function MarketChart({
       chart.current = null;
       main.current = null;
       series.current.clear();
+      studyData.current.clear();
       series.current.signature = undefined;
       hlinesRef.current = [];
     };
@@ -495,6 +617,8 @@ export default function MarketChart({
     const c = chart.current;
     if (!c) return;
     const light = theme === 'light';
+    const { toUtc } = goldHistoryClock(clockId);
+    const displayDate = time => chartDate(typeof time === 'number' ? toUtc(time) : time);
     const dateTime = new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'medium' });
     const formatters = [
       { year: 'numeric' }, { month: 'short' }, { day: 'numeric' },
@@ -502,7 +626,7 @@ export default function MarketChart({
     ].map((options) => new Intl.DateTimeFormat('en-GB', { timeZone: zone, hourCycle: 'h23', ...options }));
     c.applyOptions({
       localization: { priceFormatter: (v) => v.toFixed(digits),
-        timeFormatter: (time) => dateTime.format(chartDate(time)) },
+        timeFormatter: (time) => dateTime.format(displayDate(time)) },
       layout: { background: { color: light ? '#ffffff' : '#151922' }, textColor: light ? '#475164' : '#c1cad8' },
       grid: { vertLines: { visible: grid, color: light ? '#eef0f4' : '#232935' }, horzLines: { visible: grid, color: light ? '#eef0f4' : '#232935' } },
       crosshair: {
@@ -515,10 +639,10 @@ export default function MarketChart({
         mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal
       },
       timeScale: { borderColor: light ? '#e0e3eb' : '#2a2e39', secondsVisible: frame === '30s',
-        tickMarkFormatter: (time, type) => formatters[type]?.format(chartDate(time)) ?? null }
+        tickMarkFormatter: (time, type) => formatters[type]?.format(displayDate(time)) ?? null }
     });
     scheduleRef.current();
-  }, [theme, grid, frame, digits, invertScale, logScale, zone]);
+  }, [theme, grid, frame, digits, invertScale, logScale, zone, clockId]);
 
   // Build main series & attach DrawingManager per series lifecycle.
   useEffect(() => {
@@ -658,6 +782,15 @@ export default function MarketChart({
     };
   }, [kind]);
 
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !showIndicators || !sessionRanges?.enabled || !supportsSessions(frame, kind)) return;
+    const layer = sessionRangeLayer(chart.current, target, sessionRanges, clockId, theme === 'dark', digits,
+      () => latest.current.history);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [kind, frame, sessionRanges, clockId, theme, digits, showIndicators]);
+
   // The drawing manager uses the series minimum move for price snapping.
   // A chart-wide label formatter alone leaves this at 0.01 for FX pairs.
   useEffect(() => {
@@ -741,7 +874,9 @@ export default function MarketChart({
     const c = chart.current;
     const s = main.current;
     if (!c || !s) return;
-    const data = transformBarsForKind(kind, bars);
+    // Plain OHLC series accept broker candles directly and retain shared history
+    // references. Only derived series require a freshly transformed buffer.
+    const data = plain ? bars : transformBarsForKind(kind, bars);
     if (kind === 'Baseline' && data.length) {
       const midPrice = (data[0].value + data.at(-1).value) / 2;
       s.applyOptions({ baseValue: { type: 'price', price: midPrice } });
@@ -754,7 +889,8 @@ export default function MarketChart({
     const following = range && range.to >= old.length - 2;
     const sameFrame = !changedFrame && old.length;
     const isComplex = Boolean(CUSTOM_SERIES_FACTORIES[kind]) || ['Hollow candles', 'Columns', 'Renko', 'Line break', 'Range'].includes(kind);
-    const tail = !isComplex && sameFrame && lastFit.current === fit && seriesChange(old, data) === 'tail';
+    const tail = !isComplex && sameFrame && data.length <= old.length + 8 &&
+      lastFit.current === fit && seriesChange(old, data) === 'tail';
     if (tail) {
       for (const item of data.slice(old.length - 1)) s.update(item);
     } else {
@@ -762,7 +898,7 @@ export default function MarketChart({
       if (range && sameFrame && data.length && lastFit.current === fit && !replayMode && !viewportRestoring.current) {
         const oldIndex = Math.max(0, Math.min(old.length - 1, Math.floor(range.from)));
         const anchor = old[oldIndex]?.time;
-        const newIndex = data.findIndex((x) => x.time === anchor);
+        const newIndex = barIndexAt(data, anchor);
         if (following && data.at(-1)?.time > old.at(-1)?.time) {
           const shift = data.length - old.length;
           ts.setVisibleLogicalRange({ from: range.from + shift, to: range.to + shift });
@@ -810,6 +946,13 @@ export default function MarketChart({
   }, [bars, kind, frame, resetKey, replayMode, viewportIdentity, logScale]);
 
   useEffect(() => {
+    const jump = pendingJump.current;
+    if (!jump) return;
+    pendingJump.current = null;
+    if (jump.key === windowKey) latest.current.scrollToTime(jump.time);
+  }, [bars, windowKey]);
+
+  useEffect(() => {
     if (!chart.current || !main.current) return;
     if (linkedTime === undefined) {
       if (linkedWasSet.current) chart.current.clearCrosshairPosition();
@@ -837,10 +980,150 @@ export default function MarketChart({
       if (saved.priceRange) scale.setVisibleRange(saved.priceRange);
       else scale.setAutoScale(true);
     }
-    c.timeScale().scrollToPosition(saved.range.to - (previous.current.length - 1), !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const width=c.timeScale().width();
+    const space=columns?(profileWidth(width,columns)+22)/c.timeScale().options().barSpacing:0;
+    c.timeScale().scrollToPosition(Math.max(space,saved.range.to - (previous.current.length - 1)), !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, [liveKey, viewportIdentity, logScale]);
 
-  // Update built-in indicators + Pine Script plots, hlines, and series markers.
+  // Keep the latest candle clear of the profile on initial fit. Subsequent
+  // user pans are left alone, including views of historical candles.
+  const reserved=useRef(null);
+  const chartWidth=host.current?.clientWidth||0;
+  useEffect(()=>{
+    const id=requestAnimationFrame(()=>{
+      const c=chart.current, last=previous.current.length-1;
+      if(!c || last<0)return;
+      const ts=c.timeScale(),range=ts.getVisibleLogicalRange();
+      if(!range || range.to<last-1)return;
+      const width=ts.width(), spacing=ts.options().barSpacing;
+      const minPad=Math.min((range.to-range.from)*.44,(profileWidth(width,columns)+26)/spacing);
+      const current=range.to-last;
+      const held=reserved.current;
+      const original=held?.key===viewportIdentity && Math.abs(current-held.pad)<1 ? held.original : current;
+      const pad=columns?Math.max(original,minPad):original;
+      if(Math.abs(pad-current)>.2) ts.scrollToPosition(pad,false);
+      reserved.current=columns?{key:viewportIdentity,pad,original}:null;
+    });
+    return ()=>cancelAnimationFrame(id);
+  },[columns,viewportIdentity,kind,resetKey,chartWidth,Boolean(bars.length)]);
+
+  useEffect(()=>{
+    if (!flow.active || flow.config.mode!=='visible' || !chart.current) return;
+    const ts=chart.current.timeScale();
+    const update=()=>setVisible(ts.getVisibleRange());
+    update();
+    ts.subscribeVisibleTimeRangeChange(update);
+    return ()=>ts.unsubscribeVisibleTimeRangeChange(update);
+  },[flow.active,flow.config.mode,frame,kind]);
+
+  useEffect(()=>{
+    const target=main.current;
+    if(!flow.data || !target || !chart.current) return;
+    const layer=flowLayer(chart.current,target,flow.data,flow.config,theme==='dark',()=>latest.current.bars);
+    target.attachPrimitive(layer);
+    return ()=>{ if(main.current===target) target.detachPrimitive(layer); };
+  },[flow.data,flow.config,theme,kind,digits,quoteCurrency]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldChampion.data || goldChampion.data.status === 'history') return;
+    const layer = goldChampionLayer(chart.current, target, goldChampion.data, frame, theme === 'dark', () => latest.current.bars, digits);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldChampion.data, frame, kind, theme, digits]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldQuadM5.data || goldQuadM5.data.status === 'history') return;
+    const layer = goldChampionLayer(chart.current, target, goldQuadM5.data, frame, theme === 'dark', () => latest.current.bars, digits);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldQuadM5.data, frame, kind, theme, digits]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldFusion.data || goldFusion.data.status === 'history') return;
+    const layer = goldChampionLayer(chart.current, target, goldFusion.data, frame, theme === 'dark', () => latest.current.bars, digits);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldFusion.data, frame, kind, theme, digits]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldSprint30.data || goldSprint30.data.status === 'history') return;
+    const layer = goldChampionLayer(chart.current, target, goldSprint30.data, frame, theme === 'dark', () => latest.current.bars, digits);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldSprint30.data, frame, kind, theme, digits]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldApex6r.data || goldApex6r.data.status === 'history') return;
+    const layer = goldChampionLayer(chart.current, target, goldApex6r.data, frame, theme === 'dark', () => latest.current.bars, digits);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldApex6r.data, frame, kind, theme, digits]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldShiftScalp.data || goldShiftScalp.data.status === 'history') return;
+    const layer = goldChampionLayer(chart.current, target, goldShiftScalp.data, frame, theme === 'dark', () => latest.current.bars, digits);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldShiftScalp.data, frame, kind, theme, digits]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !goldSession.data?.sessions.length) return;
+    const layer = goldSessionLayer(chart.current, target, goldSession.data, frame, theme === 'dark', () => latest.current.bars);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldSession.data, frame, kind, theme]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || (!goldLiquidity.data?.range && !goldLiquidity.data?.sweeps?.length)) return;
+    const layer = goldLiquidityLayer(chart.current, target, goldLiquidity.data, frame, theme === 'dark', () => latest.current.bars);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [goldLiquidity.data, frame, kind, theme]);
+
+  useEffect(() => {
+    const target = main.current;
+    if (!target || !chart.current || !zoneBot || replayMode) return;
+    const layer = xauBotLayer(chart.current, target, zoneBot, frame, theme === 'dark', () => latest.current.bars);
+    target.attachPrimitive(layer);
+    return () => { if (main.current === target) target.detachPrimitive(layer); };
+  }, [zoneBot, frame, kind, theme, replayMode]);
+
+  useEffect(()=>{
+    if(!fitRange || !chart.current || !bars.length) return;
+    if(!flow.active || frame!==fitRange.frame) {setFitRange(null);return;}
+    if(bars[0].time>fitRange.start && !replayMode && bars.length<30000 && orderFlow?.olderAvailable!==false){
+      if(requestedHistory.current===bars[0].time)return;
+      requestedHistory.current=bars[0].time;
+      onReachLeftEdge?.();
+      return;
+    }
+    if(fitRange.end<=bars[0].time || fitRange.start>=nextBucket(bars.at(-1).time,frame)){
+      orderFlow?.notice?.('The profile is outside the available candles.');
+      setFitRange(null);return;
+    }
+    const first=Math.max(0,bars.findIndex(b=>b.time>=fitRange.start));
+    const end=bars.findIndex(b=>b.time>=fitRange.end);
+    const count=Math.max(8,(end<0?bars.length:end)-first);
+    const c=chart.current;
+    c.priceScale('right').setAutoScale(true);
+    const w=c.timeScale().width();
+    const space=columns?Math.min(.44,(profileWidth(w,columns)+25)/Math.max(1,w)):.05;
+    c.timeScale().setVisibleLogicalRange({from:first-2,to:first+count/(1-space)});
+    setFitRange(null);
+  },[bars,frame,fitRange,flow.active,columns,onReachLeftEdge,replayMode,orderFlow?.olderAvailable]);
+
+  // Pine results arrive independently. Price ticks alone must not resubmit an
+  // unchanged script's entire plot history to the chart.
+  const hasBars = bars.length > 0;
+  const studyBars = showIndicators && (localIndicators.length || (flow.config.delta && flow.data?.delta.length)) ? history : empty;
   useEffect(() => {
     const c = chart.current;
     if (!c) return;
@@ -849,8 +1132,16 @@ export default function MarketChart({
     let pane = 0;
 
     if (showIndicators) {
-      for (const i of indicators) {
-        const items = indicator(i.id, bars, i.period);
+      if(flow.config.delta && flow.data?.delta.length) {
+        const cumulative=flow.config.cumulative;
+        const data=deltaSeries(flow.data,studyBars,frame,cumulative);
+        if(data.length) desired.set('flow:delta',{
+          name:cumulative?'Cumulative quote Δ':'Quote Δ',color:'#7772d9',hist:!cumulative,
+          lineWidth:2,data,paneIndex:++pane
+        });
+      }
+      for (const i of localIndicators) {
+        const items = indicator(i.id, studyBars, i.period);
         if (items.some((x) => x.pane)) pane++;
         for (const v of items) {
           desired.set('ind:' + i.id + ':' + v.name, { ...v, lineWidth: 1, paneIndex: v.pane ? pane : 0 });
@@ -874,7 +1165,7 @@ export default function MarketChart({
             color: pl.color || '#2962ff',
             hist: Boolean(pl.hist),
             lineWidth: Math.max(1, Math.min(4, Number(pl.lineWidth) || 2)),
-            data: pl.data,
+            data: pineLineData(pl),
             paneIndex: pIdx
           });
         }
@@ -894,7 +1185,7 @@ export default function MarketChart({
     }
 
     const signature = [...desired]
-      .map(([k, v]) => `${k}:${v.paneIndex}:${v.hist ? 1 : 0}:${v.color}:${v.lineWidth}`)
+      .map(([k, v]) => `${k}:${v.name}:${v.paneIndex}:${v.hist ? 1 : 0}:${v.color}:${v.lineWidth}`)
       .join('|');
 
     if (series.current.signature !== signature) {
@@ -911,6 +1202,7 @@ export default function MarketChart({
         } catch {}
       }
       series.current.clear();
+      studyData.current.clear();
       for (const [key, v] of desired) {
         const s = c.addSeries(
           v.hist ? HistogramSeries : LineSeries,
@@ -919,19 +1211,36 @@ export default function MarketChart({
             title: v.name,
             priceLineVisible: false,
             lastValueVisible: false,
-            ...(!v.hist ? { lineWidth: v.lineWidth || 1 } : {})
+            ...(!v.hist ? { lineWidth: v.lineWidth || 1 } : {}),
+            ...(key==='flow:delta'?{priceFormat:{type:'price',precision:0,minMove:1}}:{})
           },
           v.paneIndex
         );
         series.current.set(key, s);
       }
       series.current.signature = signature;
+      if(desired.has('flow:delta')) c.panes()[1]?.setStretchFactor(c.panes()[0].getStretchFactor()*.24);
     }
 
     for (const [k, v] of desired) {
-      series.current.get(k)?.setData(v.data);
+      const target = series.current.get(k);
+      const prior = studyData.current.get(k);
+      const cut = firstAtOrAfter(v.data, firstShown);
+      const data = cut ? v.data.slice(cut) : v.data;
+      if (prior === data) continue;
+      if (prior && data.length <= prior.length + 8 && seriesChange(prior, data) === 'tail') {
+        for (let i = prior.length - 1; i < data.length; i++) target.update(data[i]);
+      } else target.setData(data);
+      studyData.current.set(k, data);
     }
 
+    scheduleRef.current();
+    const lastLines = hlinesRef.current;
+    if (hlinesToAttach.length === lastLines.length && hlinesToAttach.every((hl, i) => {
+      const prev = lastLines[i];
+      const target = hl.targetKey === '__main__' ? main.current : series.current.get(hl.targetKey);
+      return target === prev.target && hl.price === prev.price && hl.color === prev.color && hl.title === prev.title;
+    })) return;
     // Re-attach hlines cleanly
     for (const { target, line } of hlinesRef.current) {
       try {
@@ -951,21 +1260,24 @@ export default function MarketChart({
           axisLabelVisible: true,
           title: hl.title
         });
-        hlinesRef.current.push({ target, line });
+        hlinesRef.current.push({ ...hl, target, line });
       } catch {}
     }
 
-    // Merge and sort Pine markers onto main series (skip unmatched bar timestamps on non-time derived charts)
+  }, [studyBars, localIndicators, showIndicators, pineOutputs, kind, flow.data, flow.config, frame, firstShown]);
+
+  // Marker timestamps only change with Pine output or the chart context.
+  useEffect(() => {
     if (markersApiRef.current) {
       const nonTimeKind = ['Renko', 'Line break', 'Kagi', 'Point & figure', 'Range'].includes(kind);
-      if (!showIndicators || !bars.length || nonTimeKind) {
+      if (!showIndicators || !hasBars || nonTimeKind) {
         markersApiRef.current.setMarkers([]);
       } else {
         const mergedMarkers = [];
         for (const pOut of pineOutputs) {
           if (Array.isArray(pOut?.markers)) {
             for (const m of pOut.markers) {
-              if (Number.isFinite(m.time)) mergedMarkers.push(m);
+              if (Number.isFinite(m.time) && m.time >= firstShown) mergedMarkers.push(m);
             }
           }
         }
@@ -974,8 +1286,7 @@ export default function MarketChart({
       }
     }
 
-    scheduleRef.current();
-  }, [bars, indicators, showIndicators, pineOutputs, kind]);
+  }, [hasBars, showIndicators, pineOutputs, kind, firstShown]);
 
   // Clear inline editors, ruler, and zoom drag on Escape / frame / tool change.
   useEffect(() => {
@@ -1008,6 +1319,7 @@ export default function MarketChart({
   // Interactive Zoom In drag-box & TradingView Shift+Click quick measure ruler.
   function handleHostPointerDownCapture(e) {
     if (e.button !== 0 || !host.current || !chart.current || !main.current) return;
+    if (e.target.closest('[data-chart-control], dialog')) return;
 
     if (tool === 'zoom-in') {
       e.stopPropagation();
@@ -1237,11 +1549,25 @@ export default function MarketChart({
   const canCreateAlert = active && ['horizontal-line', 'horizontal-ray', 'trend-line', 'ray'].includes(active.kind);
 
   return (
+    <>
+    {flow.active && <FlowStrip flow={flow} options={orderFlow} zone={zone} hover={flowHover} onFit={fitFlow}/>}
     <div
       className={'chart-host' + (tool === 'zoom-in' ? ' zoom-cursor' : '')}
       ref={host}
       onPointerDownCapture={handleHostPointerDownCapture}
     >
+      {showIndicators && height > 100 && (() => {
+        const chips = [];
+        if (goldChampionSelected) chips.push({ key: 'champ-multi', el: (top) => <GoldChampionReadings key="champ-multi" mode="multi" study={goldChampion} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldQuadM5Selected) chips.push({ key: 'quad-m5', el: (top) => <GoldChampionReadings key="quad-m5" mode="m5" study={goldQuadM5} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldFusionSelected) chips.push({ key: 'champ-fusion', el: (top) => <GoldChampionReadings key="champ-fusion" mode="fusion" study={goldFusion} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldSprint30Selected) chips.push({ key: 'champ-sprint30', el: (top) => <GoldChampionReadings key="champ-sprint30" mode="sprint30" study={goldSprint30} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldApex6rSelected) chips.push({ key: 'champ-apex6r', el: (top) => <GoldChampionReadings key="champ-apex6r" mode="apex6r" study={goldApex6r} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldShiftScalpSelected) chips.push({ key: 'champ-shift-scalp', el: (top) => <GoldChampionReadings key="champ-shift-scalp" mode="shift-scalp" study={goldShiftScalp} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldSessionSelected) chips.push({ key: 'session', el: (top) => <GoldSessionReadings key="session" study={goldSession} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        if (goldLiquiditySelected) chips.push({ key: 'liquidity', el: (top) => <GoldLiquidityReadings key="liquidity" study={goldLiquidity} top={top} zone={zone} digits={digits} canJump={canJumpToStudy} onJump={scrollToTime} /> });
+        return chips.map((item, idx) => item.el(height - 44 - idx * 36));
+      })()}
       {strategyOverlay && (
         <svg
           className="strategy-chart-svg"
@@ -1340,6 +1666,7 @@ export default function MarketChart({
         </svg>
       )}
 
+      <PineTables outputs={showIndicators ? pineOutputs : empty} width={plotWidth} height={height}>
       {strategyOverlay && (
         <div className="strategy-chart-hud" role="status" aria-label="Active strategy performance summary">
           <button
@@ -1367,23 +1694,13 @@ export default function MarketChart({
             className="st-hud-dd down"
             title="Click to jump to Max Drawdown trough on chart"
             disabled={strategyOverlay.summary.maxDrawdownTroughTime == null}
-            onClick={() => {
-              const t = strategyOverlay.summary.maxDrawdownTroughTime;
-              if (t != null && chart.current && latest.current.bars.length) {
-                const list = latest.current.bars;
-                let idx = list.findIndex((b) => b.time >= t);
-                if (idx < 0) idx = list.length - 1;
-                chart.current.timeScale().setVisibleLogicalRange({
-                  from: Math.max(0, idx - 45),
-                  to: Math.min(list.length + 8, idx + 45)
-                });
-              }
-            }}
+            onClick={() => scrollToTime(strategyOverlay.summary.maxDrawdownTroughTime)}
           >
             Max DD -${strategyOverlay.summary.maxDrawdown.toFixed(2)} (-{strategyOverlay.summary.maxDrawdownPct.toFixed(2)}%)
           </button>
         </div>
       )}
+      </PineTables>
 
       {zoomBox && (
         <div
@@ -1549,5 +1866,6 @@ export default function MarketChart({
         </div>
       )}
     </div>
+    </>
   );
 }

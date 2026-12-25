@@ -1,10 +1,11 @@
 'use client';
 
 import { Play, Pause, SkipBack, SkipForward, X, History } from 'lucide-react';
+import { goldHistoryClock } from '../lib/gold-history-clock.mjs';
 
-export default function Replay({ bars, index, playing, setPlaying, speed, setSpeed, setIndex, onClose, zone = 'UTC' }) {
+export default function Replay({ bars, index, playing, setPlaying, speed, setSpeed, setIndex, onClose, zone = 'UTC', clockId }) {
   const atEnd = index >= bars.length - 1;
-  const time = bars[index]?.time;
+  const time = bars[index] && goldHistoryClock(clockId).toUtc(bars[index].time);
   const label = time ? new Intl.DateTimeFormat('en-GB', { timeZone: zone, dateStyle: 'short', timeStyle: 'short' }).format(new Date(time * 1000)) : '—';
   return (
     <div className="replaybar">

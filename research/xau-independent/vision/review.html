@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two longs at the same demand zone · Tickspire</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f7fa;color:#17253a;font:15px/1.5 system-ui,sans-serif;margin:auto;max-width:1250px;padding:28px 3%}
+h1{font:600 clamp(26px,4vw,43px)/1.1 Georgia,serif;letter-spacing:-.7px;margin:14px 0}h2{font-size:18px;margin:0}p{margin:7px 0}
+header,nav,.cap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header,.small{font-size:12px;letter-spacing:.07em;font-weight:650;color:#546581}a{color:#425890}
+section{margin:18px 0;background:#fff;border:1px solid #dce1ea;border-radius:12px;padding:18px}
+nav{justify-content:start;gap:5px;margin-bottom:10px}button{font:inherit;font-size:14px;color:#394662;border:1px solid #d6dcea;border-radius:7px;padding:8px 12px;background:#fff;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#203456;border-color:#203456}
+#detail{background:#f1eef9;border-left:4px solid #8d45b4;padding:12px 16px;margin:6px 0 16px}
+.strip{overflow:auto}svg{display:block;width:100%;height:auto;min-width:810px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}td{border-top:1px solid #e9ecf2}th,.sub{font-size:13px;color:#596986}
+footer{color:#586884;font-size:13px}b{color:#1f355c}strong{color:#097866}
+</style>
+<header><span>TICKSPIRE &nbsp; / &nbsp; XAUUSD &nbsp; / &nbsp; TRADES 43 &amp; 44</span><span>21 DEC 2026 &nbsp; · &nbsp; IST</span></header>
+<h1>Two longs at the same demand zone</h1>
+<p>Friday’s demand stayed at <b>3644.20–3647.15</b>. The second long was marked <b>0.72 below the floor</b> after the bounce failed.</p>
+<section><div class="cap"><h2>How price returned to the zone</h2><span class="small">5 MIN &nbsp; · &nbsp; COMPLETED BARS</span></div>
+<div id="wide" class="strip"></div>
+<div class="strip"><table><thead><tr><th>Marked trade</th><th>Entry</th><th>Stop</th><th>Target</th><th>Plan</th><th>At capture</th></tr></thead>
+<tbody><tr><td><strong>43 &nbsp; LONG</strong> · Recovery</td><td>3647.22</td><td>3643.45</td><td>3669.39</td><td>5.88R</td><td>Target crossed</td></tr>
+<tr><td><strong>44 &nbsp; LONG</strong> · Below demand</td><td>3643.48</td><td>3639.94</td><td>3654.39</td><td>3.08R</td><td>Unresolved</td></tr></tbody></table></div></section>
+<section><div class="cap"><h2>What did the minute close above?</h2><span class="small">1 MIN &nbsp; · &nbsp; TRADE 44</span></div>
+<p class="sub">Choose a point in the replay. Times on the axis identify the start of each candle.</p>
+<nav id="steps"></nav>
+<div id="detail" aria-live="polite"></div>
+<div class="strip" id="micro"></div>
+<p class="sub">The 14:10–14:15 rejection swept 3640.72 and reached 3640.34. The high of that candle is one possible reference for the trader’s rule. The exact reference and execution time are unverified.</p>
+</section>
+<p class="sub"><b>Later check through 16:55 IST</b> &nbsp; The available bids ranged from 3642.14 to 3651.73. No observed price reached the stop, the original target or the revised target of 3654.29. The 16:39–16:42 quote gap has one-minute bars. The outcome remains unverified.</p>
+<footer>Source &nbsp;·&nbsp; Tickspire drawings and archived MT5 candles. Prices on the drawings are hypothetical risk levels. The candle path is distinct from realized P&amp;L. &nbsp; <a href="43-44-demand-and-trap.png">Original screenshot</a> &nbsp; <a href="43-44.json">Price records</a> &nbsp; <a href="../xau-independent/vision/zone-comparison.html">Compare 30 zones</a></footer>
+<script>
+const {big,detail,book}=/*SNAPSHOT*/;
+const stages=[
+["14:18 · Wick only","14:17","The wick reached 3643.55. The candle closed at 3642.55, still below the M5 high of 3643.27."],
+["14:19 · Early close","14:18","The 14:18 candle closed at 3643.29, clearing the M5 high by 0.02. It remained below the prior minute’s 3643.55 high. The next ask was 3643.44. At the bot’s two-second delay, the available bid had slipped to 3643.19, below the reference. Skip that quote."],
+["14:20 · Fresh close","14:19","The next green minute closed at the drawing’s 3643.48. It still held above 3643.27. The delayed bid and ask were 3643.72 and 3643.87, both below demand. The original stop and target gave 2.68R at that ask. This is a replay."],
+["14:24 · Rolling break","14:23","The close of 3646.59 cleared the prior minute’s high of 3643.89. The original stop and target now offered only 1.17R before costs, below the 2R minimum."],
+["14:31 · Above the zone","14:30","This was the first completed minute above the entire demand zone after the rejection. The first fixed-high signal came 12 minutes earlier."]];
+function draw(root,rows,step){
+ const wide=step===undefined, W=1120,H=wide?389:366,s=wide?3638:3639.3,e=wide?3674:3649;
+ const x=i=>19+(928/(rows.length-1))*i,y=p=>16+(H-56)*(e-p)/(e-s),at=t=>rows.findIndex(a=>a[0]===t);
+ const right=964,blue='#2653ac',green='#007764',red='#be4143',purple='#86369f';
+ let v='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Price candles with the original demand band and marked references" viewBox="0 0 '+W+' '+H+'">';
+ function rect(l,t,r,b,col,a){v+='<rect x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'" fill="'+col+'" opacity="'+a+'"/>'}
+ function line(l,t,r,b,col,w=1,style=''){v+='<line x1="'+l+'" y1="'+t+'" x2="'+r+'" y2="'+b+'" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+style+'"/>'}
+ function text(l,t,str,col='#52627d',size=12){v+='<text x="'+l+'" y="'+t+'" font-family="system-ui" font-size="'+size+'" font-weight="550" fill="'+col+'">'+str+'</text>'}
+ function band(low,high){rect(5,y(high),right,y(low),purple,.14);for(const p of [low,high])line(5,y(p),right,y(p),purple,1.4)}
+ function level(i,j,p,col,label,dy=0){line(x(i),y(p),j,y(p),col,1.5,'5 3');line(j,y(p),j+7,y(p)+dy,col);if(j<right)rect(j+8,y(p)-11+dy,j+130,y(p)+9+dy,'white',.95);text(j+10,y(p)+4+dy,label,col,13)}
+ rect(0,0,W,H,'#ffffff',1);
+ for(let p=Math.ceil(s);p<e;p+=wide?2:1)line(5,y(p),right,y(p),'#e9eef3');
+ band(book.demand.low,book.demand.high);
+ if(wide){band(book.supply.low,book.supply.high);
+  for(const [i,t] of book.trades.entries()){
+    const start=x(at(t.markedStart.slice(11))),end=i?right:x(at('10:35'));
+    rect(start,y(t.tp),end,y(t.entry),green,.15);rect(start,y(t.entry),end,y(t.sl),red,.11);
+  }
+ }else{rect(x(at('14:10'))-13,16,x(at('14:14'))+13,H-40,blue,.06)}
+ const last=wide?rows.length-1:at(stages[step][1]);
+ rows.forEach(([t,o,h,l,c],i)=>{
+  const u=x(i),color=o<=c?'#008c79':'#e04e61',w=wide?6:16;
+  if(i%(wide?9:3)===0){line(u,16,u,H-40,'#edf0f6');text(u-15,H-12,t)}
+  if(i>last)return;
+  v+='<g><title>'+t+'  O '+o+'  H '+h+'  L '+l+'  C '+c+'</title>';
+  line(u,y(h),u,y(l),color,1.35);rect(u-w/2,Math.min(y(o),y(c)),u+w/2,Math.max(y(o),y(c),Math.min(y(o),y(c))+.9),color,1);v+='</g>';
+ });
+ if(wide){
+  const mid=x(at('10:45'));
+  level(at('08:45'),mid,3669.39,green,'43 TP 3669.39',6);
+  level(at('08:45'),mid,3647.22,blue,'43 Entry 3647.22',-8);
+  level(at('08:45'),mid,3643.45,red,'43 SL 3643.45',8);
+  level(at('14:15'),right,3654.39,green,'44 TP 3654.39');
+  level(at('14:15'),right,3643.48,blue,'44 Entry 3643.48',9);
+  level(at('14:15'),right,3639.94,red,'44 SL 3639.94');
+  text(right+10,y(3647.15)-3,'Demand 3647.15',purple,13);text(right+10,y(3644.2)-5,'Floor 3644.20',purple,13);
+ }else{
+  text(15,y(3647.15)+20,'Original demand',purple,14);
+  text(right+10,y(3647.15)+4,'Top 3647.15',purple,13);text(right+10,y(3644.20)-4,'Floor 3644.20',purple,13);
+  level(at('14:10'),right,3643.27,blue,'M5 high 3643.27',12);
+  if(step>1)level(at('14:19'),right,3643.48,'#0a7465','Mark 3643.48',-4);
+  level(at('14:13'),right,3640.34,'#6b7487','Low 3640.34',-6);
+  level(at('14:19'),right,3639.94,red,'SL 3639.94',6);
+  const [t,o,h,l,c]=rows[last],u=x(last);
+  v+='<circle cx="'+u+'" cy="'+y(c)+'" r="6" fill="white" stroke="'+blue+'" stroke-width="3"/>';
+  line(u,y(c)+8,u,y(c)+31,blue);text(u-28,y(c)+49,c.toFixed(2),blue,15);
+  text(x(at('14:10'))-5,30,'M5 rejection',blue,13);
+ }
+ document.getElementById(root).innerHTML=v+'</svg>';
+}
+function show(i){
+ document.getElementById('detail').textContent=stages[i][2];
+ Array.from(document.querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ draw('micro',detail,i);
+}
+stages.forEach(([t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);document.getElementById('steps').append(b)});
+draw('wide',big);show(2);
+</script></html>

@@ -1,0 +1,7 @@
+# Locked historical transfer test
+
+The primary challenger changes only custom widths. The broad diagnostic can also select a new full candle or wick. Both compare a new pivot to nearby, independently confirmed origins. The scanner needs a log score margin of ln(1.5) over the first materially different interval to adopt a new width. Margin describes ranking evidence. It carries no promise about the outcome.
+
+The review task starts with a suggested source and a known side. The scanner instead has to discover the pivot, select a reaction and then wait for a minute entry. The scanner preserves existing contacts and orders. A later defended tip may share the older cluster's inner edge only on a fresh pivot with two further closes, a stronger nearby origin, and a separate test in the future. The new pivot retains its own source and timestamp. Full archived chart context is never provided to the scanner.
+
+Compare both against paper, independent, broad v2 and specialist v2. Freeze the policies, scripts, weights and checksums before evaluating 24 paired XAUUSD months. Start each year flat. Run next-open and extra 0.10 ask separately on each year. Report unknown trades separately from wins and losses. Neither a better aggregate alone nor labels used during development establish readiness. Require improved matching of eligible trades, no accepted negative controls, improved results across the two years and both costs without worse drawdown, plus the existing paper promotion checks. Do not tune on these years after the first run.

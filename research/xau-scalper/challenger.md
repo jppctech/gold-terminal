@@ -1,0 +1,7 @@
+# Supplemental development test
+
+The 192 fixed rules produced no robust validation winner. This is a subsequent research attempt before testing 2025–26. The original diagnostic remains frozen. Validation is reused in this development step, so it cannot serve as final evidence.
+
+Pool all distinct entry minutes and sides across the 17 setups, keeping the union of signals at each minute as features. Additional features describe closed price action across timeframes, trend, volatility, hour and estimated spread. Use one shallow, regularized gradient boosting regressor to estimate conditional net R from the mean of the three brackets. No optimization of cutoffs or multiple model runs for selection. Each year from 2015–2024 trains on past years only. Data from the final day of the prior year are embargoed.
+
+Enter only the stronger side if predicted mean R exceeds 0.05, using the smallest target of 10.50 and stop of 3.00. Apply the same position, daily and cooldown constraints. The model can replace the failing rule as the sole holdout candidate only if 2015–20 and 2021–24 each have positive profit under base and stressed costs and at least 100 trades, with three profitable validation years and validation profit factor of 1.20 or higher. Otherwise it is rejected. If it qualifies, freeze the model using data before 2025 throughout the holdout. The first strategy is retained only for diagnosis if both fail.

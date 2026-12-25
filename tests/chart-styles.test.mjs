@@ -76,14 +76,10 @@ test('transformBarsForKind produces valid ascending data for all 21 TradingView 
   const volCandles = transformBarsForKind('Volume candles', bars);
   assert.ok(volCandles.every((b) => b.volRatio >= 0.28 && b.volRatio <= 1.85));
 
-  const fp = transformBarsForKind('Volume footprint', bars);
-  assert.ok(fp.every((b) => Array.isArray(b.levels) && b.levels.length === 5));
-
-  const tpo = transformBarsForKind('Time price opportunity', bars);
-  assert.ok(tpo.some((b) => b.profile && b.profile.bins.length > 0 && Number.isFinite(b.profile.poc)));
-
-  const svp = transformBarsForKind('Session volume profile', bars);
-  assert.ok(svp.some((b) => b.profile && Number.isFinite(b.profile.vah) && Number.isFinite(b.profile.val)));
+  // OHLC alone must never synthesize an order book, TPO visits or trade sizes.
+  for(const name of ['Volume footprint','Time price opportunity','Session volume profile']){
+    assert.deepEqual(transformBarsForKind(name,bars),transformBarsForKind('Candles',bars));
+  }
 
   const pnf = transformBarsForKind('Point & figure', bars);
   assert.ok(pnf.every((c) => (c.type === 'X' || c.type === 'O') && c.high >= c.low && c.box > 0));

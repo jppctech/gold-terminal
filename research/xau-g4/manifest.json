@@ -1,0 +1,56 @@
+{
+  "digest": "5815de52d0c03df275166933bca4826960182c22a3de68d7f589068cd2558e9c",
+  "bytes": 4516799,
+  "counts": {
+    "entry-fit": 239,
+    "entry-validation": 58,
+    "edge-fit": 49706,
+    "quality-fit": 49706,
+    "reject-fit": 49706,
+    "target-fit": 49706,
+    "edge-validation": 2271,
+    "quality-validation": 2271,
+    "reject-validation": 2271,
+    "target-validation": 2271,
+    "edge-review": 186,
+    "reject-review": 48,
+    "quality-review": 44,
+    "stop-review": 33,
+    "target-review": 35,
+    "entry-review": 3
+  },
+  "reviewed": 78,
+  "pictures": 38,
+  "rows": {
+    "edge": [
+      18000,
+      2271,
+      186
+    ],
+    "quality": [
+      18000,
+      2271,
+      44
+    ],
+    "reject": [
+      18000,
+      2271,
+      48
+    ],
+    "entry": [
+      239,
+      58,
+      3
+    ],
+    "stop": [
+      0,
+      0,
+      33
+    ],
+    "target": [
+      18000,
+      2271,
+      35
+    ]
+  }
+}

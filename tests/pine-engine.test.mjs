@@ -2,6 +2,52 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PINE_TEMPLATES, parsePine, runPineScript, tokenizePine } from '../lib/pine-engine.mjs';
 
+test('hourly EMA history is evaluated on hourly closes and stays fixed during the active hour', () => {
+  const start = Date.UTC(2026, 6, 6) / 1000;
+  const closes = [10, 30, 80, 500];
+  const bars = Array.from({ length: 48 }, (_, i) => {
+    const close = i % 12 === 11 ? closes[Math.floor(i / 12)] : 1000;
+    return { time: start + i * 300, open: close, high: close, low: close, close };
+  });
+  const script = `//@version=6
+indicator("Confirmed hourly EMA")
+plot(request.security(syminfo.tickerid, "60", ta.ema(close, 2)[1], lookahead=barmerge.lookahead_on))
+plot(request.security(syminfo.tickerid, "60", ta.ema(close, 2)[2], lookahead=barmerge.lookahead_on))`;
+  const options = { timeframeSeconds: 300 };
+  const full = runPineScript(script, bars, options);
+  assert.equal(full.ok, true, full.error);
+  const [last, previous] = full.plots.map(p => p.data);
+  assert.deepEqual(last[0], { time: start + 7200, value: 20 });
+  assert.equal(last[11].value, 20);
+  assert.ok(Math.abs(last[12].value - 60) < 1e-9);
+  assert.deepEqual(previous[0], { time: start + 10800, value: 20 });
+  const prefix = runPineScript(script, bars.slice(0, 39), options);
+  assert.deepEqual(prefix.plots.map(p => p.data), [last.slice(0, 15), previous.slice(0, 3)]);
+});
+
+test('London and New York weekday windows follow independent daylight-saving rules on MT5', () => {
+  const samples = [
+    ['2026-03-09T08:00Z', 0], ['2026-03-09T08:30Z', 0],
+    ['2026-03-09T13:30Z', 0], ['2026-03-09T14:00Z', 0],
+    ['2026-07-06T07:00Z', 3600], ['2026-07-06T07:30Z', 3600],
+    ['2026-07-06T13:30Z', 3600], ['2026-07-06T14:00Z', 3600],
+    ['2026-07-11T13:30Z', 3600]
+  ];
+  const bars = samples.map(([iso, shift]) => ({
+    time: Date.parse(iso) / 1000 + shift, open: 100, high: 100, low: 100, close: 100
+  }));
+  const script = `//@version=6
+indicator("Opening range windows")
+plot(not na(time(timeframe.period, "0800-0830:23456", "Europe/London")) ? high : na, style=plot.style_linebr)
+plot(not na(time(timeframe.period, "0930-1000:23456", "America/New_York")) ? high : na, style=plot.style_linebr)`;
+  const result = runPineScript(script, bars, { timeframeSeconds: 300, clockId: 'metaquotes-eet' });
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual(result.plots.map(plot => plot.data.filter(point => point.value).map(point => point.time)),
+    [[bars[0].time, bars[4].time], [bars[2].time, bars[6].time]]);
+  assert.equal(result.plots[0].data[1].value, undefined);
+  assert.equal(result.plots[1].data[1].value, undefined);
+});
+
 function makeWaveBars(count = 240, stepSec = 300, start = 1704067200) {
   const bars = [];
   let price = 2600;

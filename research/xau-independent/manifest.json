@@ -1,0 +1,12 @@
+{
+  "digest": "e1fc68e9ba71b0b7f6b362e1b1938897ebc0430ea92a7daa8323a5dbb4f19e41",
+  "folds": 35,
+  "counts": {
+    "width": 273,
+    "source": 251,
+    "intent": 42,
+    "direction": 19559,
+    "target": 1995,
+    "buffer": 34
+  }
+}

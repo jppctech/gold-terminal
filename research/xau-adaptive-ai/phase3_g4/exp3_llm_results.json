@@ -1,0 +1,36 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+  "total_trials": 40,
+  "accepted": [
+    {
+      "name": "Session_Regime_Interacti",
+      "hypothesis": "Interaction of session time with market regime affects gold prices.",
+      "expr": "hr_utc * xau_dxy_beta_96",
+      "rho": -0.012362017293500532,
+      "cpcv_sh": -0.22024870022027646,
+      "cpcv_pos": 6,
+      "total_trials_so_far": 11
+    },
+    {
+      "name": "Volatility_Adjusted_Gold",
+      "hypothesis": "Volatility-adjusted ratio of gold to silver can provide insights into market sentiment and potential regime shifts.",
+      "expr": "gdx_live / gsr_z_288",
+      "rho": 0.003838805772851521,
+      "cpcv_sh": -0.09217936605989327,
+      "cpcv_pos": 6,
+      "total_trials_so_far": 18
+    }
+  ],
+  "untouched_2026_baseline": {
+    "n": 758,
+    "wr": 31.9,
+    "pf": 1.027,
+    "sum_r": 13.9
+  },
+  "untouched_2026_with_llm_factors": {
+    "n": 906,
+    "wr": 31.5,
+    "pf": 1.003,
+    "sum_r": 1.9
+  }
+}

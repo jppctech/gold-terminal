@@ -1,0 +1,27 @@
+def warping_distance(q,refs,torch,radius):
+    """Banded dynamic time warping for candle trajectories with bounded time displacement."""
+    # q is [query, 1, length], refs is [query, neighbours, length].
+    n=q.size(-1)
+    inf=torch.full_like(refs[:,:,0],1e8)
+    zero=torch.zeros_like(inf)
+    prev={-1:zero}
+    for i in range(n):
+        now={}
+        for j in range(max(0,i-radius),min(n,i+radius+1)):
+            cost=torch.square(q[:,:,i]-refs[:,:,j])
+            path=torch.minimum(prev.get(j-1,inf),torch.minimum(prev.get(j,inf),now.get(j-1,inf)))
+            now[j]=path+cost
+        prev=now
+    return prev[n-1]
+
+def fine_match(Q,X,shortlist,torch):
+    # Temporal flexibility has separate limits on each timeframe. Keep candlestick
+    # bodies, tails, regime and volatility as context for the trajectory match.
+    match=X[shortlist]
+    q=Q[:,None,:]
+    simple=torch.square(match-q).sum(dim=2)
+    correction=0.
+    for start,width,rad in [(0,24,2),(96,10,1)]:
+        u=q[:,:,start:start+width];v=match[:,:,start:start+width]
+        correction=correction+warping_distance(u,v,torch,rad)-torch.square(v-u).sum(dim=2)
+    return simple+.65*correction

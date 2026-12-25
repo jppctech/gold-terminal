@@ -49,13 +49,58 @@ Tickspire checks MT5 permissions, the connected demo account, live prices and bo
 
 Settings and watchlists save locally and sync to the local server. Avoid editing the same workspace in multiple tabs at once. Workspace JSON excludes broker history, order permissions, presets, local image files and chart zoom. Back up SQLite with `npm run backup` before an upgrade.
 
+## XAUUSD paper scanner
+
+Open **Zone bot** from the chart toolbar. **Scanner** shows 5m demand and supply, a pending 1m confirmation, current simulated positions and recent skips. Wider bases marked for review leave the entry, stop and target unchanged. **Journal** records paper exits with the original plan and the outcome. **Learning** separates the Colab review, seven October examples and weights learned from this installation's verified paper exits.
+
+The scanner runs while the terminal has viewers and a compatible primary MT5 gold bid feed. The chart timeframe is independent of its 5m and 1m clocks. It uses local scoring and never submits broker orders. Old quotes, missing history or an incompatible contract pause new entries. See the [review, limitations and replay instructions](research/xau-coach/README.md).
+
+## Order flow on MT5
+
+Select a chart pane, open **Order flow** and choose **Apply to chart**. You can also search for a single study in **Indicators**. Each pane saves its own choices. Click the readings strip above the candles to see the data source, levels, missing minutes and reaction history. Hover over a row for its activity. **Fit profile range** brings a selected session or fixed range into view.
+
+Choose the latest or previous broker session, the visible chart range, or fixed UTC dates. Custom ranges cover up to seven days. The display timezone changes the clock and reading timestamps. The broker's daily opens determine sessions. Latest and visible profiles refresh about every five seconds while the chart is live.
+
+| Study | How to read it |
+| --- | --- |
+| Volume profile | Purple bars show bid update counts on this XAUUSD feed. POC marks the lower edge of the busiest price row. VAH and VAL bound the selected value area. HVN and LVN indicate local peaks and troughs in activity. |
+| TPO | Teal cells count distinct 30-minute periods with a visit to that price row, regardless of the chart timeframe. Gold marks a single period. IB covers the first two consecutive half-hours of the session. |
+| Quote delta | Each rising bid contributes +1, each falling bid −1, and an unchanged bid 0. The chart shows per-candle changes or a cumulative line that resets on broker days and after gaps. Optional divergence markers appear after the next half-hour confirms a swing. |
+| Supply & demand | A completed half-hour opens inside the prior session's value area, crosses its edge and closes back inside. The next close can confirm follow-through. A close beyond the rejection extreme breaks the zone. Use **Alert** on an active candidate to prefill its price. |
+
+XAUUSD on the tested demo feed supplies quotes without trade size or aggressor direction. These studies measure quoted price changes and show possible rejection zones. They cannot identify actual buyer or seller orders.
+
+A separate read-only worker checks completed minutes against broker M1 prices and tick counts. If at most 5% fail, it excludes those minutes, flags the profile as partial and omits affected delta candles and signals. Larger gaps or unavailable tick history trigger a labelled M1 estimate when candles are available. The estimate spreads activity across each minute's price range and disables delta. Last-price instruments with positive real volume in every included minute use that volume for the estimate. Review the [five-session feed check](research/mt5-profiles/README.md) for examples.
+
+## Gold Session Breakout
+
+On an MT5 XAUUSD chart, open **Indicators** and add **Gold Session Breakout**. The study supports time-based M1 through H1 views. Open the study chip for prior value-area levels, EMA alignment, and recent setups. Replay applies the same rules up to the selected candle.
+
+For a historical report, open **Studio → Strategy Tester** and select **Gold Session Breakout** under **Built-in strategies**. The tester reads saved MT5 M1 candles independently of the active chart timeframe. **Full period** uses the entire saved M1 history. Fills use the next M1 open, recorded spread where available, and one broker tick of slippage per fill by default.
+
+The study adapts the public ideas in the [FXM Brand guide](https://medium.com/@fxmbrand/the-ultimate-gold-trading-strategy-guide-for-2026-master-xau-usd-with-fxm-brand-5bb79cecbad5). Tickspire uses 09:00–12:00 Tokyo time and estimates the prior completed broker day’s 70% value area by distributing each M1 bar’s tick activity across its price range. The study checks the prior day’s summed ticks and price extremes against MT5 D1 data before using the result. [MT5 candle fields](https://www.mql5.com/en/docs/python_metatrader5/mt5copyratesrange_py)
+
+A completed M5 bar opens inside value and closes beyond it, with at least 1.25× the previous 20 M5 bars’ mean tick count. EMA 14 and 50 must align on completed M15, H1 and H4 bars. A completed M1 retest must touch the broken edge and close back in the breakout direction within 30 minutes and before the window ends. The overlay shows the first confirmed setup per Tokyo window. The stop sits one tick past the retest wick, and the target is the further of 3R or $10 in price distance. These are chart references for research and replay.
+
+## Gold Liquidity Sweep
+
+On an MT5 XAUUSD chart, open **Indicators**, search for **Gold Liquidity Sweep**, and test it in **M1 Bar Replay**. Use H4 to review the directional structure, H1 to inspect the dealing range and sweep, and M5 to review the shift. Tickspire implements the scalping alignment described in [David Perk’s TradingView guide](https://www.tradingview.com/chart/XAUUSD/zrehtEPP-Gold-Only-Strategy-You-Need-to-Master-the-XAU-Market/).
+
+Tickspire defines swings with two closed bars on either side and requires higher H4 highs and lows for longs, or lower highs and lows for shorts. The latest confirmed H1 pivots define the range. An H1 supply or demand zone combines an opposite candle and a displacement gap, including a gap flipped by a close through it. The zone’s original candle must be in the appropriate half of the dealing range. A qualifying sweep visits that zone beyond the range edge and closes back inside. An H1 close outside invalidates the range.
+
+After the H1 reclaim closes, Model 1 uses a closed M5 swing break and an M1 continuation close, with a target at the H1 midpoint. Model 2 freezes a 61.8–80% retracement band after an M5 impulse pivot confirms and looks for a directional M1 close inside the band. Its target is the opposite H1 edge. Entry eligibility expires four hours after the reclaim. Reference stops sit one tick past the sweep extreme.
+
+**Studio → Strategy Tester** runs Model 1 and Model 2 separately using native MT5 M1, M5, H1 and H4 candles. Each model holds one position at a time. Studio reports setups with missing entry or exit candles and omits them from P&L. Both gold studies use the seasonal clock for MetaQuotes-Demo with the legacy UTC+2 storage configuration.
+
+To extend a primary XAUUSD history cache, back up its database with `node server/backup.mjs`, then use `bridge/mt5_history_sync.py download` with the project's MT5 Python environment, `--db` pointing to the configured `market.sqlite` and `--stage` pointing to a new archive SQLite file. Add `--resume` after an interrupted download. Run `merge` with the same paths to import that verified archive. The archive contains M1, M5, M15, H1, H4 and D1 candles from the connected broker.
+
 ## Upgrade from V2
 
 Stop V2. Back up `data/` and copy the full folder into V3 to retain Gold API quotes and historical aggregates. Copy your `.env`, append the MT5 settings from `.env.example` if absent, and ensure `MARKET_SOURCE=mt5`. Never run both collectors against the same database concurrently. V3 uses separate `mt5_bars`, `mt5_quotes`, and `mt5_identity` tables in the existing database. V2 browser workspace remains untouched; V3 uses a new localStorage key so old spot-feed drawings are not automatically carried into the broker workspace. Export drawings/workspace in V2 and explicitly import in V3 if you want them; verify the prices against your broker. Light is the default, dark remains optional in Settings.
 
 ## Feed behavior
 
-- The bridge attaches to the logged-in terminal with the official MetaTrader5 Python API. There are no broker order calls. It polls the most recent quote at a target 100ms interval (actual cycle time depends on MT5 calls); this is not a guaranteed every-tick archive or zero latency.
+- The market data bridge attaches to the logged-in terminal with the official MetaTrader5 Python API and polls the latest quote about every 100 ms. Polls can miss intermediate quotes. The order flow worker reads tick history separately. Only the demo trading controls can submit orders.
 - Native broker bars, including the forming bar, are imported in bulk using `copy_rates_from_pos`, up to `MT5_HISTORY_BARS` (default 5000, max 10000) per native timeframe, and overlapping recent bars are refreshed. Reconnecting repeats bulk import and upserts, repairing gaps within available history. Terminal max bars, broker permissions, history cache, network and session availability constrain actual counts. Some frames may load progressively. Insufficient history is retried; broker retention still applies.
 - Native frames: 1m, 2m, 3m, 5m, 10m, 15m, 30m, 1h, 2h, 3h, 4h, 6h, 8h, 12h, 1D, 1W, 1M. 45m is derived from 15m using UTC bucket boundaries; 3M/6M/1Y use native monthly bars grouped by their normalized open timestamp. These custom buckets can differ from another platform's session alignment. 30s bars are derived from actual recent tick history, default up to two hours (configurable up to 24 hours), then overlap-refreshed. Missing intervals are not invented. Recent-tick queries may return no data or incomplete coverage. No permanent raw every-tick capture is promised; the database stores latest-quote observations and bar snapshots.
 - Broker price basis is bid or last according to MT5's symbol chart mode. Bid/ask/spread are visible; OHLC matches the broker series rather than mixing in midpoint or Gold API quotes. Tick volume is broker activity, not exchange-wide volume. Native broker time boundaries are retained; if your broker's timestamps appear shifted, compare to MT5 and set `MT5_TIME_OFFSET_MINUTES` only after verifying the offset. A fixed offset does not handle DST transitions automatically; changing it requires a new data directory to avoid mixing timestamps. The right-axis countdown is a nominal interval estimate for session-based long timeframes; holidays, early closures and DST may differ from the estimate.

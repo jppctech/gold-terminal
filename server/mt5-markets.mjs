@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createMT5Worker } from './mt5-rpc.mjs';
 import { openMT5Store } from './mt5-store.mjs';
+import { createProfileReader } from './order-flow.mjs';
 
 const baseFrames = { '45m': '15m', '3M': '1M', '6M': '1M', '1Y': '1M' };
 const multipliers = { '45m': 3, '3M': 3, '6M': 6, '1Y': 12 };
@@ -24,8 +25,9 @@ export function assetGroup(path) {
 const publicInstrument = ({ feed, ...instrument }) => instrument;
 
 export function createMT5Markets(db, primary, {
-  quotes = createMT5Worker('quotes'), history = createMT5Worker('history')
+  quotes = createMT5Worker('quotes'), history = createMT5Worker('history'), flow = createMT5Worker('flow')
 } = {}) {
+  const profiles = createProfileReader(flow);
   db.exec('CREATE TABLE IF NOT EXISTS mt5_instruments(id TEXT PRIMARY KEY, instrument TEXT NOT NULL)');
   const persisted = db.prepare('SELECT instrument FROM mt5_instruments WHERE id=?');
   const register = db.prepare('INSERT OR REPLACE INTO mt5_instruments VALUES (?, ?)');
@@ -182,6 +184,7 @@ export function createMT5Markets(db, primary, {
 
   return {
     search, resolve, primaryInfo, batchQuotes, candles, storeFor,
-    stop() { quotes.stop(); history.stop(); }
+    profiles,
+    stop() { quotes.stop(); history.stop(); flow.stop(); }
   };
 }

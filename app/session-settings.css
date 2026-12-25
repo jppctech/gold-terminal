@@ -1,0 +1,38 @@
+.session-controls { display:flex; align-items:center; gap:1px }
+.chart-tools .session-toggle { padding-right:6px; border-radius:8px 2px 2px 8px }
+.chart-tools .session-edit { padding:0 4px; min-width:22px; border-radius:2px 8px 8px 2px }
+.session-controls:has([aria-pressed=true]) .session-edit { color:var(--aurum-accent); background:var(--aurum-accent-soft) }
+.session-form { padding:16px 20px 18px; font-size:14px }
+.session-form p { color:var(--aurum-muted); line-height:1.45; font-size:13px }
+.session-form .session-ref { margin-top:15px; padding-bottom:8px; color:var(--aurum-muted); font-size:12px }
+.session-row { display:grid; grid-template-columns:minmax(105px,1fr) 112px auto 112px; align-items:center; gap:8px; border-top:1px solid var(--aurum-line); padding:12px 0 }
+.session-form label { display:flex; align-items:center; gap:10px; cursor:pointer }
+.session-form label span { display:grid; gap:2px }
+.session-form small { color:var(--aurum-muted); font-size:12px; font-variant-numeric:tabular-nums }
+.session-form input[type=checkbox] { cursor:pointer; width:16px; height:16px; margin:0; flex:none }
+.session-form input[type=time] { width:100%; min-width:0; font-size:13px; border:1px solid var(--aurum-line); background:var(--aurum-surface); border-radius:7px; padding:7px 5px; color:var(--aurum-ink); font-variant-numeric:tabular-nums }
+.dark .session-form input[type=time] { color-scheme:dark }
+.session-form input:disabled { opacity:.5 }
+.session-prices { padding:14px 0; border-top:1px solid var(--aurum-line); font-size:13px }
+.session-form footer { display:flex; align-items:center; justify-content:space-between; padding-top:10px }
+.session-form .action.solid { padding-inline:20px }
+.session-form p[role=alert] { color:var(--loss) }
+.more-menu .menu-sessions { display:none }
+@media(max-width:1460px) {
+  .session-controls .session-name { display:none }
+  .chart-tools:has(.session-controls) .layout-text { display:none }
+}
+@media(max-width:1310px) {
+  .chart-tools:has(.session-controls) .intervals { display:none }
+  .chart-tools:has(.session-controls) .select-frame b { display:block }
+}
+@media(max-width:550px) {
+  .session-controls { display:none }
+  .more-menu .menu-sessions { display:flex }
+}
+@media(max-width:435px) {
+  .session-form { padding:12px 14px }
+  .session-row { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:5px; padding:9px 0 }
+  .session-row label { grid-column:1/-1 }
+  .session-row label span { display:flex; gap:12px; align-items:baseline }
+}

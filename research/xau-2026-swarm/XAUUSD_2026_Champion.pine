@@ -1,0 +1,254 @@
+//@version=6
+// ============================================================================
+// XAUUSD 2026 CHAMPION STRATEGY: Quad-Engine Online-20D Self-Adaptive System
+// ============================================================================
+// Certified Architecture: `C4_Quad_Online20D_RR22_BE13`
+//   - Recommended Chart : XAUUSD 1-Minute (M1), UTC timestamps
+//   - Account Sizing    : $5,000 | Fixed 0.10 Lot (= 10 oz => $1 move = $10 P&L)
+//   - Hard Risk Cap     : 4% ($200) max per-trade AND max daily loss circuit breaker
+//   - Reward-to-Risk    : 1:2.2 RR (Champion Default) or 1:2.0 RR / BE @ 1.0R (HiWR Preset)
+//   - Breakeven Lock    : Strictly Bar-Close-Only (+0.05R lock after closed M1 >= +1.3R)
+//   - EOD Protection    : Flat before 20:45 UTC daily rollover | 5-bar M1 cooldown
+//   - Zero Look-Ahead   : Strictly confirmed HTF bars (barmerge.lookahead_off), next-bar open fills
+//
+// Compatible natively with BOTH Tickspire (lib/pine-engine.mjs) and TradingView Pine v6.
+// ============================================================================
+
+strategy("XAUUSD 2026 Champion: Quad-Engine Online-20D", shorttitle="XAU26-Champ", overlay=true, initial_capital=5000, default_qty_type=strategy.fixed, default_qty_value=10, commission_type=strategy.commission.cash_per_order, commission_value=0.35, slippage=12, pyramiding=0, process_orders_on_close=false)
+
+// ── Strategy Inputs ─────────────────────────────────────────────────────────
+presetMode   = input.string("Champion (1:2.2 RR / BE 1.3R)", title="Preset Profile", options=["Champion (1:2.2 RR / BE 1.3R)", "HiWR (1:2.0 RR / BE 1.0R)", "Custom"])
+customRR     = input.float(2.2, title="Custom Reward:Risk Ratio", minval=2.0, maxval=6.0, step=0.1)
+customBE     = input.float(1.3, title="Custom BE Trigger (R)", minval=0.8, maxval=2.0, step=0.1)
+slCapUsd     = input.float(10.5, title="Max Stop Distance ($)", minval=5.0, maxval=18.5, step=0.5)
+dzThresh     = input.float(0.08, title="Online-20D Drift Threshold", minval=0.02, maxval=0.25, step=0.01)
+assumedSpUsd = input.float(0.15, title="Min Spread Gate Reference ($)", minval=0.05, maxval=0.50, step=0.01)
+maxLossUsd   = input.float(200.0, title="Max Daily & Trade Loss Cap ($)", minval=50.0, maxval=1000.0, step=10.0)
+lotOunces    = input.float(10.0, title="Position Size (oz, 10 = 0.10 lot)", minval=1.0, maxval=100.0, step=1.0)
+cooldownBars = input.int(5, title="Post-Exit Cooldown (M1 Bars)", minval=0, maxval=30, step=1)
+maxHoldBars  = input.int(420, title="Max Hold Duration (M1 Bars)", minval=60, maxval=720, step=30)
+showHud      = input.bool(true, title="Show Live Regime & Risk HUD")
+
+rrMult   = presetMode == "Champion (1:2.2 RR / BE 1.3R)" ? 2.2 : presetMode == "HiWR (1:2.0 RR / BE 1.0R)" ? 2.0 : customRR
+beTrigR  = presetMode == "Champion (1:2.2 RR / BE 1.3R)" ? 1.3 : presetMode == "HiWR (1:2.0 RR / BE 1.0R)" ? 1.0 : customBE
+
+// ── UTC Clock & Causal Intraday / Daily State ───────────────────────────────
+utcHr   = hour(time, "UTC")
+utcMin  = minute(time, "UTC")
+modUtc  = utcHr * 60 + utcMin
+utcDay  = math.floor(time / 86400000)
+isNewDay = bar_index > 0 and utcDay != utcDay[1]
+isM5End  = (utcMin % 5 == 4)
+
+// Daily OHLC tracking + Previous Day High/Low + Rolling 20-Day Causal Drift (`drift_z20`)
+var float curDayOpen = open
+var float curDayHigh = high
+var float curDayLow  = low
+var float curDayClose = close
+var float pdh = na
+var float pdl = na
+
+// Fixed 20-element ring buffer for closed UTC days (Tickspire + TradingView compatible)
+var array<float> dIntraArr = array.new_float(20, 0.0)
+var array<float> dRngArr   = array.new_float(20, 0.0)
+var int dPtr = 0
+var int dCnt = 0
+var float driftZ20 = 0.0
+
+// Daily London Range (07:00-11:59 UTC, frozen & tradable strictly from 12:00 UTC onward)
+var float lonBuildH = na
+var float lonBuildL = na
+var float lonHigh   = na
+var float lonLow    = na
+
+// Daily Loss Circuit Breaker state
+var float dayStartNetProfit = 0.0
+
+if isNewDay
+    // Commit strictly CLOSED prior UTC day into PDH/PDL and Online-20D buffer
+    pdh := curDayHigh
+    pdl := curDayLow
+    float prevIntra = curDayClose - curDayOpen
+    float prevRng   = math.max(curDayHigh - curDayLow, 1e-6)
+    array.set(dIntraArr, dPtr, prevIntra)
+    array.set(dRngArr, dPtr, prevRng)
+    dPtr := (dPtr + 1) % 20
+    if dCnt < 20
+        dCnt += 1
+    if dCnt >= 20
+        float sumIntra = 0.0
+        float sumRng   = 0.0
+        for k = 0 to 19
+            sumIntra += array.get(dIntraArr, k)
+            sumRng   += array.get(dRngArr, k)
+        driftZ20 := (sumIntra / 20.0) / math.max(1e-6, sumRng / 20.0)
+    // Reset current UTC day trackers
+    curDayOpen := open
+    curDayHigh := high
+    curDayLow  := low
+    curDayClose := close
+    lonBuildH := na
+    lonBuildL := na
+    lonHigh   := na
+    lonLow    := na
+    dayStartNetProfit := strategy.netprofit
+else
+    if bar_index == 0
+        curDayOpen := open
+        curDayHigh := high
+        curDayLow  := low
+        dayStartNetProfit := strategy.netprofit
+    curDayHigh  := math.max(curDayHigh, high)
+    curDayLow   := math.min(curDayLow, low)
+    curDayClose := close
+
+// Update London 07:00-11:59 UTC high/low strictly causally
+if modUtc >= 420 and modUtc < 720
+    lonBuildH := na(lonBuildH) ? high : math.max(lonBuildH, high)
+    lonBuildL := na(lonBuildL) ? low  : math.min(lonBuildL, low)
+if modUtc >= 720 and na(lonHigh) and not na(lonBuildH)
+    lonHigh := lonBuildH
+    lonLow  := lonBuildL
+
+// Intraday UTC VWAP (strictly causal)
+vwapVal = ta.vwap(hlc3)
+
+// ── Strictly Closed Multi-Timeframe Indicators (Zero Look-Ahead) ────────────
+m5Close  = request.security(syminfo.tickerid, "5", close, gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5High   = request.security(syminfo.tickerid, "5", high, gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5Low    = request.security(syminfo.tickerid, "5", low, gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5PrevC  = request.security(syminfo.tickerid, "5", close[1], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5PrevH  = request.security(syminfo.tickerid, "5", high[1], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5PrevL  = request.security(syminfo.tickerid, "5", low[1], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5Body   = request.security(syminfo.tickerid, "5", (close - open) / math.max(high - low, 1e-6), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5Ema8   = request.security(syminfo.tickerid, "5", ta.ema(close, 8), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5Ema20  = request.security(syminfo.tickerid, "5", ta.ema(close, 20), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5Atr14  = request.security(syminfo.tickerid, "5", ta.atr(14), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5Atr288 = request.security(syminfo.tickerid, "5", ta.atr(288), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+m5TvZ    = request.security(syminfo.tickerid, "5", (volume - ta.sma(volume, 48)) / math.max(ta.stdev(volume, 48), 1.0), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+h1Diff   = request.security(syminfo.tickerid, "60", ta.ema(close, 20) - ta.ema(close, 50), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+h4Diff   = request.security(syminfo.tickerid, "240", ta.ema(close, 10) - ta.ema(close, 30), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+h1Dir    = h1Diff > 0 ? 1 : h1Diff < 0 ? -1 : 0
+h4Dir    = h4Diff > 0 ? 1 : h4Diff < 0 ? -1 : 0
+m5AtrRat = not na(m5Atr14) and not na(m5Atr288) ? m5Atr14 / math.max(m5Atr288, 1e-6) : na
+
+// ── Online-20D Causal Regime Gate ───────────────────────────────────────────
+gateLong  = (dCnt < 20) or not (driftZ20 < -dzThresh) or (h4Dir == 1)
+gateShort = (dCnt < 20) or not (driftZ20 > dzThresh)  or (h4Dir == -1)
+
+// ── Four Orthogonal Pure-Gold Sub-Engines ───────────────────────────────────
+hrOk   = utcHr >= 0 and utcHr < 19
+slBase = not na(m5Atr14) ? math.max(2.5, math.min(slCapUsd, 2.0 * m5Atr14)) : na
+slRawB = not na(m5Atr14) ? math.max(2.5, math.min(11.0, 2.0 * m5Atr14)) : na
+spOk8  = not na(slBase) and (slBase / assumedSpUsd) >= 8.0
+spOk10 = not na(slRawB) and (slRawB / assumedSpUsd) >= 10.0
+
+// Engine 1: PB_EMA20 (M5 pullback to EMA20 + strong reclaim over EMA8)
+pbLong  = isM5End and hrOk and spOk8 and gateLong  and h1Dir == 1  and m5Close > curDayOpen and m5Close > vwapVal and m5AtrRat >= 1.10 and (m5Low <= m5Ema20 or m5PrevL <= m5Ema20) and m5Close > m5Ema8 and m5Body > 0.45
+pbShort = isM5End and hrOk and spOk8 and gateShort and h1Dir == -1 and m5Close < curDayOpen and m5Close < vwapVal and m5AtrRat >= 1.10 and (m5High >= m5Ema20 or m5PrevH >= m5Ema20) and m5Close < m5Ema8 and m5Body < -0.45
+
+// Engine 2: VolExp_TV (M5 institutional volume + volatility impulse)
+veLong  = isM5End and hrOk and spOk10 and gateLong  and h1Dir == 1  and m5Close > curDayOpen and m5Close > vwapVal and m5AtrRat >= 1.15 and m5TvZ > 0.8 and m5Body > 0.55
+veShort = isM5End and hrOk and spOk10 and gateShort and h1Dir == -1 and m5Close < curDayOpen and m5Close < vwapVal and m5AtrRat >= 1.15 and m5TvZ > 0.8 and m5Body < -0.55
+
+// Engine 3: LonPD_BO (M5 London 07-12 UTC H/L or Prior Day H/L breakout)
+lonBoL  = utcHr >= 12 and utcHr <= 16 and not na(lonHigh) and m5Close > lonHigh and m5PrevC <= lonHigh
+lonBoS  = utcHr >= 12 and utcHr <= 16 and not na(lonLow)  and m5Close < lonLow  and m5PrevC >= lonLow
+pdBoL   = not na(pdh) and m5Close > pdh and m5PrevC <= pdh
+pdBoS   = not na(pdl) and m5Close < pdl and m5PrevC >= pdl
+boLong  = isM5End and hrOk and spOk10 and gateLong  and h1Dir == 1  and m5Close > curDayOpen and m5Close > vwapVal and (lonBoL or pdBoL)
+boShort = isM5End and hrOk and spOk10 and gateShort and h1Dir == -1 and m5Close < curDayOpen and m5Close < vwapVal and (lonBoS or pdBoS)
+
+// Engine 4: M1_Sweep (20-minute micro liquidity sweep & reclaim into H1 + intraday flow)
+p20High = ta.highest(high, 20)[1]
+p20Low  = ta.lowest(low, 20)[1]
+m1Body  = (close - open) / math.max(high - low, 1e-6)
+m1SpOk  = not na(slBase) and (slBase / assumedSpUsd) >= 10.0 and m5AtrRat >= 1.00
+swLong  = hrOk and m1SpOk and gateLong  and h1Dir == 1  and close > curDayOpen and close > vwapVal and not na(p20Low)  and low < p20Low  and close > p20Low  and m1Body > 0.35
+swShort = hrOk and m1SpOk and gateShort and h1Dir == -1 and close < curDayOpen and close < vwapVal and not na(p20High) and high > p20High and close < p20High and m1Body < -0.35
+
+// Priority order matching certified research engine: PB_EMA20 > VolExp_TV > LonPD_BO > M1_Sweep
+sigSide = pbLong ? 1 : pbShort ? -1 : veLong ? 1 : veShort ? -1 : boLong ? 1 : boShort ? -1 : swLong ? 1 : swShort ? -1 : 0
+sigTag  = (pbLong or pbShort) ? "PB_EMA20" : (veLong or veShort) ? "VolExp_TV" : (boLong or boShort) ? "LonPD_BO" : (swLong or swShort) ? "M1_Sweep" : ""
+
+// ── Position Management, Cooldown, Daily 4% Cap & Bar-Close BE Lock ─────────
+var int   lastExitBar   = -1000
+var float activeSlDist  = na
+var float activeTpDist  = na
+var int   activeSide    = 0
+var string activeId     = ""
+var bool  beLocked      = false
+var int   prevClosedCnt = 0
+
+if strategy.closedtrades > prevClosedCnt
+    lastExitBar   := bar_index
+    prevClosedCnt := strategy.closedtrades
+
+if strategy.position_size == 0
+    activeSlDist := na
+    activeTpDist := na
+    activeSide   := 0
+    activeId     := ""
+    beLocked     := false
+
+// EOD Flat before 20:45 UTC daily rollover & Max-Hold exit
+isEodFlat = modUtc >= (20 * 60 + 45)
+if strategy.position_size != 0
+    int barsHeld = bar_index - strategy.opentrades.entry_bar_index(0)
+    if isEodFlat
+        strategy.close_all(comment="EOD")
+    else if barsHeld >= maxHoldBars
+        strategy.close_all(comment="TIME")
+    else if not beLocked and not na(activeSlDist)
+        float entryFill = strategy.position_avg_price
+        float favClose  = activeSide == 1 ? (close - entryFill) : (entryFill - close)
+        if favClose >= beTrigR * activeSlDist
+            float beStop = activeSide == 1 ? (entryFill + 0.05 * activeSlDist) : (entryFill - 0.05 * activeSlDist)
+            float tpPx   = activeSide == 1 ? (entryFill + activeTpDist) : (entryFill - activeTpDist)
+            strategy.exit("Exit", from_entry=activeId, stop=beStop, limit=tpPx, comment_loss="BE", comment_profit="TP")
+            beLocked := true
+
+// Entry Execution with Hard 4% ($200) Per-Trade & Daily Loss Circuit Breaker
+dailyRealized = strategy.netprofit - dayStartNetProfit
+plannedRisk   = not na(slBase) ? (slBase + 0.05) * lotOunces + 0.70 : 9999.0
+canTradeTime  = modUtc < (20 * 60 + 35)
+cooldownReady = (bar_index - lastExitBar) > cooldownBars
+riskAllowed   = (plannedRisk <= maxLossUsd) and ((dailyRealized - plannedRisk) >= -maxLossUsd)
+
+if strategy.position_size == 0 and sigSide != 0 and canTradeTime and cooldownReady and riskAllowed
+    float slD = slBase
+    float tpD = slBase * rrMult
+    int slTicks = math.max(1, int(math.round(slD / syminfo.mintick)))
+    int tpTicks = math.max(2, int(math.round(tpD / syminfo.mintick)))
+    string eid = (sigSide == 1 ? "L_" : "S_") + sigTag
+    strategy.entry(eid, sigSide == 1 ? strategy.long : strategy.short, qty=lotOunces, comment=sigTag)
+    strategy.exit("Exit", from_entry=eid, loss=slTicks, profit=tpTicks, comment_loss="SL", comment_profit="TP")
+    activeSlDist := slD
+    activeTpDist := tpD
+    activeSide   := sigSide
+    activeId     := eid
+    beLocked     := false
+
+// ── Visual Overlays & Live Status Table ─────────────────────────────────────
+plot(vwapVal, title="Daily VWAP", color=color.new(color.yellow, 25), linewidth=1)
+plot(m5Ema20, title="M5 EMA20", color=color.new(color.aqua, 35), linewidth=1)
+plot(pdh, title="Prior Day High", color=color.new(color.green, 65), style=plot.style_linebr, linewidth=1)
+plot(pdl, title="Prior Day Low", color=color.new(color.red, 65), style=plot.style_linebr, linewidth=1)
+
+if showHud and barstate.islast
+    var table hud = table.new(position.top_right, 2, 6, bgcolor=color.new(color.black, 20), border_color=color.gray, border_width=1)
+    string regStr = driftZ20 < -dzThresh ? "BEAR DRIFT (" + str.tostring(driftZ20, "0.00") + ")" : driftZ20 > dzThresh ? "BULL DRIFT (" + str.tostring(driftZ20, "0.00") + ")" : "NEUTRAL (" + str.tostring(driftZ20, "0.00") + ")"
+    table.cell(hud, 0, 0, "XAUUSD 2026 Champ", text_color=color.white, bgcolor=color.new(color.blue, 35))
+    table.cell(hud, 1, 0, "RR 1:" + str.tostring(rrMult, "0.0") + " | BE " + str.tostring(beTrigR, "0.0") + "R", text_color=color.yellow, bgcolor=color.new(color.blue, 35))
+    table.cell(hud, 0, 1, "Online-20D Regime", text_color=color.silver)
+    table.cell(hud, 1, 1, regStr, text_color=driftZ20 < -dzThresh ? color.red : driftZ20 > dzThresh ? color.lime : color.white)
+    table.cell(hud, 0, 2, "H1 / H4 Bias", text_color=color.silver)
+    table.cell(hud, 1, 2, (h1Dir == 1 ? "H1 UP" : "H1 DN") + " / " + (h4Dir == 1 ? "H4 UP" : "H4 DN"), text_color=color.white)
+    table.cell(hud, 0, 3, "Daily P&L / Cap", text_color=color.silver)
+    table.cell(hud, 1, 3, "$" + str.tostring(dailyRealized, "0.00") + " / -$" + str.tostring(maxLossUsd, "0"), text_color=dailyRealized >= 0 ? color.lime : color.red)
+    table.cell(hud, 0, 4, "M5 ATR14 / Ratio", text_color=color.silver)
+    table.cell(hud, 1, 4, "$" + str.tostring(nz(m5Atr14, 0.0), "0.00") + " (" + str.tostring(nz(m5AtrRat, 0.0), "0.00") + "x)", text_color=color.white)
+    table.cell(hud, 0, 5, "Net Profit (Closed)", text_color=color.silver)
+    table.cell(hud, 1, 5, "$" + str.tostring(strategy.netprofit, "0.00"), text_color=strategy.netprofit >= 0 ? color.lime : color.red)

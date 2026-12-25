@@ -1,0 +1,81 @@
+{
+  "selected": "Session and hourly edges",
+  "validation_pass": false,
+  "parameters": {
+    "family": "Bidirectional range",
+    "first": 8,
+    "finish": 19,
+    "min_atr": 400,
+    "max_atr": 100000,
+    "min_wait": 0,
+    "max_age": 1440,
+    "near": 999999,
+    "max_spread": 50,
+    "delay": 0,
+    "cap": 2,
+    "cool": 30,
+    "stop": {
+      "mode": "Fixed",
+      "stop": 350,
+      "target": 1050,
+      "ratio": 350,
+      "max_hold": 120,
+      "max_stop": 450,
+      "min_stop": 200,
+      "buffer": 20,
+      "multiplier": 0.15,
+      "room": "Edge"
+    },
+    "detector": {
+      "departure": 1.0,
+      "band": 0.12,
+      "confirm": 12,
+      "wick_fraction": 0.33,
+      "life_factor": 1.0,
+      "shift": 3,
+      "max_breach": 0.5
+    }
+  },
+  "legs": [
+    [
+      "H1 Swing",
+      "Shift",
+      "H4",
+      1
+    ],
+    [
+      "H1 Base",
+      "Shift",
+      "Open",
+      -1
+    ],
+    [
+      "Europe",
+      "Shift",
+      "Open",
+      1
+    ],
+    [
+      "Europe",
+      "Shift",
+      "H4",
+      -1
+    ]
+  ],
+  "hashes": {
+    "protocol.md": "09cb62ea7520e9b94dda4eb5dba17aec2ab507fb81586b25e5a78b7c47ecede9",
+    "refinement.md": "f9b26b6be570c8a020e31123bb4a8d78fd0350373f866af77ab4acc6d8612104",
+    "selection.md": "be8d48936c1c69293dd3497011e8adedbe49c16fea81b9b73da30ceca3a7ac2e",
+    "history.py": "a0a8870bb441c0d538e7ce77609cf921031e57595b42b8a2d75451654bbb297d",
+    "market.py": "427721e2ca9e144a29836dc702eb9899cb05de408ccd7e242945349998474c40",
+    "zones.py": "1998718fe2e820b6f1c781e221e837c822813b29bd7f02df161f644606231f9a",
+    "simulation.py": "7612f653e74a07d451eba37c2da624023067d30693d910b4d3aa7984e89b1e1e",
+    "discovery.py": "2d7d2eeb3aeaba6c3ee1fc3f3bf68f8462f67dcc6d6ed5e72a6d208434b876dc",
+    "families.py": "1f23757167e09b47f83d2b1d4a843b69ec4967eb688a6148650f279bbf937ce8",
+    "shortlist.py": "6bfcf63df44e722dae23db3f609d4a07e5df07e16d9d3f39b3d77888203921a2"
+  },
+  "data": "9db109603d55cc4f2e065ae3beb6241edeaac867567723137c58192c8c131a5b",
+  "selection_cut": "2025-01-01 00:00:00",
+  "validation_signature": "d3f7b0336ffae000af7925e4d7b497273c28befa9a447ba8e4848268ea7b6b8d",
+  "stress_signature": "4b9209cccf7ac8b4f0ee379dac7b6f517b6863bd01b4552c49d703e41de6de18"
+}

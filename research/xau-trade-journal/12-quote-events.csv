@@ -1,0 +1,21 @@
+case,event,timestamp_IST,bid,ask
+line only,reference bid,2026-12-09T15:32:00.227,3782.9,3783.05
+line only,1R,2026-12-09T16:01:26.041,3775.59,3775.74
+line only,entry price stop after 1R,2026-12-09T16:15:50.294,3782.75,3782.9
+line only,best ask before SL,2026-12-09T17:55:13.290,3769.33,3769.48
+line only,original SL,2026-12-09T20:02:31.882,3789.84,3789.99
+line only,TP level after stop,2026-12-10T00:30:08.071,3755.24,3756.67
+drawing,reference bid,2026-12-09T15:39:59.094,3784.13,3784.28
+drawing,1R,2026-12-09T15:55:28.901,3778.12,3778.27
+drawing,entry price stop after 1R,2026-12-09T16:17:44.260,3784.0,3784.15
+drawing,2R,2026-12-09T17:40:40.875,3772.03,3772.18
+drawing,entry price stop after 2R,2026-12-09T19:07:26.819,3784.0,3784.15
+drawing,best ask before SL,2026-12-09T17:55:13.290,3769.33,3769.48
+drawing,original SL,2026-12-09T20:02:31.882,3789.84,3789.99
+drawing,TP level after stop,2026-12-10T00:30:08.071,3755.24,3756.67
+after return,reference bid,2026-12-09T15:43:00.176,3781.48,3781.63
+after return,1R,2026-12-09T17:39:12.489,3772.78,3772.93
+after return,entry price stop after 1R,2026-12-09T18:44:34.317,3781.4,3781.55
+after return,best ask before SL,2026-12-09T17:55:13.290,3769.33,3769.48
+after return,original SL,2026-12-09T20:02:31.882,3789.84,3789.99
+after return,TP level after stop,2026-12-10T00:30:08.071,3755.24,3756.67

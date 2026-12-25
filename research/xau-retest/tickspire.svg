@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <title>Tickspire</title>
+  <defs>
+    <linearGradient id="tile" x1="14" y1="4" x2="105" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6463f7"/>
+      <stop offset=".53" stop-color="#4243bd"/>
+      <stop offset="1" stop-color="#212361"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".7" y2="1">
+      <stop stop-color="#fff" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#tile)"/>
+  <rect x="3" y="3" width="122" height="122" rx="29" stroke="url(#edge)" stroke-width="2"/>
+  <path fill="#fff" d="M21 49 32 30h64L85 49H73v48l-19 11V49Z"/>
+  <path fill="#57eed1" d="M81 57h11l15-26v36L81 82Z"/>
+  <path fill="#bcbeff" d="M28 72 46 62v31L28 103Z"/>
+</svg>

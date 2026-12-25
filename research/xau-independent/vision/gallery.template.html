@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickspire · Where did the zones differ?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:#152842}
+main{max-width:1430px;padding:24px min(3vw,40px);margin:auto}header,.tools,.nav,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{margin-bottom:18px}h1,h2,p{margin:0}h1{font:normal clamp(25px,4vw,41px) Georgia,serif;letter-spacing:-.8px;margin:3px 0}h2{font-size:19px;letter-spacing:-.4px}
+small,label{font-size:12px;font-weight:650;letter-spacing:.6px;color:#556884}strong{font-variant-numeric:tabular-nums}a{color:#244e96}
+section{background:white;border:1px solid #dce2eb;border-radius:12px;box-shadow:0 6px 25px #1d2e4805}
+.tools{padding:14px 18px;border-bottom:1px solid #e8edf5}button,select{background:#fff;border:1px solid #ccd6e3;color:#193656;border-radius:6px;padding:8px 13px;cursor:pointer;font:600 14px "Segoe UI",system-ui}
+button[aria-pressed=true]{background:#1a3353;color:white;border-color:#1a3353}
+button:hover,select:hover{border-color:#6380a4}button:focus-visible,select:focus-visible{outline:3px solid #00a396}
+#desc{margin-top:3px;color:#49607b}.actions,.nav{justify-content:flex-start;gap:6px}#counter{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.pan{overflow-x:auto}.pan svg{width:100%;min-width:875px;display:block}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;padding:18px 22px}
+.metrics>div{padding-left:14px;border-left:4px solid #788ba5}
+.metrics strong{display:block;font-size:clamp(16px,2vw,22px);letter-spacing:-.4px}.metrics .manual{border-color:#a52eb6;color:#76288c}.metrics .bot{border-color:#2b65c9;color:#1a519d}
+p,footer{color:#4e627b}#comment{background:#edf4ff;border-radius:8px;margin:0 20px 17px;padding:13px 16px;color:#17335c}
+footer{font-size:13px;margin:14px 0;max-width:1000px}#case{min-width:175px}
+@media(max-width:710px){main{padding:16px 10px}.metrics{grid-template-columns:1fr;padding:15px}.metrics strong{font-size:19px}.tools{padding:10px}#comment{margin:0 10px 10px}button,select{padding:8px}.actions{margin-top:4px}}
+</style>
+<main>
+<header><div><small>TICKSPIRE &nbsp; / &nbsp; R7 RESEARCH &nbsp; / &nbsp; XAUUSD · 5 MIN</small>
+<h1>Where did the zones differ?</h1>
+<p>12 matches and 18 misses. Each chart stops at the tested candle. All times are IST.</p></div>
+<nav class="nav"><a href="../../xau-trade-journal/43-44-review.html">Replay 43–44</a> &nbsp; <a href="zone-attribution.csv" download>Export comparison</a></nav></header>
+<section>
+<div class="tools"><div class="actions">
+<select id="filter" aria-label="Filter charts"><option value="miss">18 missed</option><option value="custom">5 custom</option><option value="early">12 missing from pool</option><option value="rank">6 selection misses</option><option value="hit">12 matched</option><option value="all">All 30</option></select>
+<select id="case" aria-label="Review case"></select></div>
+<div class="nav"><button id="prev" aria-label="Previous chart">←</button><strong id="counter"></strong><button id="next" aria-label="Next chart">→</button></div></div>
+<div class="tools"><div aria-live="polite"><h2 id="title"></h2><p id="desc"></p></div>
+<div class="actions" aria-label="Zone visibility"><button data-mode="both" aria-pressed="true">Both zones</button><button data-mode="manual" aria-pressed="false">Your zone</button><button data-mode="bot" aria-pressed="false">Bot zone</button></div></div>
+<div class="pan" id="panel"></div>
+<div class="metrics"><div class="manual"><small>YOUR ZONE · SOLID</small><strong id="manual"></strong><p id="origin1"></p></div>
+<div class="bot"><small>BOT ZONE · DASHED</small><strong id="bot"></strong><p id="origin2"></p></div>
+<div><small>PRICE OVERLAP · IoU</small><strong id="iou"></strong><p id="rank"></p></div></div>
+<p id="comment"></p></section>
+<footer>Strict matches require the same side and source candle with at least 90% overlap. Price overlap alone can be high for two different origins. R6 and all five R7 variants kept the same final selection on these 30 examples. A matched zone can still fail the rejection, entry or risk checks. Arrow keys move between cases.</footer>
+</main>
+<script>
+const cases=/*CASES*/[];
+const byId=id=>document.getElementById(id);
+const money=v=>v.toFixed(2), price=z=>money(z.low)+' – '+money(z.high);
+const explanation={
+  'Missing origin':'The earlier candle you marked was missing from the active candidates before the test. The model needed that source to compare boundaries.',
+  'Zone width':'The bot knew your source candle, but none of its bands there reached 90% overlap. The blue box shows what it ultimately chose.',
+  'Contact filter':'Your band existed before the retest. The contact filter removed it before the ranking step.',
+  'Shortlist':'Your matching zone placed fifth, just beyond the four choices the chart model could see.',
+  'Boundary ranking':'The bot picked your candle but preferred a different width. A qualifying band was available on the same candle.',
+  'Origin ranking':'A matching band reached the shortlist. A different source candle ranked higher.',
+  'Matched':'The final zone passed the side, source candle and overlap checks. Trade confirmation is a separate decision.'
+};
+function plot(r,mode){
+  const n=r.bars.length,W=1260,H=482,top=36,bot=449,dx=1160/n,x=i=>18+dx*(i+.5);
+  const hi=Math.max(...r.bars.map(b=>b[2]),r.manual.high,r.bot.high);
+  const lo=Math.min(...r.bars.map(b=>b[3]),r.manual.low,r.bot.low);
+  const pad=Math.max((hi-lo)*.055,.1),y=p=>top+(hi+pad-p)*(bot-top)/(hi-lo+pad*2);
+  const tags=[];
+  const line=(x1,y1,x2,y2,c,w=1,d='')=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+  const text=(x,y,t,c='#566c85',a='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+a+'">'+t+'</text>';
+  const rect=(x,y,w,h,c,o=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" fill-opacity="'+o+'"/>';
+  tags.push('<svg role="img" aria-label="'+r.id+' five minute candles and selected zones" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="Segoe UI, Arial, sans-serif" font-size="13">',rect(0,0,W,H,'white'));
+  for(let j=0;j<=8;j++){
+    const a=lo+(hi-lo)*j/8;
+    tags.push(line(15,y(a),1180,y(a),'#e7edf4'),text(1248,y(a)+4,money(a),'#4e627a','end'));
+  }
+  const step=Math.ceil(n/11);
+  for(let i=n-1;i>=0;i-=step){
+    tags.push(line(x(i),top,x(i),bot,'#eef2f7'),text(x(i),471,r.bars[i][5]));
+  }
+  tags.push(rect(x(n-1)-dx*.5,top,dx,bot-top,'#d5e1ee',.48));
+  const outlines=[];
+  for(const k of ['manual','bot']){
+    if(mode!=='both'&&mode!==k)continue;
+    const z=r[k],left=x(z.index)-dx*.48,c=k==='manual'?'#9c24af':'#1d63c2',dash=k==='bot'?'7 4':'';
+    const a=y(z.high),b=y(z.low),width=1180-left;
+    tags.push(rect(left,a,width,b-a,c,.13));
+    outlines.push(line(left,a,1180,a,c,1.9,dash),line(left,b,1180,b,c,1.9,dash),line(left,a,left,b,c,1.9,dash));
+    const at=x(z.index),isUser=k==='manual',same=mode==='both'&&r.manual.index===r.bot.index,offset=same?(isUser?-3:3):0;
+    const first=isUser?r.manual.index<=r.bot.index:r.bot.index<r.manual.index;
+    const spread=Math.max(0,(98-Math.abs(r.manual.index-r.bot.index)*dx)/2);
+    const tx=Math.max(60,Math.min(1128,at+(mode==='both'?(first?-spread:spread):0)));
+    outlines.push(line(at+offset,27,at+offset,a,c,1.25,'3 4'),text(tx,20,isUser?'YOUR BASE':'BOT BASE',c));
+  }
+  r.bars.forEach((v,i)=>{
+    const [,o,h,l,c,t]=v,col=c>=o?'#038a79':'#df4e61',a=x(i),w=dx*.67;
+    tags.push('<g><title>'+t+' O '+money(o)+' H '+money(h)+' L '+money(l)+' C '+money(c)+'</title>',line(a,y(l),a,y(h),col,1.3),rect(a-w/2,y(Math.max(o,c)),w,Math.max(1.7,Math.abs(y(o)-y(c))),col),'</g>');
+  });
+  return [...tags,...outlines,'</svg>'].join('');
+}
+let list=[],pos=0,mode='both';
+function render(){
+  const r=list[pos];
+  byId('case').value=r.id;
+  byId('counter').textContent=(pos+1)+' / '+list.length;
+  byId('title').textContent=r.id+(r.custom?' · Custom':'')+' · '+r.stage;
+  byId('desc').textContent=(r.manual.side==='long'?'Demand':'Supply')+' · Test bar opened '+r.date+' IST';
+  byId('panel').innerHTML=plot(r,mode);
+  for(const k of ['bot','manual'])byId(k).textContent=price(r[k]);
+  byId('origin1').textContent=r.manual.clock+' · '+r.manual.side;
+  byId('origin2').textContent=r.bot.clock+' · '+r.variant;
+  byId('iou').textContent=(100*r.iou).toFixed(1)+'% · '+(r.origin?'Same source':'Different source');
+  byId('rank').textContent=r.rank?'First match ranked '+r.rank+' of '+r.total:'No match among '+r.total+' zones';
+  byId('comment').textContent=explanation[r.stage];
+}
+function refresh(){
+  const key=byId('filter').value;
+  list=cases.filter(r=>({all:true,custom:r.custom,miss:r.stage!=='Matched',hit:r.stage==='Matched',early:!r.rank,rank:r.rank>1})[key]);
+  pos=0;
+  byId('case').innerHTML=list.map(r=>'<option value="'+r.id+'">'+r.id+' · '+r.stage+'</option>').join('');
+  render();
+}
+function move(n){pos=(pos+n+list.length)%list.length;render()}
+byId('prev').onclick=()=>move(-1);
+byId('next').onclick=()=>move(1);
+byId('filter').onchange=refresh;
+byId('case').onchange=e=>{pos=list.findIndex(r=>r.id===e.target.value);render()};
+const buttons=document.querySelectorAll('[data-mode]');
+buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;buttons.forEach(v=>v.setAttribute('aria-pressed',v===b));render()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
+refresh();
+</script>
+</html>

@@ -1,0 +1,1388 @@
+{
+  "modelId": "c1b0f7a41d11c8b1773b50eb7479dd9d09debb32b0373d2676d06bacdd894247",
+  "fit": [
+    {
+      "x": [
+        0,
+        0.18402777777771143,
+        0.8159722222222886,
+        -0.8159722222222886,
+        1.5641698215855264
+      ],
+      "fraction": 1
+    },
+    {
+      "x": [
+        -0.2755529738679514,
+        0.42385786802031716,
+        0.40609137055834693,
+        0.40609137055834693,
+        1.4991019066374887
+      ],
+      "fraction": 1
+    },
+    {
+      "x": [
+        0.1742149692610261,
+        0.8720930232558001,
+        0.12790697674419987,
+        -0.12790697674419987,
+        1.6844881701813312
+      ],
+      "fraction": 1
+    },
+    {
+      "x": [
+        0.19314478976184646,
+        0.29320113314443697,
+        0.6133144475921268,
+        0.6133144475921268,
+        1.3074224756055468
+      ],
+      "fraction": 1
+    },
+    {
+      "x": [
+        -0.13340021927876744,
+        0.38195173137463284,
+        0.38090241343122544,
+        0.38090241343122544,
+        0.6036249314670263
+      ],
+      "fraction": 0.3777544596012417
+    },
+    {
+      "x": [
+        0.015314234973098773,
+        0.7082066869300769,
+        0.24924012158059963,
+        -0.24924012158059963,
+        1.0911828710066223
+      ],
+      "fraction": 0.7173252279634342
+    },
+    {
+      "x": [
+        -0.09814026768430202,
+        0.8537170263788689,
+        0.04076738609114384,
+        -0.04076738609114384,
+        1.3030227700658554
+      ],
+      "fraction": 1.146282973621022
+    },
+    {
+      "x": [
+        0.13330573539695925,
+        0.5213270142180068,
+        0.19905213270144428,
+        -0.19905213270144428,
+        0.9703534059602891
+      ],
+      "fraction": 1.0568720379146368
+    },
+    {
+      "x": [
+        0.45789356042923035,
+        0.31208997188377735,
+        0.650421743205249,
+        -0.650421743205249,
+        0.9735643812973636
+      ],
+      "fraction": 0.4123711340205817
+    },
+    {
+      "x": [
+        0.09431067947123474,
+        0.23555555555554342,
+        0.6399999999999737,
+        -0.6399999999999737,
+        1.679615052469585
+      ],
+      "fraction": 0.3888888888888889
+    },
+    {
+      "x": [
+        1.115141590619324,
+        0.46885245901639394,
+        0.08688524590163454,
+        0.08688524590163454,
+        1.935760879188061
+      ],
+      "fraction": 0.26106557377048634
+    },
+    {
+      "x": [
+        0,
+        0.3993993993994683,
+        0.37837837837826394,
+        0.37837837837826394,
+        1.7272597607299405
+      ],
+      "fraction": 1.0120120120118632
+    },
+    {
+      "x": [
+        0.15378524952898745,
+        0.8212719298245972,
+        0.00877192982455353,
+        -0.00877192982455353,
+        1.0286816964715233
+      ],
+      "fraction": 0.7817982456140564
+    },
+    {
+      "x": [
+        0.8936360413093325,
+        0.23895253682488712,
+        0.7504091653028006,
+        -0.7504091653028006,
+        1.3952004263888158
+      ],
+      "fraction": 0.4476268412438535
+    },
+    {
+      "x": [
+        0.3802216191756344,
+        0.3032104637336609,
+        0.6325802615933375,
+        -0.6325802615933375,
+        1.1826437064829365
+      ],
+      "fraction": 0.31747919143876036
+    },
+    {
+      "x": [
+        -0.5664959420931939,
+        0.38661710037166047,
+        0.3345724907064592,
+        -0.3345724907064592,
+        1.1199475727112054
+      ],
+      "fraction": 1.0669144981410215
+    },
+    {
+      "x": [
+        0.08843730051669761,
+        0.3228840125393387,
+        0.5924764890279361,
+        0.5924764890279361,
+        1.6822668709851336
+      ],
+      "fraction": 1.1724137931034777
+    }
+  ],
+  "rows": [
+    {
+      "id": "2",
+      "kind": "drawing",
+      "train": [
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1797539700,
+        "formed": 1797540600,
+        "low": 3711.37,
+        "high": 3712.49
+      },
+      "prediction": {
+        "iou": 0.38888888888889767,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.18402777777771143,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 1,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": true,
+        "pass": true
+      }
+    },
+    {
+      "id": "04 (first 5m touch)",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1797438900,
+        "formed": 1797439800,
+        "low": 3613.58,
+        "high": 3617.57
+      },
+      "prediction": {
+        "iou": 0.9874686716791532,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "wick": {
+        "iou": 0.42385786802031716,
+        "sameSource": true,
+        "visit": "miss",
+        "sameVisit": false,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 1,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": true,
+        "pass": true
+      }
+    },
+    {
+      "id": "05 (first 5m touch)",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1797395100,
+        "formed": 1797396000,
+        "low": 3690.56,
+        "high": 3694.04
+      },
+      "prediction": {
+        "iou": 0.9885057471264473,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "wick": {
+        "iou": 0.8720930232558001,
+        "sameSource": true,
+        "visit": "miss",
+        "sameVisit": false,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 1,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": true,
+        "pass": true
+      }
+    },
+    {
+      "id": "09 (conditional)",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1796996100,
+        "formed": 1796997000,
+        "low": 3725.37,
+        "high": 3732.83
+      },
+      "prediction": {
+        "iou": 0.9463806970509264,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "wick": {
+        "iou": 0.29320113314443697,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 1,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": true,
+        "pass": true
+      }
+    },
+    {
+      "id": "11",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1796867100,
+        "formed": 1796868000,
+        "low": 3754.14,
+        "high": 3763.67
+      },
+      "prediction": {
+        "iou": 0.3522142121524264,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.8952879581151639,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.3522142121524264,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "15",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1796671200,
+        "formed": 1796672100,
+        "low": 3760.17,
+        "high": 3763.65
+      },
+      "prediction": {
+        "iou": 0.6404494382021855,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.9460580912862585,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "full": {
+        "iou": 0.67655786350143,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "19",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1796256600,
+        "formed": 1796257500,
+        "low": 3637.73,
+        "high": 3640.99
+      },
+      "prediction": {
+        "iou": 0.6820083682008237,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.7447698744770157,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.8723849372385554,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "20",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1796277600,
+        "formed": 1796278500,
+        "low": 3645.47,
+        "high": 3650.01
+      },
+      "prediction": {
+        "iou": 0.6786248131540181,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.49327354260092005,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.9461883408072242,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      }
+    },
+    {
+      "id": "21",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1796225100,
+        "formed": 1796226000,
+        "low": 3636.44,
+        "high": 3639.83
+      },
+      "prediction": {
+        "iou": 0.5611222444889479,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.5490981963927658,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.4123711340205817,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "26",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1795660800,
+        "formed": 1795661700,
+        "low": 3598.2,
+        "high": 3607.2
+      },
+      "prediction": {
+        "iou": 0.3888888888888889,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.543956043956068,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.3888888888888889,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "27",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1795654800,
+        "formed": 1795655700,
+        "low": 3551.17,
+        "high": 3562.09
+      },
+      "prediction": {
+        "iou": 0.5689655172413786,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.5433275563258234,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.255918367346938,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "28",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1795436700,
+        "formed": 1795437600,
+        "low": 3612.24,
+        "high": 3616.06
+      },
+      "prediction": {
+        "iou": 0.7841191066998782,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.39465875370932496,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.892655367231735,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "30",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1795066500,
+        "formed": 1795067400,
+        "low": 3734.76,
+        "high": 3744.4
+      },
+      "prediction": {
+        "iou": 0.7129724208375939,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.9136125654449894,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "full": {
+        "iou": 0.752966558791805,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "31",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1795050300,
+        "formed": 1795051200,
+        "low": 3753.79,
+        "high": 3758.54
+      },
+      "prediction": {
+        "iou": 0.8683729433272712,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.5338208409506727,
+        "sameSource": true,
+        "visit": "miss",
+        "sameVisit": false,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.4382113821138205,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "34",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "35"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1794329100,
+        "formed": 1794330000,
+        "low": 4013.68,
+        "high": 4017.15
+      },
+      "prediction": {
+        "iou": 0.6775956284152482,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.9051094890510234,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "full": {
+        "iou": 0.28837209302324573,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "35",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1794234000,
+        "formed": 1794234900,
+        "low": 4127.9,
+        "high": 4130.59
+      },
+      "prediction": {
+        "iou": 0.9372822299653699,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      },
+      "wick": {
+        "iou": 0.3623693379790952,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.9372822299653699,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": true
+      }
+    },
+    {
+      "id": "36",
+      "kind": "drawing",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1794248400,
+        "formed": 1794249300,
+        "low": 4100.53,
+        "high": 4103.72
+      },
+      "prediction": {
+        "iou": 0.8529411764705668,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.27540106951884075,
+        "sameSource": true,
+        "visit": "miss",
+        "sameVisit": false,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.8529411764705668,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "37",
+      "kind": "chart test",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1794189900,
+        "formed": 1794190800,
+        "low": 4129.69,
+        "high": 4134.02
+      },
+      "prediction": {
+        "iou": 0.7113163972286932,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.6921348314607491,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.29305423406287084,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "38",
+      "kind": "chart test",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1793980500,
+        "formed": 1793981400,
+        "low": 4053.76,
+        "high": 4056.3
+      },
+      "prediction": {
+        "iou": 0.342519685039332,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.3448275862066262,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.34661354581672227,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "39",
+      "kind": "chart test",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1793702100,
+        "formed": 1793703000,
+        "low": 3900.82,
+        "high": 3902.41
+      },
+      "prediction": {
+        "iou": 0.8784530386738888,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.24861878453029373,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.4436274509803867,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "40",
+      "kind": "chart test",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1793582100,
+        "formed": 1793583000,
+        "low": 3907.8,
+        "high": 3914.96
+      },
+      "prediction": {
+        "iou": 0.34916201117319146,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 0.43600000000005823,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "full": {
+        "iou": 0.34916201117319146,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "41",
+      "kind": "chart test",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "long",
+        "time": 1793621100,
+        "formed": 1793622000,
+        "low": 3898.48,
+        "high": 3902.31
+      },
+      "prediction": {
+        "iou": 0.5013054830287491,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 1,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": true,
+        "pass": true
+      },
+      "full": {
+        "iou": 0.5079365079365002,
+        "sameSource": true,
+        "visit": "sweep",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    },
+    {
+      "id": "42",
+      "kind": "chart test",
+      "train": [
+        "2",
+        "04 (first 5m touch)",
+        "05 (first 5m touch)",
+        "09 (conditional)",
+        "11",
+        "15",
+        "19",
+        "20",
+        "21",
+        "26",
+        "27",
+        "28",
+        "30",
+        "31",
+        "34",
+        "35",
+        "36"
+      ],
+      "width": {
+        "side": "short",
+        "time": 1793280900,
+        "formed": 1793281800,
+        "low": 4029.9,
+        "high": 4037.66
+      },
+      "prediction": {
+        "iou": 0.7306701030928151,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      },
+      "wick": {
+        "iou": 1,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": true,
+        "pass": true
+      },
+      "full": {
+        "iou": 0.5715725806451645,
+        "sameSource": true,
+        "visit": "touch",
+        "sameVisit": true,
+        "exact": false,
+        "pass": false
+      }
+    }
+  ]
+}

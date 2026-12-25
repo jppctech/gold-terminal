@@ -354,7 +354,7 @@ export function Watchlist({ desk, setDesk, quotes, onVisible, onChoose, onSearch
   );
 }
 
-export function PreviewPane({ pane, index, fallbackFrame, fallbackKind, symbol, quote, zone, theme, grid, onActivate,
+export function PreviewPane({ pane, index, fallbackFrame, fallbackKind, symbol, quote, zone, theme, grid, sessionRanges, clockId, onActivate, zoneBot,
   linkedTime, onCrosshair, drawings, showDrawings, indicators, showIndicators, logScale, invertScale }) {
   const frame = pane.frame || fallbackFrame;
   const kind = pane.kind || fallbackKind;
@@ -380,6 +380,8 @@ export function PreviewPane({ pane, index, fallbackFrame, fallbackKind, symbol, 
   return <div className="chartwrap aurum-preview-pane" style={{ order: index }} onPointerDown={onActivate} onFocus={onActivate}>
     <button type="button" className="aurum-pane-title" onClick={onActivate} aria-label={`Activate pane ${index + 1}, ${symbol}, ${frame}`}><b>{symbol}</b><span>{frame}</span></button>
     <MarketChart bars={bars} frame={frame} kind={kind} grid={grid} theme={theme} zone={zone} lockAllDrawings stale={!quoteIsFresh(quote, Date.now())}
+      sessionRanges={sessionRanges} clockId={clockId} zoneBot={zoneBot}
+      orderFlow={{config:pane.flow,instrument:id,symbol}}
       drawings={drawings} showDrawings={showDrawings} indicators={indicators} showIndicators={showIndicators}
       logScale={logScale} invertScale={invertScale} quoteCurrency={pane.instrument?.currency || 'USD'} priceDigits={pane.instrument?.digits ?? 2} viewportKey={`${pane.slot ?? index}:${resource}`} linkedTime={linkedTime} onCrosshair={onCrosshair} />
     {!bars.length && <span className="aurum-pane-message">{buffer.key === resource ? buffer.error || 'No candles currently available' : 'Loading candles…'}</span>}

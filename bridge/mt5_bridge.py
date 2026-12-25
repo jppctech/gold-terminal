@@ -205,6 +205,12 @@ def tick_bars(symbol, start_utc, end_utc_exclusive, basis):
     start_msc = start_utc * 1000
     end_msc = end_utc_exclusive * 1000
     for r in data:
+        # Native bid charts count bid events, including repeated prices. An
+        # ask-only quote can carry the previous bid and must not add activity.
+        if basis == 'bid' and not (int(r['flags']) & mt5.TICK_FLAG_BID):
+            continue
+        if basis == 'last' and not (int(r['flags']) & (mt5.TICK_FLAG_LAST | mt5.TICK_FLAG_VOLUME)):
+            continue
         price = float(r[basis])
         t_msc = to_utc_msc(r['time_msc'])
         if not math.isfinite(price) or price <= 0 or t_msc < start_msc or t_msc >= end_msc:
@@ -252,6 +258,8 @@ def run(role, cmd_queue):
             basis=basis,
             contractSize=float(info.trade_contract_size),
             point=float(info.point),
+            tickSize=float(getattr(info, 'trade_tick_size', None) or info.point),
+            profitCurrency=getattr(info, 'currency_profit', None),
             digits=int(info.digits),
             volumeMin=float(info.volume_min),
             volumeStep=float(info.volume_step),

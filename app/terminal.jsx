@@ -1,25 +1,63 @@
 'use client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, BellPlus, ChartNoAxesCombined, ChevronDown, ChevronsRight, Download, Ellipsis, Grid2X2, History, Layers, List, PencilRuler, Redo2, RotateCcw, Search, SlidersHorizontal, Star, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bell, BellOff, BellPlus, ChartNoAxesCombined, ChevronDown, ChevronsRight, Download, Ellipsis, Grid2X2, History, Layers, List, PencilRuler, Redo2, RotateCcw, Search, SlidersHorizontal, Star, Trophy, Undo2, Volume2, VolumeX } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { evaluateAlerts, quoteIsFresh, replayWindow, sectionFromPath, sectionPath, sections } from '../lib/navigation.mjs';
 import { AlertsPage, MarketsPage, Navigation, PageTitle, SettingsPage, ZonePicker } from './workspace-pages';
 import { useDesktopSession, useWorkspaceSave } from './use-workspace-save';
 import { defaultStyleFor } from 'lightweight-charts-drawing';
 import { FRAMES, nextBucket } from '../lib/market.mjs';
-import { PINE_TEMPLATES, runPineScript } from '../lib/pine-engine.mjs';
-import { clearBarCache, getBarCacheStats, loadCachedBars, mergeBarBuffers, saveCachedBars } from '../lib/bar-cache.mjs';
+import { PINE_TEMPLATES } from '../lib/pine-engine.mjs';
+import { runPineTest, usePinePreview } from './use-pine';
+import { clearBarCache, getBarCacheStats, loadCachedBars, loadReplayBars, saveCachedBars } from './history-client.mjs';
 import MarketChart from './chart';
 import DrawingStyle from './drawing-style';
 import DrawingToolbar, { ToolIcon } from './drawing-toolbar';
 import IndicatorsModal from './indicators-modal';
+import { ChartNoAxesColumn, Clock3 } from 'lucide-react';
+import SessionSettings from './session-settings';
+import { sessionSettings, supportsSessions } from '../lib/trading-sessions.mjs';
+import { FlowSettings } from './order-flow';
+import { flowSettings, activeFlow, isProfileStyle } from '../lib/order-flow.mjs';
 import BottomDock from './bottom-dock';
 import { ChartKindIcon, GoldCoinMark, TvIcon } from './tv-icons';
 import Replay from './replay';
 import Planner from './position-planner';
 import { DemoTradePage, useDemoTrade } from './demo-trade';
+import PropFirmPage from './prop-firm';
+import { BotButton, useXauBot, XauBotDialog } from './xau-bot';
+import { useGoldStudy } from './gold-session-study';
+import {
+  desktopNotificationStatus,
+  requestDesktopPermission,
+  triggerTestChampionAlert,
+  useChampionAlertMonitor,
+  useChampionAlertPrefs
+} from './champion-alerts.mjs';
+import { ChampionAlertStack } from './champion-alert-banner';
 import { LayoutDialog, pinInstrument, PreviewPane, SymbolSearch, useMarketWorkspace, useQuoteBatch, Watchlist, WorkspaceDialog } from './market-workspace';
 import { panelCount, readMarketWorkspace, updatePane } from '../lib/market-workspace.mjs';
+import {
+  GOLD_APEX6R_INDICATOR,
+  GOLD_APEX6R_NAME,
+  GOLD_CHAMPION_INDICATOR,
+  GOLD_CHAMPION_NAME,
+  GOLD_FUSION_INDICATOR,
+  GOLD_FUSION_NAME,
+  GOLD_LIQUIDITY_INDICATOR,
+  GOLD_LIQUIDITY_NAME,
+  GOLD_QUAD_M5_INDICATOR,
+  GOLD_QUAD_M5_NAME,
+  GOLD_SESSION_INDICATOR,
+  GOLD_SESSION_NAME,
+  GOLD_SHIFTSCALP_INDICATOR,
+  GOLD_SHIFTSCALP_NAME,
+  GOLD_SPRINT30_INDICATOR,
+  GOLD_SPRINT30_NAME
+} from '../lib/indicators.mjs';
+import { chartClockId, goldHistoryClock } from '../lib/gold-history-clock.mjs';
+import { GOLD_STRATEGIES, goldStrategy } from '../lib/gold-strategies.mjs';
+import { isGoldUsd } from '../lib/gold-session-breakout.mjs';
 import {
   applyLiveQuote, candleCountdown, drawingHistory, MAX_BARS,
   mergeCandles, parseWorkspace, replayBars
@@ -195,6 +233,9 @@ export default function Terminal() {
   const [invertScale, setInvertScale] = useState(false);
   const [logScale, setLogScale] = useState(false);
   const [grid, setGrid] = useState(true);
+  const [sessionRanges, setSessionRanges] = useState(() => sessionSettings());
+  const clockId = chartClockId(status);
+  const sessionSupported = supportsSessions(frame, kind);
   const [theme, setTheme] = useState('light');
   const [showDrawings, setShowDrawings] = useState(true);
   const [showIndicators, setShowIndicators] = useState(true);
@@ -205,6 +246,19 @@ export default function Terminal() {
   const [panel, setPanel] = useState(true);
   const [tab, setTab] = useState('Watchlist');
   const [modal, setModal] = useState('');
+  const [study,setStudy]=useState(null);
+  const flowFocus=useRef(null);
+  const openFlow=(id=null)=>{setStudy(id);setModal('flow');};
+  const flowConfig=flowSettings(pane.flow,kind);
+  const applyFlow=(config)=>{
+    flowFocus.current=activeFlow(config)&&['previous','fixed'].includes(config.mode)?config:null;
+    if(activeFlow(config))setShowIndicators(true);
+    setDesk(old=>{
+      const next=updatePane(old,'flow',config);
+      return isProfileStyle(kind)?updatePane(next,'kind','Candles'):next;
+    });
+    setModal('');
+  };
   const [topMenu, setTopMenu] = useState(''); // 'symbol' | 'frames' | 'kind' | 'camera' | 'feed'
   const [legendExpanded, setLegendExpanded] = useState(true);
   const [quickFrame, setQuickFrame] = useState(null);
@@ -230,6 +284,7 @@ export default function Terminal() {
   const dockOpen = page === 'studio';
   const [dockTab, setDockTab] = useState('pine'); // 'pine' | 'tester'
   const [activeScriptId, setActiveScriptId] = useState(() => PINE_TEMPLATES[0].id);
+  const [builtInStrategy, setBuiltInStrategy] = useState(null);
   const [favKinds, setFavKinds] = useState([]);
   const [backtestState, setBacktestState] = useState({
     running: false,
@@ -240,7 +295,8 @@ export default function Terminal() {
     initialCapital: 10000,
     orderQty: 1,
     commissionPct: 0,
-    slippage: 0,
+    slippage: null,
+    goldSlippage: null,
     barsCount: 0,
     firstTime: null,
     lastTime: null,
@@ -256,6 +312,7 @@ export default function Terminal() {
   const [favorites, setFavorites] = useState(['1m', '5m', '15m', '1h', '4h', '1D']);
   const [replay, setReplay] = useState(null);
   const trade = useDemoTrade(instrumentId, page === 'trade', isMT5 && !replay);
+  const bot = useXauBot(isMT5, modal === 'zone-bot');
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [liveKey, setLiveKey] = useState(0);
@@ -364,6 +421,7 @@ export default function Terminal() {
     if (d.theme) setTheme(d.theme);
     if (d.zone) setZone(d.zone);
     if (typeof d.grid === 'boolean') setGrid(d.grid);
+    setSessionRanges(sessionSettings(d.sessionRanges));
     if (['off', 'weak', 'strong'].includes(d.magnet)) setMagnet(d.magnet);
     if (typeof d.stayInDrawingMode === 'boolean') setStayInDrawingMode(d.stayInDrawingMode);
     if (typeof d.lockAllDrawings === 'boolean') setLockAllDrawings(d.lockAllDrawings);
@@ -400,7 +458,7 @@ export default function Terminal() {
     if (!topMenu) return;
     const onDown = (e) => {
       const inTop = topbarRef.current?.contains(e.target);
-      if (!inTop || !e.target.closest('.more-anchor')) setTopMenu('');
+      if (!inTop || (!e.target.closest('.more-anchor') && !e.target.closest('.gold-champ-toolbar-wrap'))) setTopMenu('');
     };
     const onKey = (e) => {
       if (e.key === 'Escape') setTopMenu('');
@@ -459,11 +517,11 @@ export default function Terminal() {
       alerts: alertScopes.primary || [],
       instrumentDrawings: Object.fromEntries(Object.entries(drawingScopes).filter(([key]) => key !== 'primary').map(([key, value]) => [key, value.present])),
       instrumentAlerts: Object.fromEntries(Object.entries(alertScopes).filter(([key]) => key !== 'primary')),
-      theme, zone, grid, magnet, logScale, invertScale, drawToolsOpen, reduceMotion,
+      theme, zone, grid, sessionRanges, magnet, logScale, invertScale, drawToolsOpen, reduceMotion,
       stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly,
       showDrawings, showIndicators, pineScripts, panel, account, riskPct, favorites, sideWidth
     }), [
-    legacyFrame, legacyKind, favKinds, drawingScopes, legacyIndicators, alertScopes, theme, zone, grid, magnet, logScale, invertScale, drawToolsOpen, reduceMotion,
+    legacyFrame, legacyKind, favKinds, drawingScopes, legacyIndicators, alertScopes, theme, zone, grid, sessionRanges, magnet, logScale, invertScale, drawToolsOpen, reduceMotion,
     stayInDrawingMode, lockAllDrawings, showFavBar, favTools, tvShortcutsOnly, showDrawings,
     showIndicators, pineScripts, panel, account, riskPct, favorites, sideWidth
   ]);
@@ -520,7 +578,7 @@ export default function Terminal() {
         ? applyLiveQuote(merged, latestQuote.current, f) : merged;
       lastBars.current = next;
       setBars(next);
-      if (merged.length) saveCachedBars(srcKey, f, merged).catch(() => {});
+      if (d.bars?.length && old !== merged) saveCachedBars(srcKey, f, d.bars).catch(() => {});
 
       if (slidedOffLiveEdge) {
         detachedRef.current = true;
@@ -567,18 +625,11 @@ export default function Terminal() {
     const instrumentParam = context.instrument ? `&instrument=${context.instrument}` : '';
     setAllHistoryLoading(true);
     try {
-      const [cached, res] = await Promise.all([
-        loadCachedBars(srcKey, f).catch(() => []),
-        fetch(`/api/candles/all?frame=${encodeURIComponent(f)}&max=${MAX_BARS}${instrumentParam}`, {
-          cache: 'no-store',
-          signal: AbortSignal.timeout(25000)
-        })
-          .then((r) => (r.ok ? r.json() : { bars: [] }))
-          .catch(() => ({ bars: [] }))
-      ]);
-      const combined = mergeBarBuffers(cached, res.bars || [], MAX_BARS);
+      const bytes = await fetch(`/api/candles/all?frame=${encodeURIComponent(f)}&max=${MAX_BARS}${instrumentParam}`, {
+        cache: 'no-store', signal: AbortSignal.timeout(25000)
+      }).then((r) => r.ok ? r.arrayBuffer() : null).catch(() => null);
+      const combined = await loadCachedBars(srcKey, f, bytes);
       if (combined.length) {
-        saveCachedBars(srcKey, f, combined).catch(() => {});
         if (updateChart && currentFrame.current === f && context.dataContext === marketContextRef.current.dataContext) {
           setBars(
             context.isMT5 && !detachedRef.current
@@ -619,10 +670,10 @@ export default function Terminal() {
       const params = new URLSearchParams({ frame, max: String(MAX_BARS) });
       if (instrument) params.set('instrument', instrument);
       fetch(`/api/candles/all?${params}`, { signal: request.signal, cache: 'no-store' })
-        .then(async (res) => { if (!res.ok) throw Error('Replay history is unavailable'); return res.json(); })
-        .then((response) => {
+        .then(async (res) => { if (!res.ok) throw Error('Replay history is unavailable'); return loadReplayBars(frame, await res.arrayBuffer()); })
+        .then((candles) => {
           if (gen !== generation.current || request.signal.aborted || replayRef.current?.cutoff !== cutoff) return;
-          const window = replayWindow(response.bars || [], cutoff, frame, nextBucket);
+          const window = replayWindow(candles, cutoff, frame, nextBucket);
           if (!window) throw Error('This timeframe has no earlier bars for the replay date. Replay ended.');
           setReplay({ scope, ...window });
         })
@@ -641,7 +692,7 @@ export default function Terminal() {
       .then((cached) => {
         if (gen !== generation.current || currentFrame.current !== frame || request.signal.aborted) return;
         if (cached.length) {
-          setBars((old) => (old.length ? mergeBarBuffers(cached, old, MAX_BARS) : cached));
+          setBars((old) => (old.length ? mergeCandles(cached, old, 'refresh', MAX_BARS) : cached));
         }
       })
       .catch(() => {})
@@ -761,6 +812,18 @@ export default function Terminal() {
   }, [alertQuotes, connected, alertScopes, replay, workspaceReady, isMT5, status.symbol]);
 
   const displayBars = useMemo(() => (replay ? replayBars(replay.bars, replay.bars[replay.index]?.time) : bars), [replay, bars]);
+  const sessionsVisible = sessionRanges.enabled && showIndicators;
+  function applySessions(settings) {
+    setSessionRanges(settings);
+    if (settings.enabled) setShowIndicators(true);
+  }
+  function toggleSessions() {
+    if (!sessionSupported || !Object.values(sessionRanges.hours).some(row => row.visible)) {
+      setModal('sessions');
+    } else {
+      applySessions({ ...sessionRanges, enabled: !sessionsVisible });
+    }
+  }
   const replayCutoff = replay ? replay.bars[replay.index]?.time ?? replay.cutoff ?? null : null;
   const visibleDrawings = useMemo(
     () => (replay ? drawings.filter((d) => tvDrawingVisible(d, replayCutoff)) : drawings),
@@ -776,60 +839,156 @@ export default function Terminal() {
   const barChangePct = bar && Number.isFinite(bar.open) && bar.open > 0 && barChange !== null ? (barChange / bar.open) * 100 : null;
 
 
-  const toggleIndicator = (id, p) =>
+  const toggleIndicator = (id, p) => {
+    if ([GOLD_CHAMPION_INDICATOR, GOLD_QUAD_M5_INDICATOR, GOLD_FUSION_INDICATOR, GOLD_SPRINT30_INDICATOR, GOLD_APEX6R_INDICATOR, GOLD_SHIFTSCALP_INDICATOR, GOLD_SESSION_INDICATOR, GOLD_LIQUIDITY_INDICATOR].includes(id) && !indicators.some(i => i.id === id)) {
+      setShowIndicators(true);
+    }
     setIndicators((old) =>
       old.some((i) => i.id === id) ? old.filter((i) => i.id !== id) : [...old, { id, period: p === 0 ? 0 : p || 14 }]
     );
+  };
 
-  const resolveBacktestWindow = useCallback(
-    (barsList) => {
-      const lastT = barsList.at(-1)?.time || 0;
-      const rangeSecMap = { '1d': 86400, '7d': 7 * 86400, '30d': 30 * 86400, '90d': 90 * 86400 };
-      if (backtestState.range === 'custom') {
-        const sMs = backtestState.customFrom ? Date.parse(`${backtestState.customFrom}T00:00:00Z`) : NaN;
-        const eMs = backtestState.customTo ? Date.parse(`${backtestState.customTo}T23:59:59Z`) : NaN;
-        return {
-          startTime: Number.isFinite(sMs) ? Math.floor(sMs / 1000) : undefined,
-          endTime: Number.isFinite(eMs) ? Math.floor(eMs / 1000) : undefined
-        };
-      }
-      const startTime = rangeSecMap[backtestState.range] && lastT ? lastT - rangeSecMap[backtestState.range] : undefined;
-      return { startTime, endTime: undefined };
-    },
-    [backtestState.range, backtestState.customFrom, backtestState.customTo]
+  const hasChampionMulti = indicators.some(i => i.id === GOLD_CHAMPION_INDICATOR);
+  const hasQuadM5 = indicators.some(i => i.id === GOLD_QUAD_M5_INDICATOR);
+  const hasChampionFusion = indicators.some(i => i.id === GOLD_FUSION_INDICATOR);
+  const hasSprint30 = indicators.some(i => i.id === GOLD_SPRINT30_INDICATOR);
+  const hasApex6r = indicators.some(i => i.id === GOLD_APEX6R_INDICATOR);
+  const hasShiftScalp = indicators.some(i => i.id === GOLD_SHIFTSCALP_INDICATOR);
+  const [championAlertPrefs, updateChampionAlertPrefs] = useChampionAlertPrefs();
+  const [desktopNotifPerm, setDesktopNotifPerm] = useState('default');
+  useEffect(() => {
+    setDesktopNotifPerm(desktopNotificationStatus());
+  }, [topMenu]);
+  const bgChampionMarket = useMemo(
+    () => (isMT5 && isGoldUsd(symbol) ? { symbol, instrument } : null),
+    [isMT5, symbol, instrument]
   );
+  const bgChampionMulti = useGoldStudy({
+    study: 'champion-multi',
+    enabled: page !== 'chart' && showIndicators && hasChampionMulti && !replay,
+    market: bgChampionMarket,
+    frame: '5m',
+    kind: 'Candles',
+    replayMode: false,
+    replayCutoff: null
+  });
+  const bgQuadM5 = useGoldStudy({
+    study: 'quad-m5',
+    enabled: page !== 'chart' && showIndicators && hasQuadM5 && !replay,
+    market: bgChampionMarket,
+    frame: '5m',
+    kind: 'Candles',
+    replayMode: false,
+    replayCutoff: null
+  });
+  const bgChampionFusion = useGoldStudy({
+    study: 'champion-fusion',
+    enabled: page !== 'chart' && showIndicators && hasChampionFusion && !replay,
+    market: bgChampionMarket,
+    frame: '5m',
+    kind: 'Candles',
+    replayMode: false,
+    replayCutoff: null
+  });
+  const bgSprint30 = useGoldStudy({
+    study: 'champion-sprint30',
+    enabled: page !== 'chart' && showIndicators && hasSprint30 && !replay,
+    market: bgChampionMarket,
+    frame: '5m',
+    kind: 'Candles',
+    replayMode: false,
+    replayCutoff: null
+  });
+  const bgApex6r = useGoldStudy({
+    study: 'champion-apex6r',
+    enabled: page !== 'chart' && showIndicators && hasApex6r && !replay,
+    market: bgChampionMarket,
+    frame: '5m',
+    kind: 'Candles',
+    replayMode: false,
+    replayCutoff: null
+  });
+  const bgShiftScalp = useGoldStudy({
+    study: 'champion-shift-scalp',
+    enabled: page !== 'chart' && showIndicators && hasShiftScalp && !replay,
+    market: bgChampionMarket,
+    frame: '5m',
+    kind: 'Candles',
+    replayMode: false,
+    replayCutoff: null
+  });
+  useChampionAlertMonitor({
+    mode: 'multi',
+    data: bgChampionMulti.data,
+    enabled: page !== 'chart' && showIndicators && hasChampionMulti && !replay,
+    digits
+  });
+  useChampionAlertMonitor({
+    mode: 'm5',
+    data: bgQuadM5.data,
+    enabled: page !== 'chart' && showIndicators && hasQuadM5 && !replay,
+    digits
+  });
+  useChampionAlertMonitor({
+    mode: 'fusion',
+    data: bgChampionFusion.data,
+    enabled: page !== 'chart' && showIndicators && hasChampionFusion && !replay,
+    digits
+  });
+  useChampionAlertMonitor({
+    mode: 'sprint30',
+    data: bgSprint30.data,
+    enabled: page !== 'chart' && showIndicators && hasSprint30 && !replay,
+    digits
+  });
+  useChampionAlertMonitor({
+    mode: 'apex6r',
+    data: bgApex6r.data,
+    enabled: page !== 'chart' && showIndicators && hasApex6r && !replay,
+    digits
+  });
+  useChampionAlertMonitor({
+    mode: 'shift-scalp',
+    data: bgShiftScalp.data,
+    enabled: page !== 'chart' && showIndicators && hasShiftScalp && !replay,
+    digits
+  });
+  const applyChampionOption = (mode) => {
+    if (mode !== 'off') setShowIndicators(true);
+    setIndicators((old) => {
+      const rest = old.filter(i => i.id !== GOLD_CHAMPION_INDICATOR && i.id !== GOLD_QUAD_M5_INDICATOR && i.id !== GOLD_FUSION_INDICATOR && i.id !== GOLD_SPRINT30_INDICATOR && i.id !== GOLD_APEX6R_INDICATOR && i.id !== GOLD_SHIFTSCALP_INDICATOR);
+      if (mode === 'off') return rest;
+      if (mode === 'multi') return [...rest, { id: GOLD_CHAMPION_INDICATOR, period: 0 }];
+      if (mode === 'm5') return [...rest, { id: GOLD_QUAD_M5_INDICATOR, period: 0 }];
+      if (mode === 'fusion') return [...rest, { id: GOLD_FUSION_INDICATOR, period: 0 }];
+      if (mode === 'sprint30') return [...rest, { id: GOLD_SPRINT30_INDICATOR, period: 0 }];
+      if (mode === 'apex6r') return [...rest, { id: GOLD_APEX6R_INDICATOR, period: 0 }];
+      if (mode === 'shift-scalp') return [...rest, { id: GOLD_SHIFTSCALP_INDICATOR, period: 0 }];
+      if (mode === 'both') return [...rest, { id: GOLD_CHAMPION_INDICATOR, period: 0 }, { id: GOLD_QUAD_M5_INDICATOR, period: 0 }];
+      return rest;
+    });
+    setTopMenu('');
+  };
 
-  // Evaluate enabled Pine scripts (and active script when dock is open) live on chart bars.
-  const pineEvalMap = useMemo(() => {
-    const map = new Map();
-    const { startTime, endTime } = resolveBacktestWindow(displayBars);
-    for (const s of pineScripts) {
-      if (!s.enabled && (!dockOpen || s.id !== activeScriptId)) continue;
-      map.set(
-        s.id,
-        runPineScript(s.code, displayBars, {
-          inputOverrides: s.inputs || {},
-          initialCapital: backtestState.initialCapital,
-          orderQty: backtestState.orderQty,
-          commissionPct: backtestState.commissionPct,
-          slippage: backtestState.slippage,
-          startTime,
-          endTime
-        })
-      );
-    }
-    return map;
-  }, [
-    pineScripts,
-    displayBars,
-    dockOpen,
-    activeScriptId,
-    backtestState.initialCapital,
-    backtestState.orderQty,
-    backtestState.commissionPct,
-    backtestState.slippage,
-    resolveBacktestWindow
-  ]);
+  const tickSize = instrument ? chosen?.tickSize : status.tickSize || status.point;
+  const currency = (instrument ? chosen?.currency : status.profitCurrency) || 'USD';
+  const pineContext = useMemo(() => ({
+    frame, kind, symbol, digits, tickSize, currency, brokerTz: status.brokerTz,
+    broker: status.broker, offsetMinutes: status.offsetMinutes
+  }), [dataContext, frame, kind, symbol, digits, tickSize, currency, status.brokerTz, status.broker, status.offsetMinutes]);
+  const { initialCapital, orderQty, commissionPct, slippage, range, customFrom, customTo } = backtestState;
+  const nativeTest = dockTab === 'tester' ? builtInStrategy || (!pineScripts.length ? GOLD_STRATEGIES[0].id : null) : null;
+  const goldSlippage = backtestState.goldSlippage ?? (tickSize || .01);
+  const pineSettings = useMemo(() => ({
+    initialCapital, orderQty, commissionPct, slippage, range, customFrom, customTo
+  }), [initialCapital, orderQty, commissionPct, slippage, range, customFrom, customTo]);
+  const pineMode = page === 'chart' && showIndicators ? 'chart'
+    : dockOpen && !backtestState.running && dockTab === 'pine' ? 'editor'
+    : dockOpen && !nativeTest && !backtestState.running && !backtestState.result ? 'inspect' : null;
+  const pineEvalMap = usePinePreview({
+    mode: pineMode, chart: pineContext, settings: pineSettings, scripts: pineScripts,
+    activeId: activeScriptId, bars: displayBars, replay: Boolean(replay), onError: setNotice
+  });
 
   const enabledPineScripts = useMemo(() => pineScripts.filter((s) => s.enabled), [pineScripts]);
 
@@ -845,6 +1004,7 @@ export default function Terminal() {
             plots: res.plots,
             hlines: res.hlines,
             markers: res.markers,
+            tables: res.tables,
             backtest: res.backtest
           };
         })
@@ -852,63 +1012,78 @@ export default function Terminal() {
     [enabledPineScripts, pineEvalMap]
   );
 
-  const activePineResult = pineEvalMap.get(activeScriptId) || null;
+  const activePineResult = pineEvalMap.get(activeScriptId) || (dockTab === 'tester' ? backtestState.result : null);
 
-  const runVersion = useRef(0);
+  const testController = useRef(null);
+  const cancelBacktest = useCallback(() => {
+    testController.current?.abort();
+    testController.current = null;
+    setBacktestState((prev) => ({ ...prev, running: false, result: null }));
+  }, []);
   useEffect(() => {
-    runVersion.current++;
-    setBacktestState((state) => ({ ...state, result: null, running: false }));
-  }, [dataContext]);
-  const runBacktestAll = useCallback(
-    async (scriptId, overrideCode) => {
-      const targetId = scriptId || activeScriptId || pineScripts[0]?.id;
-      const script = pineScripts.find((s) => s.id === targetId);
-      if (!script) return;
-      const version = ++runVersion.current;
-      const codeToRun = typeof overrideCode === 'string' ? overrideCode : script.code;
-      setBacktestState((prev) => ({ ...prev, running: true }));
-      try {
-        const sourceBars =
-          backtestState.scope === 'all'
-            ? await loadAllHistory(currentFrame.current, { updateChart: false })
-            : lastBars.current;
-        if (version !== runVersion.current) return;
-        const barsToTest = sourceBars.length ? sourceBars : lastBars.current;
-        const { startTime, endTime } = resolveBacktestWindow(barsToTest);
-        const result = runPineScript(codeToRun, barsToTest, {
-          inputOverrides: script.inputs || {},
-          initialCapital: backtestState.initialCapital,
-          orderQty: backtestState.orderQty,
-          commissionPct: backtestState.commissionPct,
-          slippage: backtestState.slippage,
-          startTime,
-          endTime
+    cancelBacktest();
+    return () => testController.current?.abort();
+  }, [pineContext, cancelBacktest]);
+
+  const selectScript = useCallback((id) => {
+    if (id !== activeScriptId || builtInStrategy) cancelBacktest();
+    setBuiltInStrategy(null);
+    setActiveScriptId(id);
+  }, [activeScriptId, builtInStrategy, cancelBacktest]);
+
+  const selectGoldStrategy = useCallback((id) => {
+    if (builtInStrategy !== id) cancelBacktest();
+    setBuiltInStrategy(id);
+    if (id === 'champion-multi' || id === 'quad-m5' || id === 'champion-fusion' || id === 'champion-sprint30' || id === 'champion-apex6r' || id === 'champion-shift-scalp') {
+      setBacktestState((prev) => (
+        prev.initialCapital === 10000 && prev.orderQty === 1 && prev.range === 'all'
+          ? { ...prev, initialCapital: 5000, orderQty: 10, range: '365d', result: null }
+          : prev
+      ));
+    }
+  }, [builtInStrategy, cancelBacktest]);
+
+  const runBacktestAll = useCallback(async (scriptId, builtIn = false) => {
+    const targetId = scriptId || activeScriptId || pineScripts[0]?.id;
+    const script = builtIn ? null : pineScripts.find((s) => s.id === targetId);
+    if (!builtIn && !script) return;
+    testController.current?.abort();
+    const controller = new AbortController();
+    testController.current = controller;
+    setBacktestState((prev) => ({ ...prev, running: true, result: null }));
+    try {
+      let result;
+      if (builtIn) {
+        const params = new URLSearchParams({ ...pineSettings, strategy: scriptId, slippage: goldSlippage });
+        if (instrument) params.set('instrument', instrument);
+        const response = await fetch('/api/gold-session-backtest?' + params, {
+          cache: 'no-store', signal: controller.signal
         });
-        setBacktestState((prev) => ({
-          ...prev,
-          running: false,
-          barsCount: result.backtest?.barsCount ?? barsToTest.length,
-          firstTime: result.backtest?.firstTime ?? barsToTest[0]?.time ?? null,
-          lastTime: result.backtest?.lastTime ?? barsToTest.at(-1)?.time ?? null,
-          result
-        }));
-      } catch (e) {
-        setBacktestState((prev) => ({ ...prev, running: false }));
-        setNotice(`Backtest failed: ${e.message}`);
+        result = await response.json();
+        if (!response.ok) throw Error(result.error || 'Unable to run the gold strategy.');
+      } else {
+        result = await runPineTest({
+          script, chart: pineContext, settings: pineSettings, useStored: backtestState.scope === 'all',
+          source: instrument ? 'mt5/' + instrument : workspaceKeyRef.current || 'mt5',
+          instrument, bars: lastBars.current, signal: controller.signal
+        });
       }
-    },
-    [
-      activeScriptId,
-      pineScripts,
-      backtestState.scope,
-      backtestState.initialCapital,
-      backtestState.orderQty,
-      backtestState.commissionPct,
-      backtestState.slippage,
-      resolveBacktestWindow,
-      loadAllHistory
-    ]
-  );
+      if (controller.signal.aborted) return;
+      setBacktestState((prev) => ({
+        ...prev,
+        running: false,
+        barsCount: result.backtest?.barsCount ?? result.barsProcessed,
+        firstTime: result.backtest?.firstTime ?? null,
+        lastTime: result.backtest?.lastTime ?? null,
+        result
+      }));
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setBacktestState((prev) => ({ ...prev, running: false, result: { ok: false, error: error.message } }));
+    } finally {
+      if (testController.current === controller) testController.current = null;
+    }
+  }, [activeScriptId, pineScripts, pineContext, pineSettings, instrument, backtestState.scope, goldSlippage]);
 
   const createPineScript = useCallback(() => {
     const id = 'pine-' + crypto.randomUUID().slice(0, 8);
@@ -920,18 +1095,16 @@ export default function Terminal() {
       inputs: {},
       updatedAt: Date.now()
     };
-    setBacktestState((state) => ({ ...state, result: null }));
     setPineScripts((old) => [blank, ...old]);
-    setActiveScriptId(id);
+    selectScript(id);
     setDockTab('pine');
     go('studio');
-  }, [pineScripts.length]);
+  }, [pineScripts.length, selectScript]);
 
   const savePineScript = useCallback((id, patch) => {
-    runVersion.current++;
-    setBacktestState((state) => ({ ...state, result: null, running: false }));
+    cancelBacktest();
     setPineScripts((old) => old.map((s) => (s.id === id ? { ...s, ...patch, updatedAt: Date.now() } : s)));
-  }, []);
+  }, [cancelBacktest]);
 
   const togglePineScript = useCallback((id) => {
     setPineScripts((old) => old.map((s) => (s.id === id ? { ...s, enabled: !s.enabled } : s)));
@@ -946,7 +1119,7 @@ export default function Terminal() {
         message: `Remove "${target.name}" from your saved scripts?`,
         confirmLabel: 'Delete',
         onConfirm: () => {
-          setBacktestState((state) => ({ ...state, result: null }));
+          cancelBacktest();
           setPineScripts((old) => {
             const next = old.filter((s) => s.id !== id);
             if (activeScriptId === id) setActiveScriptId(next[0]?.id || '');
@@ -956,12 +1129,12 @@ export default function Terminal() {
         }
       });
     },
-    [pineScripts, activeScriptId]
+    [pineScripts, activeScriptId, cancelBacktest]
   );
 
   const usePineTemplate = useCallback((tpl, { addToChart = true, openEditor = false } = {}) => {
     const existing = pineScripts.find((s) => s.id === tpl.id);
-    setBacktestState((state) => ({ ...state, result: null }));
+    cancelBacktest();
     if (existing) {
       setPineScripts((old) =>
         old.map((s) => (s.id === tpl.id ? { ...s, enabled: addToChart ? true : s.enabled, updatedAt: Date.now() } : s))
@@ -983,7 +1156,7 @@ export default function Terminal() {
       setDockTab('pine');
       go('studio');
     }
-  }, [pineScripts]);
+  }, [pineScripts, cancelBacktest]);
 
   const handleReachLeftEdge = useCallback(() => {
     if (olderBusy.current || replayRef.current) return;
@@ -1372,9 +1545,11 @@ export default function Terminal() {
             setDrawings(migrated.drawings);
             if (d.frame) setFrame(d.frame);
             if (d.kind) setKind(d.kind);
+            if (d.sessionRanges) setSessionRanges(d.sessionRanges);
             if (d.indicators) setIndicators(d.indicators);
             if (d.alerts) setAlerts(d.alerts);
             if (d.pineScripts?.length) {
+              cancelBacktest();
               setPineScripts(d.pineScripts);
               setActiveScriptId(d.pineScripts[0]?.id || '');
             }
@@ -1419,7 +1594,6 @@ export default function Terminal() {
     setDesk((current) => ({ ...current, active: index }));
   };
   const layout = isMT5 ? desk.layout : 'single';
-  const currency = chosen?.currency || 'USD';
   const linkedCrosshair = desk.sync.crosshair ? crosshair : null;
   const chartCrosshair = (index, time) => setCrosshair((current) => current?.index === index && current?.time === time ? current : { index, time });
   const tradeClick = (side) => {
@@ -1570,9 +1744,26 @@ export default function Terminal() {
   const pickFrame = (value) => { setFrame(value); setModal(''); };
   const kindItems = CHART_STYLE_SECTIONS.flatMap((group) => group.items);
   const pageUnavailable = !isMT5 && ['trade', 'markets'].includes(page);
+  const [propArmed, setPropArmed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const check = () => {
+      fetch('/api/prop-firm', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (active && d?.accounts) {
+            setPropArmed(d.accounts.some((a) => a.status === 'active' && a.autoEnabled && a.strategy !== 'manual'));
+          }
+        })
+        .catch(() => {});
+    };
+    check();
+    const id = setInterval(check, 15000);
+    return () => { active = false; clearInterval(id); };
+  }, [page]);
   return (
     <div className={`terminal aurum ${theme}${reduceMotion ? ' reduce-motion' : ''}`}>
-      <Navigation {...{ page, go, theme, setTheme, isMT5, fresh, replay }} connected={connected && (!isMT5 || status.connected)} armed={trade.armed} onStatus={() => openSettings('connection')} />
+      <Navigation {...{ page, go, theme, setTheme, isMT5, fresh, replay, propArmed }} connected={connected && (!isMT5 || status.connected)} armed={trade.armed} onStatus={() => openSettings('connection')} />
       {!prefsReady && <div className="sync-banner" role="status">
         {retryingSettings ? 'Could not read your settings. Retrying…' : deskState === 'Retrying watchlists' ? 'Could not read watchlists. Retrying…' : 'Opening your workspace…'}
       </div>}
@@ -1590,14 +1781,226 @@ export default function Terminal() {
           <span className="bar-divider" />
           <button className="style-picker" aria-label={'Chart style ' + kind} title={kind} onClick={() => setModal('style')}><ChartKindIcon kind={kind} size={20}/><ChevronDown size={14} /></button>
           <button aria-label="Indicators" title="Indicators (/)" onClick={() => setModal('indicators')}><ChartNoAxesCombined size={19} /><span className="tool-name">Indicators</span></button>
+          {isMT5 && isGoldUsd(symbol) && (
+            <div className="gold-champ-toolbar-wrap">
+              <button
+                type="button"
+                className={'gold-champ-btn' + ((hasChampionMulti || hasQuadM5 || hasChampionFusion) && showIndicators ? ' active' : '')}
+                aria-label="XAU 2026 Champion Strategies"
+                aria-expanded={topMenu === 'champion'}
+                title="Champion #1 (Multi-TF), Option #2 (M5 Quad), & Strategy #3 (Fusion Elite 3T $4BE)"
+                onClick={() => setTopMenu(topMenu === 'champion' ? '' : 'champion')}
+              >
+                <Trophy size={16} />
+                <span className="gold-champ-label">
+                  {hasChampionFusion && !hasChampionMulti && !hasQuadM5 ? 'Fusion #3'
+                    : hasChampionMulti && hasQuadM5 ? 'MTF + M5'
+                    : hasChampionMulti ? 'Champion #1'
+                    : hasQuadM5 ? 'M5 Quad'
+                    : hasShiftScalp ? 'Shift-Scalp'
+                    : hasApex6r ? 'Apex 6R'
+                    : hasSprint30 ? 'Sprint-30'
+                    : hasChampionFusion ? 'Fusion #3+' : 'Champion'}
+                </span>
+                <ChevronDown size={14} />
+              </button>
+              {topMenu === 'champion' && (
+                <div className="gold-champ-menu" role="menu" aria-label="Champion Strategy Selector">
+                  <div className="gold-champ-menu-head">
+                    <strong>XAUUSD 2026 Certified Strategies</strong>
+                    <span>Auto-runs on optimal research timeframes even on 1m or 5m charts</span>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={hasChampionMulti && showIndicators}
+                    className={'gold-champ-opt is-multi' + (hasChampionMulti && showIndicators ? ' selected' : '')}
+                    onClick={() => applyChampionOption('multi')}
+                  >
+                    <div className="gold-champ-opt-top">
+                      <b>1. Champion #1 · Multi-TF</b>
+                      <span className="gold-champ-badges">
+                        {hasChampionMulti && showIndicators && <em className="badge-on">ON CHART</em>}
+                        <em className="badge-gold">RECOMMENDED</em>
+                      </span>
+                    </div>
+                    <small>CHAMP_C4_Quad_Online20D_RR22_BE13 · M1/M5 + H1/H4/D1 · 1:2.2 RR · BE @ +1.3R · 4% Cap</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={hasQuadM5 && showIndicators}
+                    className={'gold-champ-opt is-m5' + (hasQuadM5 && showIndicators ? ' selected' : '')}
+                    onClick={() => applyChampionOption('m5')}
+                  >
+                    <div className="gold-champ-opt-top">
+                      <b>2. Quad Fusion · M5</b>
+                      <span className="gold-champ-badges">
+                        {hasQuadM5 && showIndicators && <em className="badge-on">ON CHART</em>}
+                        <em className="badge-cyan">BEST SINGLE TF</em>
+                      </span>
+                    </div>
+                    <small>4 orthogonal M5 engines + H1/H4/D1 Online-20D · 1:2.2 RR · BE @ +1.3R · 4% Cap</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={hasChampionFusion && showIndicators}
+                    className={'gold-champ-opt is-fusion' + (hasChampionFusion && showIndicators ? ' selected' : '')}
+                    onClick={() => applyChampionOption('fusion')}
+                  >
+                    <div className="gold-champ-opt-top">
+                      <b>3. Champion Fusion #3 · 3T $4BE</b>
+                      <span className="gold-champ-badges">
+                        {hasChampionFusion && showIndicators && <em className="badge-on">ON CHART</em>}
+                        <em className="badge-violet">PROP ELITE</em>
+                      </span>
+                    </div>
+                    <small>MTF + M5 Combined · Max 3T/day · +$4 BE → Entry+$0.20 · H4 Strict · Skip 08–11 UTC &amp; Fri PM · 1:2.5 RR · 71% WR · 7.7% DD</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={hasSprint30 && showIndicators}
+                    className={'gold-champ-opt is-sprint30' + (hasSprint30 && showIndicators ? ' selected' : '')}
+                    onClick={() => applyChampionOption('sprint30')}
+                  >
+                    <div className="gold-champ-opt-top">
+                      <b>4. Sprint-30 · Prop Turbo</b>
+                      <span className="gold-champ-badges">
+                        {hasSprint30 && showIndicators && <em className="badge-on">ON CHART</em>}
+                        <em className="badge-gold">SUB-30D PAYOUT</em>
+                      </span>
+                    </div>
+                    <small>Pass S1+S2 in ~10d + Bi-Weekly Payouts · Auto-Fit 2.0%/1.35% Risk · +$4 BE + Funded Ladder · 0% Breach (Colab GPU)</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={hasApex6r && showIndicators}
+                    className={'gold-champ-opt is-apex6r' + (hasApex6r && showIndicators ? ' selected' : '')}
+                    onClick={() => applyChampionOption('apex6r')}
+                  >
+                    <div className="gold-champ-opt-top">
+                      <b>5. Apex 6R · R-Ladder (#1 High-RR)</b>
+                      <span className="gold-champ-badges">
+                        {hasApex6r && showIndicators && <em className="badge-on">ON CHART</em>}
+                        <em className="badge-violet">3-YR PF 1.43</em>
+                      </span>
+                    </div>
+                    <small>5 Engines (PB+Vol+LonPD+PDHL+M15_FVG) · H1=H4=D1 · Conf&gt;=2 · Body&gt;=45% · 2.3x ATR SL · 1:6.0 RR 4-Stage Ladder</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={hasShiftScalp && showIndicators}
+                    className={'gold-champ-opt is-shift-scalp' + (hasShiftScalp && showIndicators ? ' selected' : '')}
+                    onClick={() => applyChampionOption('shift-scalp')}
+                  >
+                    <div className="gold-champ-opt-top">
+                      <b>6. Dynamic Shift-Scalper (#6 · Best Balance)</b>
+                      <span className="gold-champ-badges">
+                        {hasShiftScalp && showIndicators && <em className="badge-on">ON CHART</em>}
+                        <em className="badge-cyan">61% WR / 8R DD</em>
+                      </span>
+                    </div>
+                    <small>VWAP Flip + Climax Wick + RSI3 Snapback · 10/12 Green Blind 2026 · 3-Yr PF 1.49 · 120m Hold · 3m/10m Cool</small>
+                  </button>
+                  <div className="gold-champ-alert-bar" aria-label="Trade setup sound and desktop alerts">
+                    <button
+                      type="button"
+                      className={championAlertPrefs.sound ? 'is-on' : ''}
+                      aria-pressed={championAlertPrefs.sound}
+                      title="Play ascending/descending chime when a live trade setup confirms"
+                      onClick={() => updateChampionAlertPrefs({ sound: !championAlertPrefs.sound })}
+                    >
+                      {championAlertPrefs.sound ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                      Sound {championAlertPrefs.sound ? 'ON' : 'Off'}
+                    </button>
+                    <button
+                      type="button"
+                      className={championAlertPrefs.desktop && desktopNotifPerm === 'granted' ? 'is-on' : ''}
+                      aria-pressed={championAlertPrefs.desktop && desktopNotifPerm === 'granted'}
+                      title={desktopNotifPerm === 'denied' ? 'Notifications blocked in browser settings' : 'Show Windows desktop alert even when in MT5'}
+                      onClick={async () => {
+                        if (championAlertPrefs.desktop) {
+                          updateChampionAlertPrefs({ desktop: false });
+                        } else {
+                          const perm = await requestDesktopPermission();
+                          setDesktopNotifPerm(perm);
+                          if (perm === 'granted') updateChampionAlertPrefs({ desktop: true });
+                        }
+                      }}
+                    >
+                      {championAlertPrefs.desktop && desktopNotifPerm === 'granted' ? <Bell size={13} /> : <BellOff size={13} />}
+                      Desktop {desktopNotifPerm === 'denied' ? 'Blocked' : championAlertPrefs.desktop && desktopNotifPerm === 'granted' ? 'ON' : 'Off'}
+                    </button>
+                    <button
+                      type="button"
+                      className="is-test"
+                      title="Play test sound chime & preview live setup alert card"
+                      onClick={() => {
+                        setTopMenu('');
+                        triggerTestChampionAlert({
+                          mode: hasChampionFusion && !hasChampionMulti && !hasQuadM5 ? 'fusion' : hasQuadM5 && !hasChampionMulti ? 'm5' : 'multi',
+                          side: 1,
+                          refPrice: chartPrice || displayBars.at(-1)?.close || 3610,
+                          digits
+                        });
+                      }}
+                    >
+                      Test
+                    </button>
+                  </div>
+                  <div className="gold-champ-menu-foot">
+                    <button
+                      type="button"
+                      aria-pressed={hasChampionMulti && hasQuadM5 && showIndicators}
+                      onClick={() => applyChampionOption('both')}
+                    >
+                      Show #1+#2
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!hasChampionMulti && !hasQuadM5 && !hasChampionFusion && !hasSprint30 && !hasApex6r && !hasShiftScalp}
+                      onClick={() => applyChampionOption('off')}
+                    >
+                      Hide
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTopMenu('');
+                        selectGoldStrategy(hasShiftScalp && !hasChampionMulti && !hasQuadM5 ? 'champion-shift-scalp' : hasApex6r && !hasChampionMulti && !hasQuadM5 ? 'champion-apex6r' : hasSprint30 && !hasChampionMulti && !hasQuadM5 ? 'champion-sprint30' : hasChampionFusion && !hasChampionMulti && !hasQuadM5 ? 'champion-fusion' : hasQuadM5 && !hasChampionMulti ? 'quad-m5' : 'champion-multi');
+                        setDockTab('tester');
+                        go('studio');
+                      }}
+                    >
+                      Strategy Tester
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="session-controls">
+            <button type="button" className="session-toggle" aria-label="Session ranges" title="Show or hide trading session ranges"
+              aria-pressed={sessionSupported && sessionsVisible} onClick={toggleSessions}><Clock3 size={18}/><span className="session-name">Sessions</span></button>
+            <button type="button" className="session-edit" aria-label="Session settings" title="Session hours and prices"
+              onClick={() => setModal('sessions')}><ChevronDown size={15}/></button>
+          </div>
+          {isMT5&&<button className="flow-open" aria-label="Order flow" title="Order flow · Profiles, delta and zones" aria-pressed={showIndicators&&activeFlow(flowConfig)} onClick={()=>openFlow()}><ChartNoAxesColumn size={19}/><span className="flow-name">Order flow</span></button>}
           <button aria-label="Drawing tools" title="Drawing tools" aria-pressed={drawToolsOpen} onClick={toggleTools}><PencilRuler size={18} /><span className="tool-name">Draw</span></button>
           <button className="quick-replay" title="Bar replay" aria-pressed={!!replay} disabled={bars.length < 2 && !replay} onClick={replay ? stopReplay : startReplay}><History size={18} />Replay</button>
+          {isMT5 && <BotButton data={bot.data} onClick={() => setModal('zone-bot')} />}
           <div className="toolbar-spacer" />
           {isMT5 && <button aria-label="Chart layout" title="Chart layout" onClick={() => setModal('layout')}><Grid2X2 size={19} /><span className="layout-text">Layout</span></button>}
           {isMT5 && <button className="watch-toggle" aria-label="Watchlist" title="Watchlist" aria-pressed={showPanel && tab === 'Watchlist'} onClick={() => showPanel && tab === 'Watchlist' ? closePanel() : openPanel('Watchlist')}><List size={21} /><span className="layout-text">Watchlist</span></button>}
           <div className="more-anchor">
-            <button aria-label="More chart actions" aria-expanded={topMenu === 'more'} onClick={() => setTopMenu(topMenu ? '' : 'more')}><Ellipsis size={21} /></button>
+            <button aria-label="More chart actions" aria-expanded={topMenu === 'more'} onClick={() => setTopMenu(topMenu === 'more' ? '' : 'more')}><Ellipsis size={21} /></button>
             {topMenu === 'more' && <div className="more-menu" aria-label="Chart actions">
+              {isMT5 && <BotButton menu data={bot.data} onClick={openMenuItem(() => setModal('zone-bot'))} />}
+              <button className="menu-sessions" onClick={openMenuItem(() => setModal('sessions'))}><Clock3/>Session ranges</button>
               <button onClick={openMenuItem(() => openQuickAlert())} disabled={!!replay}><BellPlus />Create price alert</button>
               <button className="menu-replay" onClick={openMenuItem(replay ? stopReplay : startReplay)} disabled={bars.length < 2 && !replay}><History />{replay ? 'Exit replay' : 'Bar replay'}</button>
               <button onClick={openMenuItem(() => openPanel('Draw'))} disabled={!!replay}><Layers />Manage drawings</button>
@@ -1667,6 +2070,7 @@ export default function Terminal() {
           }}
           onClearIndicators={() => {
             setIndicators([]);
+            if(isMT5)applyFlow(flowSettings());
             setPineScripts((old) => old.map((s) => ({ ...s, enabled: false })));
           }}
           onClearAll={() => {
@@ -1678,6 +2082,7 @@ export default function Terminal() {
                 setDrawings([]);
                 setSelectedIds([]);
                 setIndicators([]);
+                if(isMT5)applyFlow(flowSettings());
                 setPineScripts((old) => old.map((s) => ({ ...s, enabled: false })));
                 setConfirmModal(null);
               }
@@ -1722,7 +2127,15 @@ export default function Terminal() {
                   {indicators.map((i) => (
                     <span key={i.id} className="tv-ind-row">
                       <span>
-                        {i.id} {i.period || ''}
+                        {i.id === GOLD_CHAMPION_INDICATOR ? GOLD_CHAMPION_NAME
+                          : i.id === GOLD_QUAD_M5_INDICATOR ? GOLD_QUAD_M5_NAME
+                          : i.id === GOLD_FUSION_INDICATOR ? GOLD_FUSION_NAME
+                          : i.id === GOLD_SPRINT30_INDICATOR ? GOLD_SPRINT30_NAME
+                          : i.id === GOLD_APEX6R_INDICATOR ? GOLD_APEX6R_NAME
+                          : i.id === GOLD_SHIFTSCALP_INDICATOR ? GOLD_SHIFTSCALP_NAME
+                          : i.id === GOLD_SESSION_INDICATOR ? GOLD_SESSION_NAME
+                          : i.id === GOLD_LIQUIDITY_INDICATOR ? GOLD_LIQUIDITY_NAME
+                          : i.id} {i.period || ''}
                       </span>
                       <button
                         type="button"
@@ -1739,13 +2152,13 @@ export default function Terminal() {
                     return (
                       <span key={s.id} className={'tv-ind-row pine' + (res?.error ? ' err' : '')}>
                         <span>{s.name}</span>
-                        {res?.error && <em className="down">Err</em>}
+                        {res?.error && <em className="down" title={res.error}>{res.error}</em>}
                         <button
                           type="button"
                           title={`Edit ${s.name} in Pine Editor`}
                           aria-label={`Edit ${s.name}`}
                           onClick={() => {
-                            setActiveScriptId(s.id);
+                            selectScript(s.id);
                             setDockTab('pine');
                             go('studio');
                           }}
@@ -1808,7 +2221,10 @@ export default function Terminal() {
 
             <MarketChart
               key={`active:${paneIndex}:${instrument || (isMT5 ? 'primary' : 'gold')}`}
+              orderFlow={isMT5&&deskReady?{config:pane.flow,instrument:instrumentId,symbol,focus:flowFocus,notice:setNotice,olderAvailable:hasMore[frame],
+                edit:()=>openFlow(),clear:()=>applyFlow(flowSettings()),alert:replay?null:openQuickAlert}:null}
               bars={displayBars}
+              zoneBot={!replay && !detached ? bot.forPane(chosen?.id, symbol) : null}
               frame={frame}
               kind={kind}
               indicators={indicators}
@@ -1825,6 +2241,7 @@ export default function Terminal() {
               stayInDrawingMode={stayInDrawingMode}
               lockAllDrawings={lockAllDrawings}
               grid={grid}
+              sessionRanges={sessionRanges} clockId={clockId}
               theme={theme}
               zone={zone}
               invertScale={invertScale}
@@ -1884,9 +2301,11 @@ export default function Terminal() {
           </div>
           {isMT5 && desk.panes.slice(0, panelCount[layout]).map((item, index) => index === paneIndex ? null : (
             <PreviewPane key={index} index={index} pane={item} fallbackFrame={legacyFrame} fallbackKind={legacyKind}
+              zoneBot={replay ? null : bot.forPane(item.instrument?.id, item.instrument?.symbol || status.symbol || 'XAUUSD')}
               symbol={item.instrument?.symbol || status.symbol || 'XAUUSD'} quote={quoteBatch[item.instrument?.id || status.primaryInstrument]}
               drawings={drawingScopes[item.instrument?.id || 'primary']?.present} showDrawings={showDrawings}
               indicators={item.indicators ?? legacyIndicators} showIndicators={showIndicators}
+              sessionRanges={sessionRanges} clockId={clockId}
               zone={zone} theme={theme} grid={grid} logScale={logScale} invertScale={invertScale} onActivate={() => activatePane(index)}
               linkedTime={linkedCrosshair && linkedCrosshair.index !== index ? linkedCrosshair.time : undefined}
               onCrosshair={desk.sync.crosshair ? (time) => chartCrosshair(index, time) : undefined} />
@@ -1894,7 +2313,7 @@ export default function Terminal() {
           </div>
 
           {replay && (
-            <Replay bars={replay.bars} index={replay.index} {...{ playing, setPlaying, speed, setSpeed }} zone={zone} setIndex={setReplayIndex} onClose={stopReplay} />
+            <Replay bars={replay.bars} index={replay.index} {...{ playing, setPlaying, speed, setSpeed }} zone={zone} clockId={clockId} setIndex={setReplayIndex} onClose={stopReplay} />
           )}
           <footer className="chart-footer">
             <button onClick={jumpToLatest} disabled={!!replay} title="Go to latest candle (Alt+G)" className={detached ? 'text-link' : ''}><ChevronsRight size={17}/>Latest</button>
@@ -2211,7 +2630,22 @@ export default function Terminal() {
         </>}
         </div>
       </main>}
-      {page !== 'chart' && page !== 'studio' && <main className="page-scroll" key={page} inert={!prefsReady}>
+      {page === 'prop' && <PropFirmPage
+        theme={theme}
+        zone={zone}
+        grid={grid}
+        clockId={clockId}
+        digits={status.digits ?? 2}
+        currency={status.currency || 'USD'}
+        primaryQuote={primaryQuote}
+        isMT5={isMT5}
+        fresh={fresh}
+        now={now}
+        onOpenChart={onChart}
+        onNotice={setNotice}
+        onArmedChange={setPropArmed}
+      />}
+      {page !== 'chart' && page !== 'studio' && page !== 'prop' && <main className="page-scroll" key={page} inert={!prefsReady}>
         <div className="page-body">
           {pageUnavailable && <PageTitle title="MT5 is required" description="The current source supplies gold prices only. Switch to MT5 to browse broker symbols and place demo trades."><button className="action" onClick={onChart}>Back to chart</button></PageTitle>}
           {page === 'markets' && isMT5 && <MarketsPage {...{ watch, pin, pinned }} onChoose={chooseChart} />}
@@ -2232,7 +2666,7 @@ export default function Terminal() {
         </div>
       </main>}
       <div className="studio-page" hidden={!dockOpen} inert={!prefsReady}>
-        <PageTitle title="Studio" description={`${symbol} · ${frame} · ${displayBars.length.toLocaleString()} candles`}>
+        <PageTitle title="Studio" description={nativeTest ? `${goldStrategy(nativeTest).name} · MT5 XAUUSD · ${goldStrategy(nativeTest).champion === 'fusion' ? 'MTF + M5 · Max 3T/d · +$4 BE' : goldStrategy(nativeTest).champion === 'multi' ? 'M1/M5 + H1/H4/D1' : goldStrategy(nativeTest).champion === 'm5' ? 'M5 + H1/H4/D1' : 'M1'}` : `${symbol} · ${frame} · ${displayBars.length.toLocaleString()} candles`}>
           <button className="action" onClick={onChart}>View chart</button>
         </PageTitle>
         <div className="studio-content">
@@ -2243,29 +2677,52 @@ export default function Terminal() {
             priceDigits={digits} quoteCurrency={currency} onDeleteScript={deletePineScript}
             pineScripts={pineScripts}
             activeScriptId={activeScriptId}
-            onSelectScript={(id) => {
-              setActiveScriptId(id);
-              setBacktestState((prev) => ({ ...prev, result: null }));
-            }}
+            onSelectScript={selectScript}
+            nativeStrategyId={nativeTest}
+            onSelectGoldStrategy={selectGoldStrategy}
+            goldAvailable={isMT5 && isGoldUsd(symbol)}
             onSaveScript={savePineScript}
             onCreateScript={createPineScript}
             onApplyTemplate={(tpl) => usePineTemplate(tpl, { addToChart: false, openEditor: true })}
             onToggleScriptEnabled={togglePineScript}
             onUpdateScriptInputs={(id, inputs) => savePineScript(id, { inputs })}
             activeResult={activePineResult}
-            backtestState={backtestState}
+            backtestState={nativeTest ? { ...backtestState, slippage: goldSlippage } : backtestState}
             chartFirstTime={displayBars[0]?.time ?? null}
             chartLastTime={displayBars.at(-1)?.time ?? null}
             chartBarsCount={displayBars.length}
-            onUpdateBacktestConfig={(patch) => { runVersion.current++; setBacktestState((prev) => ({ ...prev, ...patch, running: false, result: null })); }}
+            onUpdateBacktestConfig={(patch) => setBacktestState((prev) => {
+              if (nativeTest && Object.hasOwn(patch, 'slippage')) return { ...prev, goldSlippage: patch.slippage, result: null };
+              return { ...prev, ...patch, result: null };
+            })}
             onRunBacktestAll={runBacktestAll}
-            onJumpToTime={(sec) => { jumpTime.current = { time: sec, context: dataContext }; stopReplay(); onChart(); }}
+            onCancelBacktest={cancelBacktest}
+            onJumpToTime={(sec) => {
+              const clock = goldHistoryClock(nativeTest && backtestState.result?.clock);
+              jumpTime.current = { time: clock.toStored(sec), context: dataContext };
+              stopReplay();
+              onChart();
+            }}
             frame={frame}
             zone={zone}
           />
         </div>
       </div>
       <input hidden ref={fileInput} type="file" accept="application/json,.json" onChange={importWorkspace} />
+      <ChampionAlertStack
+        zone={zone}
+        onJump={(alert) => {
+          if (!Number.isFinite(alert.entryTime)) return;
+          const clock = goldHistoryClock(alert.clock || clockId);
+          const target = clock.toStored(alert.entryTime);
+          if (page === 'chart') {
+            chartApi.current?.scrollToTime?.(target);
+          } else {
+            jumpTime.current = { time: target, context: dataContext };
+            go('chart');
+          }
+        }}
+      />
       {notice && (
         <div className="toast" role="status">
           <span>{notice}</span>
@@ -2284,6 +2741,9 @@ export default function Terminal() {
           <button className="action solid" disabled={!resolveQuickFrame(quickFrame)}>Apply {resolveQuickFrame(quickFrame)}</button>
         </form>
       </WorkspaceDialog>}
+      {modal === 'sessions' && <SessionSettings settings={sessionRanges} onApply={applySessions} onClose={() => setModal('')}
+        supported={sessionSupported} dark={theme === 'dark'} zone={zone}
+        time={goldHistoryClock(clockId).toUtc(displayBars.at(-1)?.time ?? now / 1000)} />}
       {modal === 'frames' && <WorkspaceDialog title="Timeframes" onClose={() => setModal('')}>
         <p className="aurum-message">Star up to ten intervals for the chart toolbar.</p>
         <div className="choice-grid">{FRAMES.map((f) => <div key={f}>
@@ -2294,14 +2754,18 @@ export default function Terminal() {
         </div>)}</div>
       </WorkspaceDialog>}
       {modal === 'style' && <WorkspaceDialog title="Chart style" onClose={() => setModal('')} wide>
-        <div className="choice-grid chart-kinds">{[...kindItems].sort((a, b) => Number(favKinds.includes(b.id)) - Number(favKinds.includes(a.id))).map(({ id }) => <div key={id}>
-          <button aria-pressed={kind === id} onClick={() => { setKind(id); setModal(''); }}><ChartKindIcon kind={id} size={19} />{id}</button>
+        <div className="choice-grid chart-kinds">{kindItems.filter(({id})=>isMT5||!isProfileStyle(id)).sort((a, b) => Number(favKinds.includes(b.id)) - Number(favKinds.includes(a.id))).map(({ id }) => <div key={id}>
+          <button aria-pressed={kind === id} onClick={() => { if(isProfileStyle(id))setShowIndicators(true); setKind(id); setModal(''); }}><ChartKindIcon kind={id} size={19} />{id==='Volume footprint'?'Quote footprint':id}</button>
           <button aria-label={favKinds.includes(id) ? 'Unstar ' + id : 'Star ' + id} aria-pressed={favKinds.includes(id)}
             disabled={!favKinds.includes(id) && favKinds.length >= 8} onClick={() => setFavKinds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}>
             <Star size={16} fill={favKinds.includes(id) ? 'currentColor' : 'none'}/></button>
         </div>)}</div>
       </WorkspaceDialog>}
+      {modal==='flow'&&isMT5&&<FlowSettings config={flowConfig} initial={study} symbol={symbol}
+        end={replayCutoff?Math.min(nextBucket(replayCutoff,frame),Math.floor(Date.now()/1000)):Math.floor(Date.now()/1000)}
+        onClose={()=>setModal('')} onApply={applyFlow}/>}
       <IndicatorsModal
+        onFlow={isMT5?openFlow:null}
         open={modal === 'indicators'}
         onClose={() => setModal('')}
         indicators={indicators}
@@ -2313,16 +2777,20 @@ export default function Terminal() {
         onTogglePineScript={togglePineScript}
         onCreatePineScript={createPineScript}
         onEditPineScript={(id) => {
-          setActiveScriptId(id);
-          setBacktestState((state) => ({ ...state, result: null }));
+          selectScript(id);
           setDockTab('pine');
           go('studio');
         }}
         onBacktestPineScript={(id) => {
-          setActiveScriptId(id);
+          selectScript(id);
           setDockTab('tester');
           go('studio');
           runBacktestAll(id);
+        }}
+        onBacktestGoldStrategy={(id) => {
+          selectGoldStrategy(id);
+          setDockTab('tester');
+          go('studio');
         }}
         onDeletePineScript={deletePineScript}
         onUseTemplate={usePineTemplate}
@@ -2331,6 +2799,7 @@ export default function Terminal() {
       {search && isMT5 && <SymbolSearch initial={search.initial} pinOnly={search.pinOnly} onClose={() => setSearch(null)}
         onChoose={chooseInstrument} onPin={pin} pinned={pinned} />}
       {modal === 'layout' && <LayoutDialog desk={desk} setDesk={setDesk} onClose={() => setModal('')} />}
+      {modal === 'zone-bot' && <XauBotDialog bot={bot} replay={!!replay} onClose={() => setModal('')} />}
       {modal === 'shortcuts' && <WorkspaceDialog title="Keyboard shortcuts" onClose={() => setModal('')}>{shortcuts}</WorkspaceDialog>}
       {confirmModal && <WorkspaceDialog title={confirmModal.title} onClose={() => setConfirmModal(null)}>
         <div className="confirm-body">

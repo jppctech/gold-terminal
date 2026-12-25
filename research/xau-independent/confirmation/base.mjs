@@ -1,0 +1,11 @@
+import {readFileSync} from 'node:fs';
+import {compileIndependent} from '../../../lib/xau-independent.mjs';
+import {get as r4} from '../selection/io.mjs';
+import {compile} from '../selection/model.mjs';
+import {compile as geometry} from '../ranking/rank.mjs';
+import {scanner} from '../selection/scanner.mjs';
+const local=n=>JSON.parse(readFileSync(new URL('../'+n,import.meta.url)));
+const source=local('weights.json');
+const draw=geometry({...local('private/ranking-3/gpu.json'),base:local('private/custom-2/gpu.json')});
+const select=compile(r4('gpu.json'));
+export const original=(fold=0)=>scanner(compileIndependent(source,fold),draw,select);

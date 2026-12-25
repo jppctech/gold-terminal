@@ -1,0 +1,67 @@
+{
+  "digest": "7120b97686eeb4da1752b2ab0543b80734813a3027e83032836f781567feb436",
+  "bytes": 1115400,
+  "fit": {
+    "first": "2025-05-27",
+    "last": "2026-05-29",
+    "days": 261,
+    "ticks": 97501255,
+    "minutes": 353207,
+    "gaps": 884,
+    "ambiguous": 1190,
+    "confirmed": 4164,
+    "skips": {
+      "Nearest opposing zone offers #R, below #R#": 2130,
+      "# planned risk exceeds $# at # lots#": 1740,
+      "Bid lost the reclaimed far edge before entry#": 20,
+      "Quote outside the plan#": 7,
+      "Post-break recovery is smaller than the current spread#": 12
+    },
+    "zones": 12749,
+    "entries": {
+      "n": 239,
+      "wins": 59,
+      "unknown": 16,
+      "netR": -27.88,
+      "usd": -1155.06,
+      "drawdownR": 30.04
+    }
+  },
+  "validation": {
+    "first": "2026-06-01",
+    "last": "2026-07-31",
+    "days": 45,
+    "ticks": 26179300,
+    "minutes": 59038,
+    "gaps": 81,
+    "ambiguous": 229,
+    "confirmed": 717,
+    "skips": {
+      "# planned risk exceeds $# at # lots#": 315,
+      "Nearest opposing zone offers #R, below #R#": 336,
+      "Bid lost the reclaimed far edge before entry#": 7
+    },
+    "zones": 2169,
+    "entries": {
+      "n": 58,
+      "wins": 17,
+      "unknown": 1,
+      "netR": -1.16,
+      "usd": 12.12,
+      "drawdownR": 8.24
+    }
+  },
+  "review": {
+    "cases": 42,
+    "records": 78,
+    "zone": 47,
+    "entry": {
+      "n": 3,
+      "wins": 1,
+      "unknown": 0,
+      "netR": 0.19,
+      "usd": 6.48,
+      "drawdownR": 2.07
+    }
+  }
+}

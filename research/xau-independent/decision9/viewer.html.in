@@ -1,0 +1,112 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickspire · R9 selection review</title>
+<style>/*STYLE*/
+#desc{margin:2px 0}#summary{margin-top:6px}#status{display:block;padding:4px 11px;border-radius:5px;font-weight:650}
+#status[data-kind=gained]{color:#006150;background:#def7ee}#status[data-kind=lost]{color:#912538;background:#ffe7e9}
+#status[data-kind=unchanged]{color:#3f546b;background:#edf2f9}
+#summary,#comment{font-size:15px;line-height:1.6}
+#comparison strong{font-size:clamp(15px,1.6vw,20px)}#comparison p{font-size:14px}
+#comparison div[data-current=yes]{border-color:#145dc1;color:#1558ad}
+#comparison small{display:block;margin-bottom:4px}#panel{background:white}
+#comparison div{min-height:88px}
+#box8,#box9{border-left:4px dashed #8da3c0}
+#comparison div[data-current=yes]{border-left-color:#145dc1}
+.pan{scrollbar-color:#829cbb #e4ebf4}
+</style>
+<main>
+<header><div><small>TICKSPIRE &nbsp; / &nbsp; R9 REVIEW &nbsp; / &nbsp; XAUUSD · M5</small>
+<h1>When did R9 override R8?</h1><p id="summary"></p></div>
+<nav class="nav"><a href="replay.html">Replay</a> · <a href="diagnosis.csv">Errors</a> · <a href="metrics.csv">Results</a> · <a href="zone-attribution.csv">Zones</a> · <a href="trades.csv">Trades</a> · <a href="journal.csv">Journal</a> · <a href="../structure8/review.html">R8 review</a></nav></header>
+<section>
+<div class="tools">
+<div class="actions">
+<select id="sample" aria-label="Sample"><option value="later">30 later charts</option><option value="byMonth">123 monthly charts</option></select>
+<select id="filter" aria-label="Decision type"></select>
+<select id="case" aria-label="Case"></select></div>
+<div class="nav"><button id="prev" aria-label="Previous chart">←</button><strong id="counter"></strong><button id="next" aria-label="Next chart">→</button></div>
+</div>
+<div class="tools">
+<div aria-live="polite"><h2 id="title"></h2><p id="desc"></p></div><span id="status"></span>
+<div class="actions" aria-label="Show zone comparison">
+<button data-view="r9" aria-pressed="true">Yours + R9</button>
+<button data-view="r8" aria-pressed="false">Yours + R8</button>
+<button data-view="manual" aria-pressed="false">Yours only</button>
+</div></div>
+<div class="pan" id="panel"></div>
+<div class="metrics" id="comparison">
+<div class="manual"><small>YOUR ZONE · SOLID</small><strong id="manual"></strong><p id="manual-info"></p></div>
+<div id="box8"><small>R8</small><strong id="r8"></strong><p id="r8-info"></p></div>
+<div id="box9"><small>R9</small><strong id="r9"></strong><p id="r9-info"></p></div>
+</div>
+<p id="comment"></p><p id="reason" style="padding:0 18px 18px;color:#415570"></p></section>
+<footer>Prices are shown in USD. All timestamps are IST. A match requires the same side, the exact source candle and at least 90% price overlap. Each chart ends at the tested five-minute candle. Ranks show the learned preference before override limits and the closing-price check. The monthly comparison includes the later cases with different training exclusions. Use the arrow keys to move between charts.</footer>
+</main>
+<script>
+const cases=/*DATA*/[];
+const $=id=>document.getElementById(id),money=x=>x.toFixed(2);
+const buttons=document.querySelectorAll('[data-view]');
+/*PLOT*/
+const categories=[
+ ['swaps','All overrides',v=>v.change],
+ ['won','Recovered',v=>v.match==='gained'],
+ ['lost','Lost',v=>v.match==='lost'],
+ ['edges','Width overrides',v=>v.why==='Width'],
+ ['custom','Custom',v=>v.custom],
+ ['source','Candle misses',v=>!v.r9.origin],
+ ['width','Width misses',v=>v.r9.origin&&!v.r9.ok],
+ ['outside','Outside close',v=>v.audit.outside&&!v.r9.ok],
+ ['veto','Withheld corrections',v=>v.audit.cause.includes('withheld')],
+ ['miss','R9 misses',v=>!v.r9.ok],
+ ['hit','R9 matches',v=>v.r9.ok],
+ ['all','All',()=>true]
+];
+let list=[],pos=0,view='r9';
+function render(){
+ const r=list[pos];
+ $('case').value=r.id;
+ $('counter').textContent=(pos+1)+' / '+list.length;
+ $('title').textContent=r.id+(r.custom?' · Custom':'')+' · '+(r.change?r.why+' override':'Kept R8');
+ $('desc').textContent=(r.manual.side==='long'?'Demand':'Supply')+' · Retest '+r.date+' IST';
+ const s=$('status');
+ s.dataset.kind=r.match;
+ s.textContent=r.match==='gained'?'Recovered':r.match==='lost'?'Lost a match':r.r9.ok?'Both matched':'Both missed';
+ $('panel').innerHTML=plot({...r,bot:r[view==='manual'?'r9':view]},view==='manual'?'manual':'both');
+ for(const key of ['manual','r8','r9']){
+   const z=r[key];
+   $(key).textContent=money(z.low)+' – '+money(z.high);
+   $(key+'-info').textContent=z.clock+' · '+(key==='manual'?z.side:z.variant+' · '+(100*z.iou).toFixed(1)+'% overlap');
+ }
+ const d=r.audit;
+ const origin=d.i?'Your candle ranked '+d.i+' of '+d.count+'.':'Your candle was absent from the comparison pool.';
+ const shape=!d.i?'':d.j?'The best qualifying width ranked '+d.j+' of '+d.options+' at your candle.':'No width at your candle reached 90% overlap.';
+ $('reason').textContent=d.cause+'  ·  '+origin+' '+shape+(d.outside?' The M5 close was beyond every matching band.':'')+(d.i?' The first choice there was '+d.top+' ('+(100*d.topOverlap).toFixed(1)+'% overlap).':'');
+ if(d.gap!=null)$('reason').textContent+=' The two leading candles were '+d.gap.toFixed(3)+' score units apart.';
+ $('box8').dataset.current=view==='r8'?'yes':'no';$('box9').dataset.current=view==='r9'?'yes':'no';
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ let why=r.why==='Candle'?'R9 changed the origin by '+Math.abs(r.r8.index-r.r9.index)+' observed bars.':
+  r.why==='Width'?'R9 kept the source and changed the width from '+money(r.r8.high-r.r8.low)+' to '+money(r.r9.high-r.r9.low)+'.':
+  'R9 kept the earlier choice.';
+ $('comment').textContent=why+' '+(r.r9.ok?'The R9 candle and boundaries meet the review standard.':
+  r.r9.origin?'The source was correct. The R9 boundaries missed the overlap threshold.':
+  'The R9 source differs from the one you drew.')+' '+(r.available?'A qualifying band was in the expanded R8 pool.':'The independent pool lacked a qualifying band.');
+}
+function refresh(){
+ const rows=cases.filter(r=>r.key===$('sample').value);
+ const options=categories.map(([k,name,test])=>[k,name,rows.filter(test)]).filter(x=>x[2].length);
+ const pick=options.find(v=>v[0]===$('filter').value)||options[0];
+ $('filter').innerHTML=options.map(([k,t,ls])=>'<option value="'+k+'">'+t+' ('+ls.length+')</option>').join('');
+ $('filter').value=pick[0];list=pick[2];pos=0;
+ $('case').innerHTML=list.map(v=>'<option value="'+v.id+'">'+v.id+' · '+(v.match==='unchanged'?(v.r9.ok?'Match':'Miss'):v.match)+'</option>').join('');
+ const count=k=>rows.filter(r=>r[k].ok).length;
+ $('summary').textContent='R8 matched '+count('r8')+' of '+rows.length+' drawings. R9 matched '+count('r9')+', recovering '+rows.filter(r=>r.match==='gained').length+' and losing '+rows.filter(r=>r.match==='lost').length+'.';
+ render();
+}
+function move(n){pos=(pos+n+list.length)%list.length;render()}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
+$('sample').onchange=refresh;$('filter').onchange=refresh;
+$('case').onchange=e=>{pos=list.findIndex(v=>v.id===e.target.value);render()};
+buttons.forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
+refresh();
+</script></html>

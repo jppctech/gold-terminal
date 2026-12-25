@@ -1,0 +1,439 @@
+[
+  {
+    "id": "2",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "04 (first 5m touch)",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "05 (first 5m touch)",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "09 (conditional)",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "11",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "15",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "19",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "20",
+    "reproduction": {
+      "iou": 0.9970104633781791,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "21",
+    "reproduction": {
+      "iou": 0.9954648526077138,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0.6257197696736546,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "26",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "27",
+    "reproduction": {
+      "iou": 0.9968701095461686,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "28",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "30",
+    "reproduction": {
+      "iou": 0.9985974754558536,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "31",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "34",
+    "reproduction": {
+      "iou": 0.9851851851850317,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0.5057208237985953,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "35",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "36",
+    "reproduction": {
+      "iou": 0.9973262032084983,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0.5962566844917517,
+      "sameSource": true,
+      "visit": "miss",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "37",
+    "reproduction": {
+      "iou": 0.9967637540455313,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "38",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "39",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "40",
+    "reproduction": {
+      "iou": 0.9960159362548935,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "41",
+    "reproduction": {
+      "iou": 0.994818652849863,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": false,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0.46489104116228414,
+      "sameSource": true,
+      "visit": "sweep",
+      "sameVisit": true,
+      "exact": false,
+      "pass": false
+    }
+  },
+  {
+    "id": "42",
+    "reproduction": {
+      "iou": 1,
+      "sameSource": true,
+      "visit": "touch",
+      "sameVisit": true,
+      "exact": true,
+      "pass": true
+    },
+    "excludedDay": {
+      "iou": 0,
+      "sameSource": false,
+      "visit": "missing",
+      "sameVisit": false,
+      "exact": false,
+      "pass": false
+    }
+  }
+]

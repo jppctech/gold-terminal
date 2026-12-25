@@ -128,6 +128,9 @@
 .studio-tester form { padding: var(--studio-pad); border-right: 1px solid var(--aurum-line); }
 .studio-tester fieldset { border: none; margin: 0; padding: 0; min-width: 0; display: grid; gap: 17px; }
 .studio-tester legend { margin: 0 0 16px; padding: 0; }
+.studio-history-source { display: grid; gap: 4px; }
+.studio-history-source span { color: var(--aurum-muted); font-size: 13px; }
+.studio-run { display: grid; margin-top: 17px; gap: 17px; }
 .studio-numbers { display: grid; gap: 13px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .studio-numbers label { align-content: end; }
 .studio-empty {

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickspire · XAUUSD replay notebook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#17253c;background:#f2f5f8;font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1480px;margin:auto;padding:22px 3vw 52px}
+header,.row,.stats,.charthead,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.charthead{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.3vw,30px);letter-spacing:-.7px}
+.top{display:flex;gap:9px;align-items:center;font-size:13px;letter-spacing:1.5px;font-weight:700;color:#64748a}
+.mark{background:#d5931c;color:white;border-radius:50%;padding:2px 6px;letter-spacing:0;font-size:12px}
+.panel,details{border-radius:14px;border:1px solid #d5dfe8;background:#fff;margin:15px 0;box-shadow:0 3px 7px #1b314604;overflow:hidden}
+nav{margin:20px 0 6px}
+button,select,label{font-family:inherit;line-height:1.4;font-size:14px;font-weight:600;color:inherit;cursor:pointer}
+button,select{background:#fff;border:1px solid #c5cfdb;border-radius:7px;padding:8px 12px;min-height:38px}
+button:hover,select:hover{border-color:#1f6278}button[aria-pressed=true]{background:#172f4d;color:white;border-color:#172f4d}
+button:disabled{opacity:.38;cursor:default}
+#pick{flex:1;min-width:min(300px,100%)}#count{font-weight:600;min-width:72px;text-align:center;font-size:14px}
+#note,.muted{color:#56697f;font-size:14px}
+.charthead{padding:15px 19px 12px}.charthead h2{font-size:20px}
+.stats{padding:12px 20px;gap:15px 3vw;border-block:1px solid #e1e8ee;background:#fbfcfe}
+.stat{display:grid;gap:2px;font-weight:650;font-size:18px}
+small,h3{color:#607388;font-weight:650;text-transform:uppercase;font-size:11px;letter-spacing:1.25px}
+.tgt,.win,.long{color:#006f5a}.stp,.loss,.short{color:#bd344a}.zone{color:#82359a}
+#chart{margin:7px 6px 0;position:relative;overflow:auto}
+svg{display:block;width:100%;min-width:830px;max-height:615px}
+#legend{padding:8px 20px 14px;font-size:13px;color:#4e6179}
+.walk{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #dfe6ef}
+.walk section{padding:15px 20px 19px}.walk section+section{border-left:1px solid #dfe6ef}
+.walk p{margin-top:6px;font-size:14px}h3{color:#344f71}
+summary{padding:15px 20px;font-weight:650;cursor:pointer}details .inside{padding:0 20px 18px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+td,th{padding:9px 10px;border-bottom:1px solid #e0e7ef;text-align:left;vertical-align:top}th{background:#f3f6fa}#journal table{min-width:995px}#journal td:nth-child(4){min-width:130px}#journal td:last-child{width:24%}td:nth-child(1){white-space:nowrap;font-weight:600}
+input{accent-color:#1b5874;vertical-align:middle}a{color:#1a566f}
+#outcome{font-size:16px;font-weight:700}
+#hover{min-height:23px;margin-left:20px;font:13px/22px Consolas,monospace;color:#455d76}
+@media(max-width:1000px){.walk{grid-template-columns:1fr 1fr}.stat{font-size:16px}.charthead{gap:12px}.stats{gap:12px 20px}main{padding:15px}}
+@media(max-width:620px){.walk{grid-template-columns:1fr}.walk section+section{border-top:1px solid #dee6ef;border-left:0}button,select{padding:7px;font-size:13px}.row{gap:5px}}
+</style>
+<main>
+<header>
+<div><div class="top"><span class="mark">▲</span> TICKSPIRE &nbsp; / &nbsp; RESEARCH &nbsp; 04</div>
+<h1>Gold / US Dollar <span style="color:#8495aa;font-weight:400">·</span> Trade review</h1></div>
+<div class="row"><span class="muted">Paper simulations · IST</span><label><input type="checkbox" id="mask"> Hide outcome and future candles</label></div>
+</header>
+<nav aria-label="Trade filters">
+<select id="group" aria-label="Archive"><option value="fresh">2015–16 · Combined model</option><option value="diff">2015–16 · Changed targets</option><option value="only">2015–16 · Source model only</option><option value="lessons">2022–23 · Training examples</option></select>
+<select id="verdict" aria-label="Outcome"><option value="">All outcomes</option><option value="win">Wins</option><option value="loss">Losses</option><option value="unverified">Unresolved</option></select>
+<select id="pick" aria-label="Select trade"></select>
+<div class="row"><button id="prev" aria-label="Previous trade">←</button><span id="count"></span><button id="next" aria-label="Next trade">→</button></div>
+</nav>
+<p id="note"></p>
+<div class="panel">
+<div class="charthead"><div><h2 id="title"></h2><span id="outcome" aria-live="polite"></span></div>
+<div class="row" id="views"><button id="origin">M5 · Origin</button><button id="setup">M5 · Return</button><button id="trigger">M1 · Entry</button><button id="exitBars">M1 · Exit</button></div></div>
+<div class="stats" id="numbers"></div>
+<div id="chart"></div>
+<div id="hover"></div>
+<p id="legend"></p>
+<div class="walk" id="steps"></div>
+</div>
+<details><summary>Opposing pivots and alternative target</summary><div class="inside" id="obstacles"></div></details>
+<details open><summary>Journal comparison · 14 eligible setups and 7 skip controls</summary>
+<div class="inside"><p class="muted">A matched entry needs the correct source, zone contact and recorded signal time plus a simulated fill. An opening elsewhere in that window is shown separately. The targets compare the journal, round 3 and round 4 before the quote. Zone times identify the original M5 candle.</p><div id="journal"></div></div></details>
+<p class="muted">Historical replay only. The archive supplies one-minute bid and ask bars. The next opening quote is the fill sample. A gap or ambiguous order of touches can leave a result unresolved. R is the initial price risk. These are model decisions, separate from your journal and paper account.</p>
+</main>
+<script type="application/json" id="tape">/*DATA*/</script>
+<script>/*APP*/</script>
+</html>

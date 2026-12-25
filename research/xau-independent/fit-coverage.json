@@ -1,0 +1,397 @@
+[
+  {
+    "id": "1",
+    "group": 1,
+    "formed": true,
+    "tests": 6,
+    "ranked": true,
+    "error": 0.003289473684282368
+  },
+  {
+    "id": "2",
+    "group": 1,
+    "formed": true,
+    "tests": 7,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.13414634146342308
+  },
+  {
+    "id": "3",
+    "group": 2,
+    "formed": true,
+    "tests": 11,
+    "ranked": true,
+    "error": 0
+  },
+  {
+    "id": "04 (first 5m touch)",
+    "group": 3,
+    "formed": true,
+    "tests": 4,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.018939393939377627
+  },
+  {
+    "id": "05 (first 5m touch)",
+    "group": 3,
+    "formed": true,
+    "tests": 4,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.02724795640324443
+  },
+  {
+    "id": "06",
+    "group": 4,
+    "formed": true,
+    "tests": 16,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.027548209366490575
+  },
+  {
+    "id": "07",
+    "group": 5,
+    "formed": true,
+    "tests": 5,
+    "bestIoU": 1,
+    "ranked": true
+  },
+  {
+    "id": "08A",
+    "group": 6,
+    "formed": true,
+    "tests": 12,
+    "bestIoU": 1,
+    "ranked": true
+  },
+  {
+    "id": "08B",
+    "group": 6,
+    "formed": true,
+    "tests": 12,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0
+  },
+  {
+    "id": "09 (conditional)",
+    "group": 7,
+    "formed": true,
+    "tests": 9,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.5894736842104689
+  },
+  {
+    "id": "10",
+    "group": 8,
+    "formed": true,
+    "tests": 2,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.02928870292884243
+  },
+  {
+    "id": "11",
+    "group": 8,
+    "formed": true,
+    "tests": 9,
+    "bestIoU": 0.9421487603305703,
+    "ranked": true
+  },
+  {
+    "id": "12 line only",
+    "group": 9,
+    "formed": true,
+    "tests": 15,
+    "ranked": true
+  },
+  {
+    "id": "12 after return",
+    "group": 9,
+    "formed": true,
+    "tests": 25,
+    "ranked": true
+  },
+  {
+    "id": "13 rejection",
+    "group": 10,
+    "formed": true,
+    "tests": 8,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.0376984126984238
+  },
+  {
+    "id": "13 (if 5m reclaim required)",
+    "group": 10,
+    "formed": true,
+    "tests": 8,
+    "ranked": true,
+    "error": 0.0376984126984238
+  },
+  {
+    "id": "14",
+    "group": 10,
+    "formed": true,
+    "tests": 9,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.0036832412522987868
+  },
+  {
+    "id": "15",
+    "group": 10,
+    "formed": true,
+    "tests": 5,
+    "bestIoU": 0.9533898305086068,
+    "ranked": true,
+    "error": 0.012345679012335282
+  },
+  {
+    "id": "15 comparison",
+    "group": 10,
+    "formed": true,
+    "tests": 7,
+    "ranked": true
+  },
+  {
+    "id": "16",
+    "group": 11,
+    "formed": true,
+    "tests": 2,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.0076419213973979066
+  },
+  {
+    "id": "17",
+    "group": 11,
+    "formed": true,
+    "tests": 7,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0
+  },
+  {
+    "id": "18",
+    "group": 12,
+    "formed": true,
+    "tests": 8,
+    "ranked": true
+  },
+  {
+    "id": "19",
+    "group": 13,
+    "formed": true,
+    "tests": 9,
+    "bestIoU": 0.9058577405858071,
+    "ranked": true,
+    "error": 0
+  },
+  {
+    "id": "20",
+    "group": 13,
+    "formed": true,
+    "tests": 6,
+    "bestIoU": 0.9461883408072242,
+    "ranked": true,
+    "error": 0.02197802197800111
+  },
+  {
+    "id": "21",
+    "group": 14,
+    "formed": true,
+    "tests": 4,
+    "bestIoU": 0.7154308617234199,
+    "ranked": true,
+    "error": 0.0405405405405387
+  },
+  {
+    "id": "22",
+    "group": 14,
+    "formed": true,
+    "tests": 2,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.030985915492929963
+  },
+  {
+    "id": "22 comparison",
+    "group": 14,
+    "formed": true,
+    "tests": 6,
+    "ranked": true
+  },
+  {
+    "id": "23",
+    "group": 15,
+    "formed": true,
+    "tests": 3,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.10188087774295922
+  },
+  {
+    "id": "23 comparison",
+    "group": 15,
+    "formed": true,
+    "tests": 2,
+    "ranked": true
+  },
+  {
+    "id": "24",
+    "group": 15,
+    "formed": true,
+    "tests": 19,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.1174698795181812
+  },
+  {
+    "id": "25",
+    "group": 16,
+    "formed": true,
+    "tests": 8,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 5.135790494665427
+  },
+  {
+    "id": "26",
+    "group": 17,
+    "formed": true,
+    "tests": 7,
+    "bestIoU": 0.629496402877704,
+    "ranked": true,
+    "error": 0.08117249154456184
+  },
+  {
+    "id": "27",
+    "group": 17,
+    "formed": true,
+    "tests": 2,
+    "bestIoU": 0.8979591836734534,
+    "ranked": true,
+    "error": 0.0026631158455367814
+  },
+  {
+    "id": "28",
+    "group": 18,
+    "formed": true,
+    "tests": 13,
+    "bestIoU": 0.892655367231735,
+    "ranked": true,
+    "error": 11.547540983607524
+  },
+  {
+    "id": "29",
+    "group": 19,
+    "formed": true,
+    "tests": 4,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 1.0403800475059193
+  },
+  {
+    "id": "30",
+    "group": 20,
+    "formed": true,
+    "tests": 8,
+    "bestIoU": 0.9410939691444508,
+    "ranked": true,
+    "error": 0.013100436681211
+  },
+  {
+    "id": "31",
+    "group": 20,
+    "formed": true,
+    "tests": 12,
+    "bestIoU": 0.9049360146252283,
+    "ranked": true,
+    "error": 1.1329243353782399
+  },
+  {
+    "id": "32",
+    "group": 21,
+    "formed": true,
+    "tests": 24,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.00789473684203787
+  },
+  {
+    "id": "33",
+    "group": 22,
+    "formed": true,
+    "tests": 11,
+    "bestIoU": 1,
+    "ranked": true,
+    "error": 0.061797752809058616
+  },
+  {
+    "id": "34",
+    "group": 23,
+    "formed": true,
+    "tests": 2,
+    "bestIoU": 0.9253731343282645,
+    "ranked": true,
+    "error": 0.0218340611353495
+  },
+  {
+    "id": "audit-1",
+    "group": 31,
+    "formed": true,
+    "tests": 13,
+    "ranked": true
+  },
+  {
+    "id": "audit-2",
+    "group": 32,
+    "formed": true,
+    "tests": 7,
+    "ranked": true,
+    "error": 0.14977973568245403
+  },
+  {
+    "id": "audit-3",
+    "group": 32,
+    "formed": true,
+    "tests": 2,
+    "ranked": true
+  },
+  {
+    "id": "audit-4",
+    "group": 33,
+    "formed": true,
+    "tests": 4,
+    "ranked": true,
+    "error": 0.01081081081080151
+  },
+  {
+    "id": "audit-5",
+    "group": 34,
+    "formed": true,
+    "tests": 4,
+    "ranked": true,
+    "error": 0
+  },
+  {
+    "id": "audit-6",
+    "group": 34,
+    "formed": true,
+    "tests": 5,
+    "ranked": true
+  },
+  {
+    "id": "audit-7",
+    "group": 34,
+    "formed": true,
+    "tests": 4,
+    "ranked": true,
+    "error": 0.11501597444078596
+  }
+]

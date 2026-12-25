@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {bars} from '../journal.mjs';
+import {epoch,stamp} from '../../xau-coach/tape.mjs';
+const path=n=>new URL('../../xau-trade-journal/'+n,import.meta.url);
+const book=JSON.parse(readFileSync(path('43-44.json')));
+const t=x=>epoch(book.date+' '+x);
+const get=(tf,a,b)=>bars(tf,t(a),t(b)).map(v=>[stamp(v.time).slice(11),v.open,v.high,v.low,v.close]);
+const data={big:get('5m','07:45','15:20'),detail:get('1m','14:05','14:35'),book};
+const source=readFileSync(new URL('review.html',import.meta.url),'utf8');
+writeFileSync(path('43-44-review.html'),source.replace('/*SNAPSHOT*/',JSON.stringify(data)));

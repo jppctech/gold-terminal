@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gold at the New York open • XAUUSD</title><style>@@CSS@@</style></head>
+<body>
+<header><div class="wrap mast"><div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#203c39"/><path d="M7 20L14 10l3 5 3-4 4 9z" fill="#d4b073"/><path d="M6 21h18" stroke="#fff6df" stroke-width="1.4"/></svg><strong>Tickspire</strong><span>/</span> Research</div><nav><a href="#review">Trade review</a><a href="#method">Rules &amp; data</a></nav></div></header>
+<main class="wrap">
+<section class="intro"><div class="kicker">XAUUSD &nbsp; / &nbsp; 0.10 LOT &nbsp; / &nbsp; HISTORICAL TEST</div>
+<h1>Gold at the New York open</h1>
+<p>09:30 range <span>→</span> 5-minute breakout <span>→</span> 1-minute retest <span>→</span> next opposing zone</p></section>
+<section class="scores" aria-label="MT5 quote results">
+<div><small>Net result</small><b class="red">−$1,739.80</b><label>134 simulated trades</label></div>
+<div><small>Win rate</small><b>24.63%</b><label>33 profitable trades</label></div>
+<div><small>Profit factor</small><b>0.69</b><label>$1.00 lost per $0.69 won</label></div>
+<div><small>Worst day</small><b>2.46%</b><label>4% daily limit</label></div>
+<div><small>Peak drawdown</small><b>28.82%</b><label>Includes open positions</label></div>
+</section>
+<div class="period">MT5 bid/ask replay &nbsp; · &nbsp; June 2, 2025 – December 16, 2026 &nbsp; · &nbsp; 389 New York sessions &nbsp; · &nbsp; $10,000 starting balance</div>
+<section class="box" id="review">
+<div class="paneltop"><h2>Trade review</h2><div class="filters">
+<select id="side" aria-label="Direction"><option value="All">Both sides</option><option value="BUY">Buy</option><option value="SELL">Sell</option></select>
+<select id="filter" aria-label="Exit or movement"><option value="All">All outcomes</option><option value="Target">Target reached</option><option value="Stop">Stopped out</option><option value="Time">Session exit</option><option value="Turn">$10 move, then stop</option></select>
+<div class="cycle"><button id="back" aria-label="Previous trade">‹</button><select id="date" aria-label="Trade date"></select><button id="next" aria-label="Next trade">›</button></div>
+</div></div>
+<div class="bar"><div id="summary" aria-live="polite"></div><div class="modes"><button id="all" aria-pressed="true">5m session</button><button id="zoom" aria-pressed="false">1m entry</button></div></div>
+<div class="chart"><svg id="plot" role="img" aria-label="Historical XAUUSD price chart"></svg><div id="hover" hidden></div></div>
+<div class="legend"><span class="blue">Opening range</span><span class="gold">Retest zone</span><span class="green">Target zone</span><span class="red">Stop</span><span class="ink">Entry &amp; exit</span></div>
+<div id="meta"></div><div class="explain" id="explain"></div>
+</section>
+<section class="insight">
+<div><h2>Where did the moves go?</h2><p>46 trades moved at least $10 in favor before closing. Of those, <strong>20 still stopped out</strong>. Gold had to move a median $22.66 to reach the next zone. The median stop was $4.16 away.</p><button class="textlink" id="turn">Inspect the 20 reversals →</button></div>
+<div class="stats"><h3>How the 134 trades ended</h3><div class="stack"><div style="width:73.88%"></div><div style="width:19.40%"></div><div style="width:6.72%"></div></div>
+<div class="line"><span>Stop</span><b>99</b><span class="red">−$5,577.10</span></div>
+<div class="line"><span>Session cutoff</span><b>26</b><span>+$2,180.70</span></div>
+<div class="line"><span>Opposing zone</span><b>9</b><span class="green">+$1,656.60</span></div></div></section>
+<section class="box compare"><h2>Results by sample</h2>
+<div class="scroll"><table><thead><tr><th>Sample</th><th>Trades</th><th>Win rate</th><th>Net USD</th><th>Profit factor</th></tr></thead>
+<tbody><tr><td>Buy · quotes</td><td>60</td><td>25.00%</td><td>−1,195.40</td><td>0.53</td></tr>
+<tr><td>Sell · quotes</td><td>74</td><td>24.32%</td><td>−544.40</td><td>0.82</td></tr>
+<tr><td>Both · higher costs</td><td>128</td><td>23.44%</td><td>−2,185.40</td><td>0.62</td></tr>
+<tr><td>Same dates · candles</td><td>134</td><td>24.63%</td><td>−1,740.60</td><td>0.69</td></tr>
+<tr><td>2010–2026 · candles</td><td>400</td><td>22.25%</td><td>−3,257.10</td><td>0.69</td></tr>
+<tr><td>2004–2026 · candles</td><td>464</td><td>22.20%</td><td>−3,435.10</td><td>0.71</td></tr></tbody></table></div>
+<p>Samples overlap. The timing before 2010 is estimated. The candle replay uses modeled spreads. The trade review above uses quotes. The 95% interval from resampling 19 calendar months spans −$4,032 to +$485. Historical evidence does not support using this rule for a funded account.</p></section>
+<section id="method"><h2>Rules &amp; data</h2>
+<details open><summary>What qualifies as a breakout?</summary><p>Use the high and low of the complete 09:30–09:45 New York candle. Start at the first five-minute close strictly outside it, no earlier than 09:50. A wick or equal close does nothing. A later M5 close beyond the opposite edge cancels the day. The exchange calendar handles holidays, early closes and daylight saving.</p></details>
+<details><summary>How are zones, entry and stop defined?</summary><p>For a buy, a green five-minute bar closes above the previous three highs. The last bearish bar of those three defines demand from its open to the lowest low through departure. Mirror for a sell. After breakout, wait for a later touch of a fresh zone confirmed after 09:30, then an M1 close back outside in the trade direction. A close through the far edge invalidates it. Take the next quote. Set the stop one cent beyond the zone or retest extreme, whichever is farther. Zone bands begin when confirmed.</p></details>
+<details><summary>How are the target and position sized?</summary><p>Use the first untouched opposing zone that is already known, including zones formed on prior days. Require at least $10 of price movement to the executable target and at least three times the planned risk after costs. The strategy skips nearer targets that fail the test. One trade per session, 0.10 lots, $10 of gross P/L for a $1 price change. Exit at the start of the last session minute. The daily check reserves $5 beyond planned loss and uses 4% of the smaller of initial and day-opening balances.</p></details>
+<details><summary>How were fills verified?</summary><p>Trading uses MT5 bid and ask quotes. Each entry waits 250 ms and rejects a raw spread above $0.50 or delay beyond 10 seconds. Model $0.05 adverse price movement at each fill and $0.70 round trip fees. Higher costs use 750 ms, $0.12 extra spread, $0.12 slippage each way and $1 fees. Actual stop fills can exceed planned losses. Two trades had more than a minute between quotes. Excluding both leaves −$1,869.50. This study does not model margin, market impact or a specific firm's funding terms.</p></details>
+</section>
+<footer>Research only · Historical XAUUSD bids · New York time · No orders placed</footer></main>
+<script>const trades=@@TAPE@@;</script><script>@@APP@@</script></body></html>

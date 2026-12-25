@@ -1,0 +1,51 @@
+// Post-evaluation attribution. Reads the saved annotations after all scoring.
+import assert from 'node:assert/strict';
+import {writeFileSync,readFileSync} from 'node:fs';
+import {get,save} from './io.mjs';
+import {get as r6} from '../competition/io.mjs';
+import {stamp} from '../../xau-coach/tape.mjs';
+import {matches,overlap,equal} from '../refinement/engine.mjs';
+const review=r6('review.json').later,source=r6('sets.json').rows;
+const later=get('manifest.json').meta.filter(r=>r.role==='later');
+const score=get('comparison.json');
+const keys=Object.keys(score).filter(k=>!k.endsWith('-base'));
+const reports=keys.map(k=>get('bench-'+k+'.json').rows);
+assert(reports.every(rs=>rs.length===later.length));
+const reasons={'No source':'Missing origin',Boundary:'Zone width',Contact:'Contact filter'};
+const summary={},charts=[],log=['case,custom,review_IST,side,source_IST,low,high,bot_side,bot_source_IST,bot_low,bot_high,price_IoU,same_source,match,pool,first_matching_rank,stage'];
+for(const [i,m] of later.entries()){
+  const r=review.find(r=>r.id===m.id);
+  const {id,custom,target:t,r6:b,available,reason,total}=r;
+  const z=b.draw,hit=!!matches(z,t);
+  assert.equal(b.match,hit);
+  const origin=z.side===t.side&&z.source===t.source;
+  const offered=m.options.some(o=>matches(o,t));
+  assert.equal(offered,!!(b.rank&&b.rank<=4));
+  assert.equal(!!b.rank,available);
+  assert(equal(m.options[m.base],z));
+  // All policies in this run picked the same zone on these particular screens.
+  for(const rows of reports)assert(rows[i].id===id&&equal(m.options[rows[i].choice],z));
+  const stage=hit?'Matched':!available?reasons[reason]:!offered?'Shortlist':origin?'Boundary ranking':'Origin ranking';
+  assert(stage);
+  (summary[stage]??=[]).push(id);
+  const h=source.find(x=>x.id===id).h;
+  assert.equal(h.at(-1).time,r.a);
+  const first=Math.min(...[t,z].map(v=>h.findIndex(o=>o.time===v.source)));
+  assert(first>=0);
+  const bars=h.slice(Math.max(0,Math.min(first-10,h.length-56))).map(v=>[v.time,v.open,v.high,v.low,v.close,stamp(v.time).slice(11)]);
+  const zone=o=>({low:o.low,high:o.high,index:bars.findIndex(b=>b[0]===o.source),side:o.side,clock:stamp(o.source)});
+  const iou=overlap(z,t);
+  const info={id,stage,custom,total,rank:b.rank,date:stamp(r.a),bars,bot:zone(z),manual:zone(t),origin,iou,variant:z.variant};
+  assert(info.bot.index>=0&&info.manual.index>=0);
+  charts.push(info);
+  log.push([id,custom,info.date,t.side,stamp(t.source),t.low,t.high,z.side,stamp(z.source),z.low,z.high,iou.toFixed(5),origin,hit,total,b.rank,stage].join(','));
+}
+assert.equal(charts.length,30);
+assert.equal(summary.Matched.length,score.R6.all.strict);
+save('diagnosis.json',{summary,charts});
+writeFileSync(new URL('zone-attribution.csv',import.meta.url),log.join('\n')+'\n');
+const html=readFileSync(new URL('gallery.template.html',import.meta.url),'utf8');
+const ranked=charts.sort((a,b)=>Number(a.stage==='Matched')-Number(b.stage==='Matched')||Number(b.custom)-Number(a.custom)||a.id.localeCompare(b.id));
+const json=JSON.stringify(ranked).replaceAll('<','\\u003c');
+writeFileSync(new URL('zone-comparison.html',import.meta.url),html.replace('/*CASES*/[]',()=>json));
+console.log(summary);

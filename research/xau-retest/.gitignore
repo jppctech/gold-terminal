@@ -1,0 +1,8 @@
+cache/
+outputs/
+__pycache__/
+*.html
+*.zip
+*.log
+*.png
+*.pdf

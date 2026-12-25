@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createInterface } from 'node:readline';
 import next from 'next';
 import { openStore } from './db.mjs';
@@ -9,6 +10,10 @@ import { openMT5Store } from './mt5-store.mjs';
 import { startMT5 } from './mt5-provider.mjs';
 import { createMT5Markets } from './mt5-markets.mjs';
 import { createDemoTrading } from './demo-trading.mjs';
+import { createGoldSessionStudy } from './gold-session-study.mjs';
+import { createGoldSessionBacktest } from './gold-session-backtest.mjs';
+import { createXauBot, readTrainingReplay } from './xau-bot.mjs';
+import { createPropFirmEngine } from './prop-firm.mjs';
 import { marketStatus } from './market-status.mjs';
 import { FRAMES } from '../lib/market.mjs';
 
@@ -49,7 +54,13 @@ await app.prepare();
 const handle = app.getRequestHandler();
 
 let reportedMT5 = false;
+let xauBot;
+let propFirm;
 function broadcast(data) {
+  if (data.type === 'quote') {
+    xauBot?.quote(data.quote);
+    propFirm?.onQuote(data.quote);
+  }
   if (desktop && !reportedMT5 && data.status?.connected && data.status.historyConnected) {
     reportedMT5 = true;
     console.log('TICKSPIRE_MT5_READY');
@@ -71,6 +82,16 @@ const gold = goldEnabled
   : { state: { lastPoll: null, error: null, historyError: null, keyConfigured: !!process.env.GOLD_API_KEY }, stop() {} };
 
 const feed = source === 'mt5' ? startMT5(mt5, broadcast) : gold;
+xauBot = instruments && createXauBot({
+  db: store.db, instruments, mt5, market: feed.state, viewers: () => clients.size
+});
+const goldSessionStudy = instruments && createGoldSessionStudy(instruments, mt5, feed.state);
+const goldSessionBacktest = instruments && createGoldSessionBacktest({
+  dbPath: store.dbPath, instruments, primary: mt5, marketState: feed.state
+});
+propFirm = createPropFirmEngine({
+  db: store.db, mt5: source === 'mt5' ? mt5 : null, marketState: feed.state, goldSessionStudy, vaultDir: dirname(store.dbPath)
+});
 if (source === 'gold') feed.state.source = 'gold';
 
 const heartbeat = setInterval(() => {
@@ -122,6 +143,32 @@ const server = createServer(async (req, res) => {
     }
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/api/xau-bot') {
+        if (req.method !== 'GET') return json(res, { error: 'Method not allowed' }, 405);
+        if (url.searchParams.get('replay') === '1') {
+          try { return json(res, await readTrainingReplay()); }
+          catch { return json(res, { error: 'Training replay unavailable' }, 503); }
+        }
+        return json(res, xauBot?.read(url.searchParams) ?? {
+          status: 'unavailable', message: 'MT5 is required for paper trading.', snapshot: null, total: 0, trades: []
+        });
+      }
+      if (url.pathname === '/api/prop-firm') {
+        try {
+          if (req.method === 'GET') return json(res, propFirm.snapshot());
+          if (req.method !== 'POST') return json(res, { error: 'Method not allowed' }, 405);
+          const origin = req.headers.origin;
+          if (req.headers['sec-fetch-site'] === 'cross-site' || !origin || new URL(origin).host !== req.headers.host ||
+              !req.headers['content-type']?.startsWith('application/json')) {
+            return json(res, { error: 'Use the Prop Firm controls from the Tickspire workspace.' }, 403);
+          }
+          const body = await readJsonBody(req, 65536);
+          if (!body || typeof body !== 'object' || Array.isArray(body)) return json(res, { error: 'Invalid request' }, 400);
+          return json(res, await propFirm.action(body));
+        } catch (error) {
+          return json(res, { error: error.message }, error.status || (error instanceof SyntaxError ? 400 : 500));
+        }
+      }
       if (url.pathname === '/api/demo-trading') {
         if (!demoTrading) return json(res, { error: 'MT5 is required for demo trading' }, 404);
         try {
@@ -139,6 +186,18 @@ const server = createServer(async (req, res) => {
           return json(res, { error: error.message }, error.status || (error instanceof SyntaxError || error.definitive ? 400 : 503));
         }
       }
+      if (url.pathname === '/api/order-flow') {
+        if (req.method !== 'GET') return json(res, { error: 'Method not allowed' }, 405);
+        if (!instruments) return json(res, { error: 'MT5 is required for order flow.' }, 404);
+        const item = await instruments.resolve(url.searchParams.get('instrument'));
+        if (!item) return json(res, { error: 'Waiting for the MT5 instrument.' }, 404);
+        try {
+          return json(res, await instruments.profiles(item, url.searchParams));
+        } catch (error) {
+          return json(res, { error: error.message }, error.status || 503);
+        }
+      }
+
       if (url.pathname === '/api/workspace') {
         const key = url.searchParams.get('key') || source;
         if (!key || key.length > 120) return json(res, { error: 'Invalid workspace key' }, 400);
@@ -161,6 +220,31 @@ const server = createServer(async (req, res) => {
       }
 
       if (req.method !== 'GET') return json(res, { error: 'Method not allowed' }, 405);
+
+      if (url.pathname === '/api/gold-session-study') {
+        if (!goldSessionStudy) return json(res, { error: 'MT5 is required for this study.' }, 404);
+        try {
+          return json(res, await goldSessionStudy(url.searchParams));
+        } catch (error) {
+          return json(res, { error: error.message }, error.status || 503);
+        }
+      }
+
+      if (url.pathname === '/api/gold-session-backtest') {
+        if (!goldSessionBacktest) return json(res, { error: 'MT5 is required for this backtest.' }, 404);
+        const controller = new AbortController();
+        const disconnect = () => controller.abort();
+        res.once('close', disconnect);
+        try {
+          const report = await goldSessionBacktest(url.searchParams, controller.signal);
+          if (!res.destroyed) return json(res, report);
+        } catch (error) {
+          if (!res.destroyed) return json(res, { error: error.message }, error.status || 503);
+        } finally {
+          res.off('close', disconnect);
+        }
+        return;
+      }
 
       if (url.pathname === '/api/symbols' || url.pathname === '/api/quotes') {
         if (!instruments) return json(res, { error: 'MT5 is required for broker symbols' }, 404);
@@ -188,7 +272,11 @@ const server = createServer(async (req, res) => {
         });
         res.write('retry: 3000\n\ndata: ' + JSON.stringify({ type: 'quote', quote: market.latest(), status: feed.state }) + '\n\n');
         clients.add(res);
-        res.on('close', () => clients.delete(res));
+        if (clients.size === 1) xauBot?.poll();
+        res.on('close', () => {
+          clients.delete(res);
+          if (!clients.size) xauBot?.poll();
+        });
         return;
       }
 
@@ -318,6 +406,8 @@ server.listen(port, host, () => console.log(
 function shutdown(code = 0) {
   if (closing) return;
   closing = true;
+  xauBot?.stop();
+  propFirm?.stop();
   instruments?.stop();
   demoTrading?.stop();
   feed.stop();

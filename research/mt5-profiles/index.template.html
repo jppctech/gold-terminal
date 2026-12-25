@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD · Five sessions | Tickspire research</title>
+<style>
+:root{font:15px/1.5 'Segoe UI Variable','Segoe UI',sans-serif;color:#19233c;background:#f4f6fb;--accent:#504ac7;--faint:#e2e6f0;--muted:#526481;--up:#087b70;--down:#bc3958;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{padding:0 24px 46px}
+main,header{max-width:1460px;margin:auto}
+header,.brand,.controls,.toolbar,.key,.rowgroup,.stats,summary,.legend{display:flex;align-items:center;gap:14px}
+header,.toolbar,summary,.stats{justify-content:space-between}
+header{padding:21px 0;color:var(--muted);font-size:14px}
+.brand{gap:9px;font-weight:700;font-size:21px;color:#182039;letter-spacing:-.75px}
+.brand svg{width:32px;height:32px}
+.brand span{font-size:15px;letter-spacing:0;font-weight:400;color:var(--muted);border-left:1px solid #cbd3e2;padding-left:12px;margin-left:6px}
+.toolbar{margin:3px 0 19px;flex-wrap:wrap}
+h1{font-size:clamp(25px,2.2vw,35px);letter-spacing:-1px;line-height:1.25;font-weight:670}
+h2{font-size:20px;letter-spacing:-.45px}
+h3{font-size:16px}
+p{max-width:78ch;color:var(--muted)}
+.toolbar p{margin-top:5px;font-size:14px}
+label,.key,small,th,summary span{font-size:13px;color:var(--muted);font-weight:500}
+label{display:grid;gap:5px}
+button,select{font:inherit;font-size:14px;cursor:pointer;color:inherit;background:white;border:1px solid #cdd5e5;border-radius:7px;padding:7px 11px}
+select{min-height:37px;color:#1f2747;font-weight:600}
+button:hover,select:hover{background:#f5f5ff;border-color:#acabea}
+:focus-visible{outline:3px solid #918cf4;outline-offset:2px}
+.panel,details{background:white;border:1px solid #dce1ed;border-radius:13px;overflow:hidden}
+.stats{border-bottom:1px solid var(--faint);padding:14px 20px;gap:20px;flex-wrap:wrap}
+.stats div{display:grid;gap:2px}
+.stats b{font-size:18px;letter-spacing:-.3px;font-weight:620}
+#inspection{display:flex;align-items:center;flex-wrap:wrap;padding:11px 20px;gap:7px 22px;font-size:14px;background:#f3f4ff;border-block:1px solid #e4e5fc}
+#inspection span{display:inline-flex;gap:7px;color:#596581}
+#inspection b{color:#1b2544}
+.scroll{overflow:auto}
+#plot{display:block;min-width:970px;width:100%;touch-action:pan-x pan-y}
+#plot text{font-family:'Segoe UI',sans-serif;fill:#54637c;font-size:12px;user-select:none}
+#plot .heading{font-weight:650;font-size:14px;fill:#26314a}
+#plot .mono{font-family:Consolas,monospace;font-weight:600;fill:#fff}
+#plot .pick{cursor:crosshair}
+.key{gap:6px}
+.legend{padding:13px 20px;flex-wrap:wrap;gap:9px 22px}
+.legend i{width:11px;height:11px;border-radius:2px;background:var(--color)}
+.legend .help{margin-left:auto;font-size:13px;color:#67748d}
+.react{display:grid;grid-template-columns:minmax(250px,1fr) minmax(360px,1.4fr);gap:32px;padding:21px 23px;margin-top:17px}
+.react p{font-size:14px;margin-top:7px}
+#events{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+#events button{flex:1;min-width:128px;text-align:left;padding:9px 12px;font-size:13px}
+#events button.on{background:#eeeefe;border-color:#7b75e0}
+#events button b,#events button small{display:block}
+#events button small{margin-top:3px}
+#events button b{font-size:15px;margin:3px 0}
+#eventNote{font-size:14px}
+details{margin-top:16px}
+summary{font-size:17px;list-style:none;font-weight:650;padding:18px 22px;cursor:pointer;gap:8px}
+summary:after{content:'+';font-size:22px;color:var(--accent);font-weight:500}
+summary span{margin-left:auto}
+details[open] summary:after{content:'−'}
+.content{padding:0 22px 23px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}
+td,th{padding:10px 12px;border-bottom:1px solid var(--faint)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+tfoot{font-weight:650}
+.content p{margin:10px 0 0}
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 36px}
+.notes p{font-size:14px;margin-top:5px}
+a{color:#4541ad}
+footer{margin:18px 0 0;color:#5c6884;font-size:13px}
+@media(max-width:860px){body{padding-inline:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:13px;gap:12px}.stats b{font-size:15px}.react,.notes{grid-template-columns:1fr;gap:16px}.brand span,summary span{display:none}.legend .help{margin-left:0}.controls{gap:9px;flex-wrap:wrap}#inspection{padding:11px 13px;gap:5px 13px}.react{padding:16px}.toolbar{gap:10px}.legend{padding:11px 13px}}
+.hint{display:none}
+@media(max-width:1010px){.hint{display:block;padding:8px 13px 0;font-size:13px;color:#52599c}#plot{min-width:1120px}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}header{font-size:12px}select{padding-inline:7px;font-size:13px}.controls{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.brand{font-size:18px}.stats b{font-size:14px}}
+</style>
+<header><div class="brand"><!--MARK-->Tickspire<span>Research</span></div><div>MT5 demo · Historical snapshot</div></header>
+<main>
+<div class="toolbar">
+  <div><h1>XAUUSD · Gold / US dollar</h1><p>The profile counts bid updates. MT5 supplied no trade size or aggressor side.</p></div>
+  <div class="controls">
+    <label>Broker session<select id="dates"></select></label>
+    <label>Price row<select id="width"><option value="50">$0.50</option><option value="100" selected>$1.00</option><option value="200">$2.00</option></select></label>
+    <label>TPO view<select id="style"><option value="packed">Profile</option><option value="time">Timeline</option></select></label>
+    <label>Lower chart<select id="lower"><option value="delta">Quote Δ</option><option value="sum">Cumulative Δ</option></select></label>
+  </div>
+</div>
+<section class="panel">
+<div id="stats" class="stats"></div>
+<div class="hint">Swipe across the chart to compare tick activity, TPO and quote Δ.</div>
+<div class="scroll"><svg xmlns="http://www.w3.org/2000/svg" id="plot" viewBox="0 0 1360 626" tabindex="0" role="img" aria-label="Gold candles with bid activity, time price opportunity, and quote delta. Use arrow keys to explore rows and candles."></svg></div>
+<div id="inspection"></div>
+<div class="legend">
+<div class="key"><i style="--color:#514bc5"></i>Most active row (POC)</div>
+<div class="key"><i style="--color:#9895ea"></i>70% value area</div>
+<div class="key"><i style="--color:#087b70"></i>Net upticks</div>
+<div class="key"><i style="--color:#bc3958"></i>Net downticks</div>
+<div class="key"><i style="--color:#c38924"></i>Prior value edge</div>
+<div class="help">Hover or tap a price · Arrow keys to inspect</div>
+</div>
+</section>
+<section class="panel react">
+<div><h2>Where did price turn back?</h2><p>These 30-minute candles opened inside the prior session’s tick value area, crossed an edge and closed back inside. A lower rejection can suggest demand. An upper rejection can suggest supply. Neither identifies who traded.</p><p id="sample"></p></div>
+<div><div id="events"></div><p id="eventNote"></p></div>
+</section>
+<details open><summary>Feed checks <span>Broker time · Daily totals verified against M1</span></summary><div class="content">
+<div class="scroll"><table><thead><tr><th>Session</th><th>All ticks</th><th>Ask only</th><th>Bid updates</th><th>M1 tick total</th><th>Trade ticks</th><th>Buy / sell flags</th><th>Quote Δ</th></tr></thead><tbody id="feed"></tbody><tfoot id="totals"></tfoot></table></div>
+<p id="quality"></p><p id="footprint"></p></div></details>
+<details><summary>How to read the profiles</summary><div class="content notes">
+<div><h3>Tick profile</h3><p>Each bid update counts once at its quoted price. A high count means frequent updates. It does not measure lots, resting orders or executed ounces. The most active row is the tick point of control.</p></div>
+<div><h3>Time price opportunity</h3><p>One mark per price row per 30-minute block with an observed bid. The first block is A. Switch to Timeline to keep the original time slots. Darker blocks highlight the most visited row. The first hour sets the initial balance.</p></div>
+<div><h3>Quote delta</h3><p>Count rising bids minus falling bids. Unchanged bids and the opening tick contribute zero. Each change is assigned to its new price. The cumulative view resets at the session open. Neither series measures buyer or seller trade volume.</p></div>
+<div><h3>Price and time boundaries</h3><p>Rows include their lower edge and exclude their upper edge. The point of control breaks ties toward the range midpoint, then the lower price. Starting there, add the busier neighboring row until at least 70% is covered. Equal activity favors the closer side, then the lower row. Time and tick profiles use their own counts.</p></div>
+<div><h3>Reading reactions</h3><p>For a lower rejection, follow-through requires the next block to close above the rejection high. For an upper rejection, the next close must be below the rejection low. Only completed prior-session levels are tested. These adjacent examples overlap and do not establish a trading edge.</p></div>
+<div><h3>Scope</h3><p>Observed sessions use the MT5 broker clock. Session statistics include all completed blocks, so they were unavailable during the session. This offline snapshot contains no live order book, identifiable traders or order controls.</p></div>
+</div></details>
+<footer>Read the methods in <a href="https://www.metatrader5.com/en/terminal/help/trading_advanced/price_data">MT5 price data</a>, <a href="https://www.mql5.com/en/docs/constants/structures/mqltick">tick fields</a>, <a href="https://www.tradingview.com/support/solutions/43000713306-time-price-opportunity-tpo-indicator/">TPO</a> and <a href="https://www.tradingview.com/support/solutions/43000725057-volume-delta/">volume delta</a>. This study uses its own bid-update calculation.</footer>
+</main>
+<script>
+const days=/*DATA*/;
+ /*CODE*/
+</script></html>

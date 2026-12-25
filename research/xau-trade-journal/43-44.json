@@ -1,0 +1,303 @@
+{
+  "symbol": "XAUUSD",
+  "date": "2026-12-21",
+  "timezone": "Asia/Kolkata",
+  "asOf": "15:29:29",
+  "image": "43-44-demand-and-trap.png",
+  "evidence": "User report and saved drawings. Bar times are opens in IST. No broker executions inferred.",
+  "demand": {
+    "id": "dw_mxx1t65x_4uiyx",
+    "start": "2026-12-18 21:55",
+    "end": "2026-12-21 19:08",
+    "high": 3647.145391471873,
+    "low": 3644.202390350205
+  },
+  "supply": {
+    "id": "dw_mxx1tw05_vvx2r",
+    "start": "2026-12-21 04:55",
+    "end": "2026-12-21 12:35",
+    "high": 3672.435248568241,
+    "low": 3669.492247446573
+  },
+  "columns": [
+    "time",
+    "open",
+    "high",
+    "low",
+    "close"
+  ],
+  "trades": [
+    {
+      "id": 43,
+      "drawing": "dw_mxx1tisd_df7w6",
+      "markedStart": "2026-12-21 08:45",
+      "side": "long",
+      "entry": 3647.22,
+      "sl": 3643.45,
+      "tp": 3669.39,
+      "risk": 3.77,
+      "plannedR": 5.88,
+      "size": null,
+      "actualFill": null,
+      "realizedR": null,
+      "zone": "dw_mxx1t65x_4uiyx",
+      "sourceCandle": null,
+      "session": "Tokyo",
+      "type": "sweep and recovery",
+      "m5": [
+        [
+          "08:45",
+          3647.82,
+          3647.87,
+          3643.89,
+          3644.06
+        ],
+        [
+          "08:50",
+          3644.13,
+          3648.37,
+          3643.71,
+          3647.72
+        ]
+      ],
+      "m1": [
+        [
+          "08:50",
+          3644.13,
+          3645.15,
+          3643.71,
+          3644.67
+        ],
+        [
+          "08:51",
+          3644.67,
+          3646.07,
+          3644.67,
+          3645.26
+        ],
+        [
+          "08:52",
+          3645.34,
+          3646.32,
+          3645.09,
+          3646.12
+        ],
+        [
+          "08:53",
+          3646.12,
+          3647.7,
+          3645.7,
+          3647.67
+        ],
+        [
+          "08:54",
+          3648.07,
+          3648.37,
+          3647.29,
+          3647.72
+        ],
+        [
+          "08:55",
+          3647.74,
+          3647.74,
+          3646.54,
+          3647.16
+        ],
+        [
+          "08:56",
+          3647.16,
+          3649,
+          3646.96,
+          3648.95
+        ]
+      ],
+      "m1Trigger": null,
+      "firstQuote": null,
+      "exitBar": [
+        "10:18",
+        3668.18,
+        3669.66,
+        3668.13,
+        3669.53
+      ],
+      "observed": "target-crossed-on-bid",
+      "reason": "After the undercut, the second M5 closed above the upper edge. Target in front of earlier supply. Fill and trigger time unknown."
+    },
+    {
+      "id": 44,
+      "drawing": "dw_mxx383wc_a5dkp",
+      "markedStart": "2026-12-21 14:15",
+      "side": "long",
+      "entry": 3643.48,
+      "sl": 3639.94,
+      "tp": 3654.39,
+      "risk": 3.54,
+      "plannedR": 3.08,
+      "size": null,
+      "actualFill": null,
+      "realizedR": null,
+      "zone": "dw_mxx1t65x_4uiyx",
+      "sourceCandle": null,
+      "session": "London",
+      "type": "trapped buyers below demand",
+      "reported": "1 rejection waited for 1 min to close above and i got the trade but below the zone",
+      "m5": [
+        [
+          "14:05",
+          3643.51,
+          3643.86,
+          3640.72,
+          3642.92
+        ],
+        [
+          "14:10",
+          3642.92,
+          3643.27,
+          3640.34,
+          3642.03
+        ]
+      ],
+      "m1": [
+        [
+          "14:15",
+          3642.04,
+          3642.66,
+          3641.72,
+          3642.23
+        ],
+        [
+          "14:16",
+          3642.23,
+          3642.72,
+          3641.78,
+          3642.12
+        ],
+        [
+          "14:17",
+          3642.12,
+          3643.55,
+          3641.48,
+          3642.55
+        ],
+        [
+          "14:18",
+          3642.55,
+          3643.98,
+          3642.55,
+          3643.29
+        ],
+        [
+          "14:19",
+          3643.29,
+          3643.93,
+          3642.88,
+          3643.48
+        ],
+        [
+          "14:20",
+          3643.48,
+          3644.33,
+          3643.31,
+          3643.67
+        ],
+        [
+          "14:21",
+          3643.71,
+          3644.15,
+          3643.41,
+          3643.75
+        ],
+        [
+          "14:22",
+          3643.84,
+          3643.89,
+          3642.89,
+          3643.27
+        ],
+        [
+          "14:23",
+          3643.26,
+          3646.79,
+          3643.25,
+          3646.59
+        ]
+      ],
+      "interpretation": "Hypothesis only. Clear the completed M5 rejection high on a green M1 close while below original demand.",
+      "inferredBreak": {
+        "minute": 4,
+        "at": "14:19",
+        "level": 3643.27,
+        "close": 3643.29,
+        "previousM1High": 3643.55
+      },
+      "firstQuote": {
+        "time": "14:19:00.089",
+        "bid": 3643.29,
+        "ask": 3643.44
+      },
+      "askAtMark": "14:19:52.370",
+      "rollingBreak": {
+        "minute": 9,
+        "at": "14:24",
+        "level": 3643.89,
+        "close": 3646.59
+      },
+      "observed": "unresolved-at-capture",
+      "quoteCount": 6460,
+      "largestGapMs": 20988,
+      "bidRange": [
+        3642.46,
+        3651.73
+      ],
+      "reason": "The rolling M1 break and full band recovery are separate, later events. The old floor is now overhead. A wick cannot confirm the long.",
+      "laterDrawing": {
+        "observedBy": "2026-12-21 15:47 IST",
+        "tp": 3654.29,
+        "reason": null,
+        "execution": null
+      },
+      "quoteStudy": [
+        {
+          "minute": "14:19",
+          "ms": 89,
+          "bid": 3643.29,
+          "ask": 3643.44
+        },
+        {
+          "minute": "14:19",
+          "ms": 3103,
+          "bid": 3643.19,
+          "ask": 3643.34
+        },
+        {
+          "minute": "14:19",
+          "ms": 52370,
+          "bid": 3643.33,
+          "ask": 3643.48
+        },
+        {
+          "minute": "14:20",
+          "ms": 2508,
+          "bid": 3643.72,
+          "ask": 3643.87
+        }
+      ],
+      "followUp": {
+        "fromInclusive": "14:19",
+        "toExclusive": "16:55",
+        "quoteCount": 14185,
+        "largestGapMs": 179151,
+        "gapApprox": [
+          "16:39",
+          "16:42"
+        ],
+        "minuteCount": 156,
+        "observedBidRange": [
+          3642.14,
+          3651.73
+        ],
+        "observed": "Neither stop nor either target crossed in the available quotes or M1 bars. Intraminute ticks are incomplete. Actual trade outcome unknown."
+      }
+    }
+  ]
+}

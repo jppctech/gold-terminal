@@ -1,0 +1,4 @@
+interface:
+  display_name: "XAUUSD Zone Replay"
+  short_description: "Mark gold zones, verify 1m entries and journal trades"
+  default_prompt: "Use $xauusd-zone-replay to mark my XAUUSD charts with supply or demand, the 5m rejection, the first valid 1m signal, entry, SL, TP and risk."

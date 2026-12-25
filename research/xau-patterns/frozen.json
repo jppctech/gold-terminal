@@ -1,0 +1,43 @@
+{
+  "development_sha256": "c529bce8d8734798f2d68b9ad8131fdcf16817ee7c05cf873abdbb96a603762e",
+  "end_exclusive": "2023-01-01 00:00",
+  "hashes": {
+    "cache\\XAUUSD_m1.npz": "43fa25e3eb756679cf1da3743f05b8bb7071aaeae013f075de3c8c7610021d0f",
+    "cache\\XAUUSD_matches.npz": "b988e44567d5e17e348d6eca49ca24257290d7fe9aff549766d48a1f4ba1be5a",
+    "design.md": "68f55028538779e98d15902c01cd29ab3f696ffe6ea4eccaa5287c206b505999",
+    "execution.py": "c242e98d181426b4ff274a5f7720f36eade5c6f60c0e07dfa0cd22612cd370b9",
+    "search.py": "1bb9e9a1776ae61a5df99b430cad127c2f92116be4e970011e863cff5c008f87",
+    "selection.md": "c8fc233feb74fc6264e42e6f91783d277ae1f20f73502c23d8a7ca3e13044851",
+    "xau_shapes.py": "3f575b405ad4fb633de1dead849a7df97a152a0fa8728b441c9f78e8c0a09d3e"
+  },
+  "legs": [
+    {
+      "fi": 0,
+      "floor": null,
+      "idx": 17,
+      "k": 1024,
+      "name": "Double bottom",
+      "neighbors": 4,
+      "passed": false,
+      "pattern": 1,
+      "positive": 0,
+      "quant": 85,
+      "side": 1,
+      "tp": 1500
+    },
+    {
+      "fi": 0,
+      "floor": null,
+      "idx": 17,
+      "k": 1024,
+      "name": "Rally stall",
+      "neighbors": 4,
+      "passed": false,
+      "pattern": 7,
+      "positive": 0,
+      "quant": 85,
+      "side": -1,
+      "tp": 1500
+    }
+  ]
+}

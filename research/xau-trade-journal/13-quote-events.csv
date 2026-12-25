@@ -1,0 +1,7 @@
+case,event,timestamp_IST,bid,ask
+rejection,first quote,2026-12-08T19:08:00.158,3764.86,3765.01
+rejection,lowest bid before target,2026-12-08T19:16:00.876,3762.8,3762.95
+rejection,first target quote,2026-12-08T20:04:05.480,3787.7,3787.85
+5m reclaim,first quote,2026-12-08T19:19:00.352,3763.96,3764.11
+5m reclaim,lowest bid before target,2026-12-08T19:19:09.841,3763.63,3763.78
+5m reclaim,first target quote,2026-12-08T20:04:05.480,3787.7,3787.85

@@ -1,0 +1,53 @@
+{
+  "rule": {
+    "n": 120,
+    "band": "Opposing candle",
+    "regime": "Open",
+    "first": 14,
+    "atr": 400,
+    "finish": 19,
+    "side": 0,
+    "max_age": 40,
+    "stop": {
+      "mode": "Adaptive",
+      "stop": 300,
+      "target": 1050,
+      "ratio": 350,
+      "max_hold": 120,
+      "max_stop": 450,
+      "min_stop": 200,
+      "buffer": 20,
+      "multiplier": 0.15,
+      "room": "Wick"
+    },
+    "spread": 50,
+    "shift": 0.3,
+    "close": 0.35,
+    "touch": 12,
+    "strict": false
+  },
+  "filters": [
+    "depth",
+    "band"
+  ],
+  "neighbor_support": 1,
+  "development_pass": false,
+  "hashes": {
+    "second_protocol.md": "dc8729d9d94e88af94b54c88021d5bfa4cb62588a9694aa298bc5f15b9e56aac",
+    "reclaim.py": "660802648d5be33a257647df5d76795dbd2c0295763069a011804cfa46088201",
+    "screen_retests.py": "a0d79049754e3206a6eae582ea188c840b0848235ffedda385bc08780a31398e",
+    "liquidity.py": "5276bf9148c977cef843eda5d9e66a1410a8c995b9cc7a61833d3cf4dc04045d",
+    "learn_retests.py": "248e3a4344d8798fd95d09a2d65fd206093d9b5ace972b5bcfa481e390030f46",
+    "second_lock.py": "a0909faecc67f9493824db15768657f3cd8dde60df30ff3db4bb7f1e80b23445",
+    "protocol.md": "09cb62ea7520e9b94dda4eb5dba17aec2ab507fb81586b25e5a78b7c47ecede9",
+    "refinement.md": "f9b26b6be570c8a020e31123bb4a8d78fd0350373f866af77ab4acc6d8612104",
+    "selection.md": "be8d48936c1c69293dd3497011e8adedbe49c16fea81b9b73da30ceca3a7ac2e",
+    "history.py": "a0a8870bb441c0d538e7ce77609cf921031e57595b42b8a2d75451654bbb297d",
+    "market.py": "427721e2ca9e144a29836dc702eb9899cb05de408ccd7e242945349998474c40",
+    "zones.py": "1998718fe2e820b6f1c781e221e837c822813b29bd7f02df161f644606231f9a",
+    "simulation.py": "7612f653e74a07d451eba37c2da624023067d30693d910b4d3aa7984e89b1e1e",
+    "discovery.py": "2d7d2eeb3aeaba6c3ee1fc3f3bf68f8462f67dcc6d6ed5e72a6d208434b876dc",
+    "families.py": "1f23757167e09b47f83d2b1d4a843b69ec4967eb688a6148650f279bbf937ce8",
+    "shortlist.py": "6bfcf63df44e722dae23db3f609d4a07e5df07e16d9d3f39b3d77888203921a2"
+  }
+}

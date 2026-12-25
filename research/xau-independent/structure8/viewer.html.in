@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickspire · R8 zone review</title>
+<style>/*STYLE*/
+#summary{margin-top:5px}#model{color:#154f9b}#comment{line-height:1.65}#context{font-weight:650}
+#context,#category{max-width:100%}.pan svg{min-height:300px}option{color:#152842}
+</style>
+<main>
+<header><div><small>TICKSPIRE &nbsp; / &nbsp; R8 &nbsp; / &nbsp; XAUUSD · M5</small>
+<h1>Which candle defined the zone?</h1><p id="summary"></p></div>
+<nav class="nav"><a href="zone-attribution.csv">Zones</a> · <a href="trades.csv">Trades</a> · <a href="journal.csv">Journal</a> · <a href="../../xau-trade-journal/43-44-review.html">Trades 43–44</a></nav></header>
+<section>
+<div class="tools"><div class="actions">
+<select id="context" aria-label="Evaluation sample"><option value="later">30 later reviews</option><option value="byMonth">123 monthly reviews</option></select>
+<select id="category" aria-label="Filter cases"></select>
+<select id="case" aria-label="Select a case"></select></div>
+<div class="nav"><button id="prev" aria-label="Previous">←</button><strong id="counter"></strong><button id="next" aria-label="Next">→</button></div></div>
+<div class="tools"><div aria-live="polite"><h2 id="title"></h2><p id="desc"></p></div>
+<div class="actions">
+<select id="model" aria-label="Compare your zone with">
+<option value="combined">R8 final choice</option><option value="independent">Independent model</option><option value="prior">Prior selector</option><option value="matching">First qualifying proposal</option>
+</select><button data-mode="both">Both</button><button data-mode="manual">Your zone</button><button data-mode="bot">Selected zone</button></div></div>
+<div class="pan" id="panel"></div>
+<div class="metrics"><div class="manual"><small>YOUR ZONE · SOLID</small><strong id="manual"></strong><p id="origin1"></p></div>
+<div class="bot"><small id="selected">SELECTED · DASHED</small><strong id="bot"></strong><p id="origin2"></p></div>
+<div><small>PRICE OVERLAP · IoU</small><strong id="iou"></strong><p id="rank"></p></div></div>
+<p id="comment"></p></section>
+<footer>Each chart ends on the tested five-minute candle. Times use IST. A strict match requires the same side, the exact source candle and at least 90% price overlap. The prior selector is R7 on the 30 later drawings and R6 on the monthly comparison. The qualifying proposal view uses your answer after scoring. Arrow keys move between charts.</footer>
+</main>
+<script>
+const cases=/*DATA*/[];
+const $=id=>document.getElementById(id),money=x=>x.toFixed(2);
+const buttons=document.querySelectorAll('[data-mode]');
+const filters=[
+  ['miss','R8 misses',r=>r.stage!=='Matched'],
+  ['gain','Independent model recovered',r=>r.gain],
+  ['lost','Independent model lost',r=>r.lost],
+  ['rank','Missed despite a valid proposal',r=>!!r.rank&&r.stage!=='Matched'],
+  ['early','No qualifying proposal',r=>!r.rank],
+  ['custom','Custom zones',r=>r.custom],
+  ['hit','R8 matches',r=>r.stage==='Matched'],
+  ['all','All cases',()=>true]
+];
+const stages={
+ 'Matched':'R8 selected your source candle and passed the overlap threshold.',
+ 'Missing origin':'The expanded pool lacked a matching candle on your side at the retest.',
+ 'Zone width':'Your source candle was present. None of its eligible bands reached 90% overlap.',
+ 'Origin ranking':'A qualifying band was available. The final selector chose a different candle.',
+ 'Boundary ranking':'R8 chose your source candle. A different width on that candle would have passed the overlap check.'
+};
+let list=[],pos=0,mode='both';
+/*PLOT*/
+function render(){
+  const r=list[pos],key=$('model').value,z=r[key],m=r.manual;
+  for(const k of ['matching','independent'])$('model').querySelector('[value="'+k+'"]').disabled=!r[k];
+  if(!z){$('model').value='combined';return render()}
+  const overlap=Math.max(0,Math.round(100*(Math.min(z.high,m.high)-Math.max(z.low,m.low))))/Math.max(1,Math.round(100*(Math.max(z.high,m.high)-Math.min(z.low,m.low))));
+  const same=z.side===m.side&&z.index===m.index;
+  $('title').textContent=r.id+(r.custom?' · Custom':'')+' · R8 result · '+r.stage;
+  $('desc').textContent=(m.side==='long'?'Demand':'Supply')+' · Retest '+r.date+' IST';
+  $('case').value=r.id;$('counter').textContent=(pos+1)+' / '+list.length;
+  $('panel').innerHTML=plot({...r,bot:z},mode);
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  const price=v=>money(v.low)+' – '+money(v.high);
+  $('manual').textContent=price(m);$('bot').textContent=price(z);
+  $('selected').textContent=({combined:'R8 FINAL',independent:'INDEPENDENT',prior:'PRIOR',matching:'POST-REVIEW PROPOSAL'})[key]+' · DASHED';
+  $('origin1').textContent=m.clock+' · '+m.side;$('origin2').textContent=z.clock+' · '+z.side+' · '+z.variant;
+  $('iou').textContent=(100*overlap).toFixed(1)+'% · '+(same?'Same source':'Different source');
+  $('rank').textContent=r.rank?'First qualifying proposal at '+r.rank+' of '+r.total:'No match among '+r.total+' proposals';
+  $('comment').textContent=stages[r.stage]+r.diag+(r.gain?' The separately fitted independent selector also recovered this drawing.':r.lost?' The independent model would have lost the earlier match.':'')+
+    (key==='matching'?' This overlay shows the first qualifying proposal identified with your label after the replay.':'');
+}
+function refresh(){
+  const scope=cases.filter(r=>r.test===$('context').value);
+  const available=filters.map(([k,label,test])=>[k,label,scope.filter(test)]).filter(v=>v[2].length);
+  const chosen=available.find(v=>v[0]===$('category').value)||available[0];
+  $('category').innerHTML=available.map(([k,t,rows])=>'<option value="'+k+'">'+t+' ('+rows.length+')</option>').join('');
+  $('category').value=chosen[0]; list=chosen[2];pos=0;
+  $('case').innerHTML=list.map(r=>'<option value="'+r.id+'">'+r.id+' · '+r.stage+'</option>').join('');
+  $('summary').textContent=scope.filter(r=>r.rank).length+' of '+scope.length+' had a qualifying proposal. R8 selected '+scope.filter(r=>r.stage==='Matched').length+' matching zones.';
+  $('model').value=['gain','lost'].includes(chosen[0])?'independent':'combined';
+  render();
+}
+function move(n){pos=(pos+n+list.length)%list.length;render()}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
+$('category').onchange=refresh;$('context').onchange=refresh;$('model').onchange=render;
+$('case').onchange=e=>{pos=list.findIndex(r=>r.id===e.target.value);render()};
+buttons.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')move(1);if(e.key==='ArrowLeft')move(-1)});
+refresh();
+</script></html>

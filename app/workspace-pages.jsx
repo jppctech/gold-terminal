@@ -1,14 +1,14 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import { Bell, ChartCandlestick, Check, Code2, Database, Download, Keyboard, ListFilter, Moon, Palette, PencilRuler, Search, Settings2, Sun, Trash2, Upload, Wallet } from 'lucide-react';
+import { Bell, ChartCandlestick, Check, Code2, Database, Download, Keyboard, ListFilter, Moon, Palette, PencilRuler, Search, Settings2, Sun, Trash2, Trophy, Upload, Wallet } from 'lucide-react';
 import { sections, sectionPath, quoteIsFresh } from '../lib/navigation.mjs';
 import { timeZones } from '../lib/market-workspace.mjs';
 import { SymbolSearch, Watchlist } from './market-workspace';
 
-const icons = { chart: ChartCandlestick, markets: ListFilter, trade: Wallet, alerts: Bell, studio: Code2, settings: Settings2 };
+const icons = { chart: ChartCandlestick, markets: ListFilter, trade: Wallet, prop: Trophy, alerts: Bell, studio: Code2, settings: Settings2 };
 
-export function Navigation({ page, go, theme, setTheme, isMT5, connected, fresh, replay, armed, onStatus }) {
+export function Navigation({ page, go, theme, setTheme, isMT5, connected, fresh, replay, armed, propArmed, onStatus }) {
   const status = !connected ? 'Offline' : fresh ? 'Live' : 'Last quote';
   return <header className="site-head">
     <a className="wordmark" href="/" onClick={(event) => { event.preventDefault(); go('chart'); }}>
@@ -20,8 +20,9 @@ export function Navigation({ page, go, theme, setTheme, isMT5, connected, fresh,
         const Icon = icons[id];
         return <a key={id} href={sectionPath(id)} aria-current={page === id ? 'page' : undefined}
           onClick={(e) => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); go(id); } }}>
-          <Icon size={18} /><span>{id === 'trade' ? <><span className="wide-label">Demo </span><span className="trade-label">trading</span></> : title}</span>
+          <Icon size={18} /><span>{id === 'trade' ? <><span className="wide-label">Demo </span><span className="trade-label">trading</span></> : id === 'prop' ? <>Prop<span className="wide-label"> Firm</span></> : title}</span>
           {id === 'trade' && armed && <i title="Demo trading armed" />}
+          {id === 'prop' && propArmed && <i title="Prop Firm auto-trading armed" />}
         </a>;
       })}
     </nav>

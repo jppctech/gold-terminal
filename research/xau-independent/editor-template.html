@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Zone review · Tickspire</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11A8.5 8.5 0 1 1 6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 18V3m-6 6 6-6 6 6M4 15v6h16v-6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg>
+<header>
+<div class="brand"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#275ae0"/><path d="M5 8h18M14 8v14M7.5 13v5m13-5v5" stroke="white" stroke-width="2.7"/></svg><b>Tickspire</b></div>
+<span class="page">Zone review</span>
+<button id="browse"><svg class="ic"><use href="#list"/></svg>All cases <span id="count"></span></button>
+<button id="priority" title="Review the most disputed boundaries, balanced by setup and side">Priority <span id="priorityCount"></span></button>
+<div class="progress"><span id="progressText"></span><progress id="progress" max="318" value="0"></progress></div>
+<div class="flex"></div><span id="saved" role="status"></span>
+<button id="backup" title="Export or restore reviews"><svg class="ic"><use href="#arrow"/></svg>Backup</button>
+</header>
+<main>
+<section class="workspace">
+<nav>
+<div class="pair"><button id="prev" aria-label="Previous case" title="Previous case (Left arrow)"><svg class="ic"><use href="#left"/></svg></button><button id="next" aria-label="Next case" title="Next case (Right arrow)"><svg class="ic"><use href="#right"/></svg></button></div>
+<button id="caseBtn" title="Jump to a case"></button><span id="date"></span>
+<div class="flex"></div>
+<div class="pair"><button id="m5" aria-pressed="true">5m</button><button id="m1" aria-pressed="false">1m</button></div>
+<label class="toggle"><input type="checkbox" checked id="sessions">Sessions</label>
+<button id="future" aria-pressed="false"><svg class="ic"><use href="#eye"/></svg><span>Reveal next bars</span></button>
+<button id="full" title="Toggle chart focus" aria-label="Toggle chart focus"><svg class="ic"><use href="#expand"/></svg></button>
+</nav>
+<div class="chartbox">
+<div class="ohlc"><span class="gold">◆</span><b>Gold / US Dollar</b><span id="frame">5m</span><span id="ohlc"></span></div>
+<div id="viewport"><svg id="chart" role="img" aria-label="XAUUSD candlesticks with editable supply or demand zone"></svg><svg id="cursor" aria-hidden="true"></svg></div>
+<div id="hint" hidden></div>
+</div>
+<footer>
+<div class="pair"><button id="out" aria-label="Show more candles" title="Zoom out">−</button><button id="in" aria-label="Enlarge candles" title="Zoom in">+</button></div>
+<button id="fit"><svg class="ic"><use href="#reset"/></svg>Fit</button>
+<button id="sourceFocus">Origin</button><button id="testFocus">Retest</button>
+<button id="zoneFocus" title="Magnify the selected 5m source and zone">Close-up</button>
+<label class="weight">Body <input type="range" min="40" max="95" value="72" id="weight" aria-label="Candle body width"></label>
+<label class="weight">Height <input type="range" min="0.25" max="4" step=".05" value="1" id="height" aria-label="Candle height"></label>
+<div class="flex"></div>
+<span class="tz">IST &nbsp; UTC+5:30</span>
+</footer>
+</section>
+<aside id="edit">
+<div class="form">
+<div class="line"><h1>Review zone</h1><button id="revert" class="plain" title="Restore the initial band for this review"><svg class="ic"><use href="#reset"/></svg>Reset</button></div>
+<div class="line first"><span id="type"></span><span id="state"></span></div>
+<div id="modelHint"></div>
+<div class="pair fill"><button id="long">Demand · Long</button><button id="short">Supply · Short</button></div>
+<div class="prices">
+<label>Upper price<input type="number" step="0.01" id="high" min=".01" max="999999"></label>
+<label>Lower price<input type="number" step="0.01" id="low" min=".01" max="999999"></label>
+</div>
+<label>Source candle <span class="muted">· 5m IST</span></label>
+<div class="line origin"><select id="source" aria-label="Source candle"></select><button id="pick" aria-label="Pick source on chart" title="Pick a candle on the chart"><svg class="ic"><use href="#target"/></svg>Pick</button></div>
+<div class="line tools"><button id="draw"><svg class="ic"><use href="#pen"/></svg>Redraw</button><button id="wick">Wick</button><button id="half" title="Keep the outer half of the selected candle">Half</button><button id="whole">Full candle</button></div>
+<div class="line multi"><button id="tips" title="Click another candle to connect the two lows for demand or highs for supply">Wick to wick</button><button id="pairBars" title="Click another candle to include both full ranges">Combine candles</button></div>
+<div id="pairInfo" hidden></div>
+<div class="line aids"><label><input type="checkbox" id="original">Original</label><label id="altLabel"><input type="checkbox" id="alt">Compare</label><button class="link" id="useAlt">Use it</button></div>
+<div id="variants" hidden><select id="compare" aria-label="Comparison zone"></select><span id="compareDetails"></span></div>
+<p id="warning" role="alert" hidden></p>
+<div id="facts"></div>
+<div id="difference" hidden></div>
+<details id="info"><summary>Why this zone?</summary><p id="sourceInfo"></p><p id="wickInfo"></p><div id="reason"></div></details>
+<hr>
+<h2>Is this a valid zone?</h2>
+<div class="pair fill" id="verdict"><button data-v="accept">Keep</button><button data-v="reject">Reject</button><button data-v="unsure">Unsure</button></div>
+<h2>Would you take the trade?</h2>
+<div class="pair fill" id="trade"><button data-t="take">Take</button><button data-t="skip">Skip</button><button data-t="undecided">Undecided</button></div>
+<label for="notes">Notes</label>
+<textarea id="notes" rows="3" maxlength="4000" placeholder="Why this edge? What would confirm or rule out the entry?"></textarea>
+<p id="storage"></p>
+</div>
+<div class="actions"><button id="save">Save</button><button class="primary" id="advance">Save &amp; next <svg class="ic"><use href="#right"/></svg></button></div>
+</aside>
+</main>
+<dialog id="library"><div class="line"><h2>Review cases</h2><button class="close" aria-label="Close case list">×</button></div>
+<div class="filters"><input type="search" id="search" placeholder="Case, date or session" aria-label="Search cases">
+<select id="batch" aria-label="Batch"><option value="all">All cases</option><option value="selection">Round 4 · All custom</option><option value="unmatched">Round 4 · Custom misses</option><option value="reviewed">Round 4 · All reviewed</option><option value="scanner">Scanner · Custom misses</option><option value="misses">Round 3 · Review misses</option><option value="custom">Round 3 · All custom</option><option value="priority">Priority 24</option><option value="revised">Next 140</option><option value="different">Changed suggestions</option><option value="original100">Initial 100</option><option value="proposal">All proposals</option><option value="journal">Journal</option><option value="eligible">Eligible entries</option><option value="alternatives">Competing zones</option></select>
+<select id="filter" aria-label="Review status"><option value="all">Any status</option><option value="pending">Pending</option><option value="accept">Kept</option><option value="reject">Rejected</option><option value="unsure">Unsure</option><option value="changed">Edited</option><option value="notes">With notes</option></select>
+<select id="pattern" aria-label="Pattern"><option value="all">Any pattern</option></select>
+<select id="direction" aria-label="Side"><option value="all">Both sides</option><option value="long">Demand</option><option value="short">Supply</option></select></div>
+<div class="line"><span id="matches"></span><button id="clear" class="link">Clear filters</button></div>
+<div id="caseList"></div></dialog>
+<dialog id="files"><div class="line"><h2>Review backups</h2><button class="close" aria-label="Close backups">×</button></div>
+<p id="fileInfo"></p><p>Export includes saved reviews and the current valid draft. Restore checks every case and skips existing reviews.</p>
+<div class="line"><button id="export" class="primary">Export JSON</button><button id="import">Restore JSON</button><input id="importFile" type="file" accept=".json" hidden></div><p id="importResult" role="status"></p></dialog>
+<script id="dataset" type="application/json">/*DATA*/</script>
+<script id="suggestions" type="application/json">/*SUGGESTIONS*/</script>
+<script id="customModel" type="application/json">/*CUSTOM*/</script>
+<script id="rankingModel" type="application/json">/*RANKING*/</script>
+<script id="selectionModel" type="application/json">/*SELECTION*/</script>
+<script>/*LOGIC*/</script>
+</body></html>

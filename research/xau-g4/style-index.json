@@ -1,0 +1,192 @@
+[
+  {
+    "id": "04 (first 5m touch)",
+    "choices": 5,
+    "found": false
+  },
+  {
+    "id": "05 (first 5m touch)",
+    "choices": 1,
+    "found": false
+  },
+  {
+    "id": "06",
+    "choices": 15,
+    "found": true
+  },
+  {
+    "id": "07",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "08A",
+    "choices": 10,
+    "found": true
+  },
+  {
+    "id": "08B",
+    "choices": 10,
+    "found": true
+  },
+  {
+    "id": "09 (conditional)",
+    "choices": 9,
+    "found": true
+  },
+  {
+    "id": "10",
+    "choices": 2,
+    "found": true
+  },
+  {
+    "id": "11",
+    "choices": 8,
+    "found": true
+  },
+  {
+    "id": "13 rejection",
+    "choices": 8,
+    "found": true
+  },
+  {
+    "id": "14",
+    "choices": 8,
+    "found": true
+  },
+  {
+    "id": "15",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "16",
+    "choices": 3,
+    "found": true
+  },
+  {
+    "id": "17",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "19",
+    "choices": 6,
+    "found": true
+  },
+  {
+    "id": "20",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "21",
+    "choices": 3,
+    "found": true
+  },
+  {
+    "id": "22",
+    "choices": 2,
+    "found": true
+  },
+  {
+    "id": "23",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "24",
+    "choices": 19,
+    "found": true
+  },
+  {
+    "id": "25",
+    "choices": 8,
+    "found": true
+  },
+  {
+    "id": "26",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "27",
+    "choices": 2,
+    "found": true
+  },
+  {
+    "id": "28",
+    "choices": 13,
+    "found": true
+  },
+  {
+    "id": "29",
+    "choices": 5,
+    "found": true
+  },
+  {
+    "id": "30",
+    "choices": 9,
+    "found": true
+  },
+  {
+    "id": "31",
+    "choices": 4,
+    "found": false
+  },
+  {
+    "id": "32",
+    "choices": 24,
+    "found": true
+  },
+  {
+    "id": "33",
+    "choices": 9,
+    "found": true
+  },
+  {
+    "id": "34",
+    "choices": 2,
+    "found": true
+  },
+  {
+    "id": "35",
+    "choices": 14,
+    "found": true
+  },
+  {
+    "id": "36",
+    "choices": 2,
+    "found": false
+  },
+  {
+    "id": "37",
+    "choices": 6,
+    "found": true
+  },
+  {
+    "id": "38",
+    "choices": 3,
+    "found": true
+  },
+  {
+    "id": "39",
+    "choices": 7,
+    "found": true
+  },
+  {
+    "id": "40",
+    "choices": 2,
+    "found": true
+  },
+  {
+    "id": "41",
+    "choices": 12,
+    "found": true
+  },
+  {
+    "id": "42",
+    "choices": 12,
+    "found": true
+  }
+]
